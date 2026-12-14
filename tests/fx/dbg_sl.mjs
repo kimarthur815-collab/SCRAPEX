@@ -1,0 +1,13 @@
+import { chromium } from 'playwright'; import fs from 'fs'; import path from 'path';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport: {width:320,height:240} });
+await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { const u=new URL(r.request().url()); await r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join('/home/claude/robot/node_modules/three',u.pathname.split('/three@0.170.0/')[1]))}); });
+await page.goto('file:///home/claude/robot/robot.html?test'); await page.waitForFunction(() => window.__T && window.__T.ready);
+const r=await page.evaluate(()=>{ const T=window.__T, V=T.V; T.setRender(false); T.ctl.hold=true; T.ctl.live=true; T.startMatch('hard'); for(let i=0;i<60*3.2;i++) T.frame(1/60); const M=T.motion, D=T.dummy;
+  D.ai.update=function(){ const c=this.c, fp=T.robot.motion.p; c.mx=0; c.my=0; c.atkQ=null; c.crouch=false; c.chg=false; c.blk=true; c.yaw=Math.atan2(fp.x-this.Rb.motion.p.x,fp.z-this.Rb.motion.p.z); c.live=true; };
+  D.motion.p.set(M.p.x,0,M.p.z+0.95); for(let i=0;i<40;i++){ T.ctl.yaw=Math.atan2(D.motion.p.x-M.p.x,D.motion.p.z-M.p.z); T.frame(1/60); }
+  T.ctl.chg=true; for(let i=0;i<96;i++) T.frame(1/60); T.ctl.chg=false; T.ctl.chgRel=true; T.frame(1/60); T.frame(1/60);
+  const A=M.atk, sl=A&&A._sl, ch=D.nodes.chest; if(!sl) return 'no _sl '+!!A;
+  const p=ch.worldToLocal(sl.p.clone()), m=sl.mv.clone().transformDirection(ch.matrixWorld.clone().invert());
+  return `sl.p world ${sl.p.toArray().map(v=>v.toFixed(2))} · 막는 쪽 가슴 기준 p ${p.toArray().map(v=>v.toFixed(2))} · m ${m.toArray().map(v=>v.toFixed(2))} · l ${Math.hypot(m.y,m.x).toFixed(2)}`; });
+console.log(r); await browser.close();
