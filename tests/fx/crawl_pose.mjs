@@ -1,0 +1,21 @@
+// 다리 없이 기는 자세 재기: 가슴 높이·기울기, 오른 어깨 자리 (앉아 있을 때 / 기어갈 때)
+import { chromium } from 'playwright'; import fs from 'fs'; import path from 'path';
+const FILE=process.env.FILE||'robot.html', out=process.argv[2]||'/tmp/crawlpose';
+fs.rmSync(out,{recursive:true,force:true}); fs.mkdirSync(out,{recursive:true});
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport: {width:640,height:480} });
+page.on('pageerror', e => console.log('[pageerror]', e.message, (e.stack||'').split('\n').slice(0,3).join(' | ')));
+await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { const u=new URL(r.request().url()); await r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join('/home/claude/robot/node_modules/three',u.pathname.replace('/npm/three@0.170.0/','')))}); });
+await page.goto('file://'+path.resolve(FILE)+'?test'); await page.waitForFunction(() => window.__T && window.__T.ready);
+const r=await page.evaluate(()=>{ document.querySelectorAll('#top,#viewSw,#camSw,#dumSw,#keys,#toast,#pad,#bJump,#bAtk,#heads,#hint').forEach(e=>e.style.display='none');
+  const T=window.__T, V=T.V; T.setRender(false); T.setView('play'); T.setDummy(false); T.ctl.hold=true; T.ctl.live=true; T.resetAll(); for(let i=0;i<175;i++) T.frame(1/60);
+  const a1=T.slashNode('thighL',-0.25,[0,0,-1]); for(let i=0;i<5;i++) T.frame(1/60); const a2=T.slashNode('thighR',-0.25,[0,0,-1]); window.__cuts=[a1,a2]; for(let i=0;i<120;i++) T.frame(1/60);
+  const M=T.motion, N=T.robot.nodes, out=[];
+  const meas=(lab)=>{ T.robot.root.updateMatrixWorld(true); const c=N.chest, cp=c.getWorldPosition(new V()), y=new V(0,1,0).transformDirection(c.matrixWorld), z=new V(0,0,1).transformDirection(c.matrixWorld), sh=N.upperArmR.getWorldPosition(new V());
+    const toL=v=>{ const cc=Math.cos(M.yaw), s=Math.sin(M.yaw); return [v.x*cc-v.z*s, v.y, v.x*s+v.z*cc].map(x=>+x.toFixed(3)); };
+    out.push(`${lab} mode ${M.mode} chest h ${cp.y.toFixed(3)} up ${JSON.stringify(toL(y))} fwd ${JSON.stringify(toL(z))} shoulderR h ${sh.y.toFixed(3)} sword ${M.draw.ph} hold ${M.swordHand}`); };
+  out.push('cuts '+JSON.stringify(window.__cuts)); meas('앉음');
+  Object.assign(T.ctl,{my:1}); for(let i=0;i<90;i++) T.frame(1/60); meas('기어감');
+  Object.assign(T.ctl,{my:0}); for(let i=0;i<120;i++) T.frame(1/60); meas('멈춤');
+  return out; });
+console.log(r.join('\n')); await browser.close();

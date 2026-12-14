@@ -1,0 +1,15 @@
+import { chromium } from 'playwright'; import fs from 'fs'; import path from 'path';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport: {width:640,height:400} });
+page.on('pageerror', e => console.log('[pageerror]', e.message, (e.stack||'').split('\n').slice(0,4).join(' | ')));
+await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { const u=new URL(r.request().url()); await r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join('/home/claude/robot/node_modules/three',u.pathname.replace('/npm/three@0.170.0/','')))}); });
+await page.goto('file://'+path.resolve('/home/claude/robot/robot.html')+'?test'); await page.waitForFunction(() => window.__T && window.__T.ready);
+const r=await page.evaluate(()=>{ const T=window.__T, V=T.V, out=[]; T.setRender(false); T.ctl.hold=true; T.ctl.live=true; T.setDummy(false); T.resetAll(); for(let i=0;i<200;i++) T.frame(1/60);
+  const M=T.motion, K=T.robot.katana, ch=T.robot.nodes.chest;
+  const meas=lab=>{ K.g.updateMatrixWorld(true); const h=ch.worldToLocal(new V(0,0,0).applyMatrix4(K.g.matrixWorld)), tp=ch.worldToLocal(new V(0,0.72,0).applyMatrix4(K.g.matrixWorld)); const a=tp.clone().sub(h).normalize();
+    out.push(`${lab}: blkW ${M.blkW.toFixed(2)} blk.on ${M.blk.on} 칼 ${M.draw.ph} 칼자루 ${h.toArray().map(x=>x.toFixed(2))} 칼날 ${a.toArray().map(x=>x.toFixed(2))} 쥔 손 ${JSON.stringify(M.grip)} hold ${JSON.stringify(M.holders(M.mode,M.armsLive()))}`); };
+  meas('막기 전'); T.ctl.blk=true; for(let i=0;i<5;i++){ T.frame(1/60); } meas('5프레임'); for(let i=0;i<30;i++) T.frame(1/60); meas('35프레임');
+  const g=M.guardTarget(1/60); out.push('guardTarget h '+g.h.toArray().map(x=>x.toFixed(2))+' a '+g.a.toArray().map(x=>x.toFixed(2)));
+  T.ctl.blk=false; for(let i=0;i<30;i++) T.frame(1/60); meas('놓음');
+  return out; });
+console.log(r.join('\n')); await browser.close();

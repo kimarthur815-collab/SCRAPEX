@@ -1,0 +1,13 @@
+import { chromium } from 'playwright'; import fs from 'fs'; import path from 'path';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport: {width:320,height:240} });
+page.on('pageerror', e => console.log('[pageerror]', e.message));
+await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { const u=new URL(r.request().url()); await r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join('/home/claude/robot/node_modules/three',u.pathname.replace('/npm/three@0.170.0/','')))}); });
+await page.goto('file://'+path.resolve('/home/claude/robot/robot.html')+'?test'); await page.waitForFunction(() => window.__T && window.__T.ready);
+const r=await page.evaluate(()=>{ const T=window.__T, V=T.V, out=[]; T.setRender(false); T.ctl.hold=true; T.ctl.live=true; T.setDummy(false); T.resetAll(); for(let i=0;i<175;i++) T.frame(1/60);
+  const M=T.motion, N=T.robot.nodes;
+  const loc=n=>{ const p=n.getWorldPosition(new V()).sub(M.p); const c=Math.cos(M.yaw), s=Math.sin(M.yaw); return {x:+(p.x*c-p.z*s).toFixed(3), y:+p.y.toFixed(3), z:+(p.x*s+p.z*c).toFixed(3)}; };
+  const meas=lab=>out.push(`${lab}: 골반 ${JSON.stringify(loc(N.hips))} 가슴 ${JSON.stringify(loc(N.chest))} 머리 ${JSON.stringify(loc(N.head))} 무릎L ${JSON.stringify(loc(N.shinL))} 발L ${JSON.stringify(loc(N.footL))} hipsRotX ${N.hips.rotation.x.toFixed(2)}`);
+  meas('서기'); T.ctl.crouch=true; for(let i=0;i<60;i++) T.frame(1/60); meas('앉기');
+  return out; });
+console.log(r.join('\n')); await browser.close();

@@ -1,0 +1,14 @@
+import { chromium } from 'playwright'; import fs from 'fs'; import path from 'path';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const page=await browser.newPage({ viewport:{width:640,height:480} }); page.on('pageerror', e => console.log('[pageerror]', e.message));
+await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { const u=new URL(r.request().url()); await r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join('/home/claude/robot/node_modules/three',u.pathname.replace('/npm/three@0.170.0/','')))}); });
+await page.goto('file://'+path.resolve('robot.html')+'?test'); await page.waitForFunction(() => window.__T && window.__T.ready);
+console.log(await page.evaluate(()=>{ const T=window.__T, C=T.ctl, M=T.motion, R=T.robot, o=[]; T.setRender(false);
+  C.hold=true; T.startPractice(); T.setDummy(false); Object.assign(C,{mx:0,my:0,run:false,jumpQ:false,atkQ:null,blk:false,crouch:false,chg:false,chgRel:false,yaw:0,live:true}); for(let i=0;i<230;i++) T.frame(1/60);
+  const st=()=>`clock ${T.CLOCK.now.toFixed(2)} Mt ${(M.t||0).toFixed(2)} paused ${window.PAUSED} slow ${T.GAME.slow} on ${R.core.on} live ${C.live} same ${M.ctl===C} paused ${T.GAME&&T.GAME.mode} mode ${M.mode} L ${M.legState(R.legs.L)} R ${M.legState(R.legs.R)} kneel ${(M.kneel||0).toFixed(2)} S ${(M.S||0).toFixed(2)} draw ${M.draw.ph} crW ${M.crW.toFixed(2)} locked ${M.locked&&M.locked()} hipsY ${R.nodes.hips.getWorldPosition(new T.V()).y.toFixed(2)}`;
+  o.push('0 '+st());
+  C.crouch=true; for(let i=0;i<40;i++) T.frame(1/60); o.push('crouch '+st()); C.crouch=false; for(let i=0;i<40;i++) T.frame(1/60);
+  const tl=R.nodes.thighL.getWorldPosition(new T.V()), tr=R.nodes.thighR.getWorldPosition(new T.V()); o.push(`thighL x ${tl.x.toFixed(2)} thighR x ${tr.x.toFixed(2)}`);
+  o.push('cut '+T.slashNode('thighL',-0.22,[0,0,-1])); for(let i=0;i<60;i++) T.frame(1/60); o.push('1 '+st());
+  return o.join('\n'); }));
+await browser.close();

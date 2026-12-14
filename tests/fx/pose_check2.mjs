@@ -1,0 +1,20 @@
+// 열기 → 닫기 → (닫힌 채 화면 크기 바꿈) → 다시 열기: 크기 맞게 다시 그려지는지, 오류 없는지
+import { chromium } from 'playwright'; import fs from 'fs'; import path from 'path';
+const FILE=process.env.FILE||'robot.html';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files'] });
+const page = await browser.newPage({ viewport: {width:960,height:540} });
+const errs=[]; page.on('pageerror', e => { errs.push(e.message); console.log('[pageerror]', e.message); });
+await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { const u=new URL(r.request().url()); await r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join('/home/claude/robot/node_modules/three',u.pathname.replace('/npm/three@0.170.0/','')))}); });
+await page.goto('file://'+path.resolve(FILE)); await page.waitForFunction(() => window.__T && window.__T.ready);
+await page.waitForTimeout(500); await page.click('#mMain button[data-go="pose"]');
+const fr=await (await page.waitForSelector('#poseFr')).contentFrame(); await fr.waitForLoadState('load'); await fr.waitForFunction(()=>window.__E&&window.__E.ready); await page.waitForTimeout(1500);
+await page.click('#poseX'); await page.waitForTimeout(300);
+await page.setViewportSize({width:390,height:700}); await page.waitForTimeout(500);
+await page.click('#mMain button[data-go="pose"]'); await page.waitForTimeout(2500);
+const sz=await fr.evaluate(()=>({w:innerWidth,h:innerHeight,cw:__E.renderer.domElement.width,ch:__E.renderer.domElement.height}));
+console.log('다시 열었을 때 창', JSON.stringify(sz));
+await page.screenshot({path:'/tmp/pose_reopen.png'});
+await page.click('#poseX'); await page.waitForTimeout(300);
+await page.click('#mMain button[data-go="practice"]'); await page.waitForTimeout(1500);
+console.log('연습 시작: 메뉴', await page.evaluate(()=>!document.getElementById('menu').hidden), '자세창', await page.evaluate(()=>!document.getElementById('poseOv').hidden));
+console.log('errors',errs.length); await browser.close();

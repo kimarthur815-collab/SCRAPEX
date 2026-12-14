@@ -1,0 +1,23 @@
+import { chromium } from 'playwright'; import fs from 'fs'; import path from 'path';
+const txt=fs.readFileSync(process.argv[2],'utf8');
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport: {width:300,height:200} });
+page.on('pageerror', e => console.log('[pageerror]', e.message));
+await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { const u=new URL(r.request().url()); await r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join('/home/claude/robot/node_modules/three',u.pathname.replace('/npm/three@0.170.0/','')))}); });
+await page.goto('file://'+path.resolve('pose.html')+'?test');
+await page.waitForFunction(() => window.__E && window.__E.ready, null, {timeout:60000});
+const res=await page.evaluate((txt)=>{ const E=window.__E, V=E.V, Q=E.camera.quaternion.constructor, Eu=Object.getPrototypeOf(E.camera.rotation).constructor;
+  const D=JSON.parse(txt.slice(txt.indexOf('{'))); const q=a=>new Q().setFromEuler(new Eu(a[0]*Math.PI/180,a[1]*Math.PI/180,a[2]*Math.PI/180,'XYZ')).toArray();
+  const J=['spine','chest','neck','head','upperArmL','forearmL','handL','upperArmR','forearmR','handR','thighL','shinL','footL','thighR','shinR','footR'];
+  const out=[];
+  for(const p of D.poses){ const o={sword:p.sword, dur:0.5, ease:'smooth', hips:{p:p['골반']['위치m'], q:q(p['골반']['회전'])}, j:{}}; for(const k of J) o.j[k]=q(p[k]);
+    E.applyPose(o); E.scene.updateMatrixWorld(true); const N=E.NB, K=E.robot.katana.g, ch=N.chest;
+    const inv=ch.matrixWorld.clone().invert(), M=inv.clone().multiply(K.matrixWorld);
+    const pos=new V(), qq=new Q(), sc=new V(); M.decompose(pos,qq,sc);
+    const h=ch.worldToLocal(K.localToWorld(new V(0,E.KAT.gripR,0))), a=new V(0,1,0).applyQuaternion(qq), z=new V(0,0,1).applyQuaternion(qq);
+    const tip=K.localToWorld(new V(0,0.72,0)), head=N.head.localToWorld(new V(0,0.1,0));
+    out.push({h:h.toArray().map(v=>+v.toFixed(3)), a:a.toArray().map(v=>+v.toFixed(3)), z:z.toArray().map(v=>+v.toFixed(3)), q:qq.toArray().map(v=>+v.toFixed(4)), tipY:+tip.y.toFixed(2), headY:+head.y.toFixed(2)}); }
+  return out; },txt);
+res.forEach((r,i)=>console.log(i+1, 'h',r.h.join(','),' a',r.a.join(','),' z',r.z.join(','),' tipY',r.tipY,' headY',r.headY));
+fs.writeFileSync(process.argv[3]||'user_path_tmp.json',JSON.stringify(res));
+await browser.close();
