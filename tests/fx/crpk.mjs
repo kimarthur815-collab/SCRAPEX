@@ -4,19 +4,19 @@
 import { chromium } from 'playwright'; import fs from 'fs'; import path from 'path';
 const FILE=process.env.FILE||'/home/claude/robot/robot.html', OUT=process.env.OUT||'/tmp/crpk', DIR=(process.env.DIR||'0,1').split(',').map(Number);
 const CRAWL=process.env.CRAWL==='1', DUMMY=process.env.DUMMY==='1', EVERY=+(process.env.EVERY||2), MOVES=process.env.MOVES?JSON.parse(fs.readFileSync(process.env.MOVES,'utf8')):null;
-const CAMS=(process.env.CAMS||'side,front').split(','), LEFT=process.env.LEFT==='1', ONEARM=process.env.ONEARM==='1';
+const CAMS=(process.env.CAMS||'side,front').split(','), LEFT=process.env.LEFT==='1', ONEARM=process.env.ONEARM==='1', CROUCH=process.env.CROUCH==='1';
 fs.rmSync(OUT,{recursive:true,force:true}); fs.mkdirSync(OUT,{recursive:true});
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
 const page=await browser.newPage({ viewport:{width:420,height:420} }); const errs=[]; page.on('pageerror', e => { errs.push(e.message); console.log('[pageerror]', e.message); });
 await page.addInitScript(()=>{ let s=31; Math.random=()=>{ s=(s*1103515245+12345)&0x7fffffff; return s/0x80000000; }; });
 await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { const u=new URL(r.request().url()); await r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join('/home/claude/robot/node_modules/three',u.pathname.replace('/npm/three@0.170.0/','')))}); });
 await page.goto('file://'+FILE+'?test'); await page.waitForFunction(() => window.__T && window.__T.ready);
-await page.evaluate((d)=>{ window.__DIST=d; document.querySelectorAll('#top,#viewSw,#camSw,#dumSw,#keys,#toast,#pad,#bJump,#bAtk,#bBlk,#heads,#hint,#hud,#banner,#menu').forEach(e=>e.style.display='none'); },+(process.env.DIST||0));
+await page.evaluate(([d,cr])=>{ window.__DIST=d; window.__CROUCH=cr; document.querySelectorAll('#top,#viewSw,#camSw,#dumSw,#keys,#toast,#pad,#bJump,#bAtk,#bBlk,#heads,#hint,#hud,#banner,#menu').forEach(e=>e.style.display='none'); },[+(process.env.DIST||0),CROUCH]);   // CROUCH=1: 다리를 자르지 않고 앉아서 벰
 const res=await page.evaluate(({DIR,CRAWL,DUMMY,EVERY,MOVES,CAMS,LEFT,ONEARM})=>{ const T=window.__T, C=T.ctl, V=T.V, shots=[], log=[]; T.setRender(false);
   if(MOVES) for(const k in MOVES) T.KMOVE[k]=MOVES[k];
   C.hold=true; T.setDummy(DUMMY); T.startPractice(); Object.assign(C,{mx:0,my:0,run:false,jumpQ:false,atkQ:null,blk:false,crouch:false,chg:false,chgRel:false,yaw:0,live:true}); for(let i=0;i<230;i++) T.frame(1/60);
   const M=T.motion, R=T.robot, K=R.katana;
-  for(const S of ['L','R']) for(const ly of [-0.25,-0.2,-0.3,-0.22]){ if(M.legState(R.legs[S])!=='ok') break; T.slashNode('thigh'+S,ly,[0,0,-1]); T.frame(1/60); }
+  if(window.__CROUCH){ C.crouch=true; for(let i=0;i<50;i++) T.frame(1/60); } else for(const S of ['L','R']) for(const ly of [-0.25,-0.2,-0.3,-0.22]){ if(M.legState(R.legs[S])!=='ok') break; T.slashNode('thigh'+S,ly,[0,0,-1]); T.frame(1/60); }
   if(LEFT||ONEARM){ const S=LEFT?'R':'L'; for(const ly of [-0.12,-0.08,-0.16]){ if(!M.armsLive().includes(S)) break; T.slashNode('upperArm'+S,ly,[0,0,-1]); T.frame(1/60); } }
   for(let i=0;i<150;i++) T.frame(1/60);
   for(const b of T.physics.bodies){ const o=b.obj; if(o){ o.position.x+=40; b.asleep=true; } }

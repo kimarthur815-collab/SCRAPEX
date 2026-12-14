@@ -5,31 +5,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>로봇 칼싸움</title>
 <meta name="claude:search" content="폰과 PC에서 하는 3D 로봇 칼싸움 격투 게임. 메뉴에서 AI 대전(난이도 고르기), 주황 연습 로봇과 연습, 자세 만들기를 고른다. W A S D와 마우스(폰은 방향 버튼과 화면 드래그)로 움직이며 공격·막기·점프·앉기·강공격을 쓰고, 칼에 맞은 흰 장갑판은 떨어져 나가고 검은 부분은 잘려서 다리가 잘리면 외다리로 뛰거나 팔로 기어서 싸운다. 가슴의 코어를 두동강 내면 이기는 3판 2선승 검술 대전.">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="로봇 칼싸움">
+<link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#1d1f24;--panel:rgba(22,24,29,.80);--line:rgba(255,255,255,.10);--txt:#e9e9ee;--dim:#a2a5ad}
+:root{--sat:env(safe-area-inset-top);--sar:env(safe-area-inset-right);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--bg:#1d1f24;--panel:rgba(22,24,29,.80);--line:rgba(255,255,255,.10);--txt:#e9e9ee;--dim:#a2a5ad}
+html.rot{--sat:env(safe-area-inset-right);--sar:env(safe-area-inset-bottom);--sab:env(safe-area-inset-left);--sal:env(safe-area-inset-top)}   /* 세로 폰이라 화면을 90° 돌렸을 때: 여백(노치·상태바·홈 막대)도 같이 돌림 */
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;touch-action:none}
-#top{position:fixed;left:14px;top:calc(12px + env(safe-area-inset-top));font-size:12.5px;line-height:1.4;color:var(--dim);pointer-events:none;max-width:calc(100vw - 225px)}
+#top{position:fixed;left:14px;top:calc(12px + var(--sat));font-size:12.5px;line-height:1.4;color:var(--dim);pointer-events:none;max-width:calc(100vw - 225px)}
 #top b{color:var(--txt);font-size:15px;font-weight:650;display:block}
-#toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#toast{position:fixed;left:50%;top:calc(64px + var(--sat));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #toast.show{opacity:1}
-#ui{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#ui{position:fixed;left:0;right:0;bottom:calc(12px + var(--sab));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 .row{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);padding:5px;border-radius:14px;pointer-events:auto;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px)}
 .row button{appearance:none;border:0;background:transparent;color:var(--txt);font:inherit;font-size:14px;padding:10px 14px;border-radius:10px;cursor:pointer;min-height:42px}
 .row button.on{background:#ececf0;color:#15161a;font-weight:650}
 .row button:active{transform:scale(.97)}
 .row.sub button{font-size:13px;color:var(--dim);padding:8px 12px;min-height:38px}
 .row.sub button.on{background:rgba(255,255,255,.15);color:var(--txt)}
-#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(124px + env(safe-area-inset-bottom));font-size:12.5px;color:var(--dim);pointer-events:none;text-align:center;white-space:nowrap;text-shadow:0 1px 3px #000}
-#viewSw{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top))}
-#heads,#camSw{position:fixed;right:12px;top:calc(62px + env(safe-area-inset-top));align-items:center}
-#dumSw{position:fixed;right:12px;top:calc(114px + env(safe-area-inset-top))}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(124px + var(--sab));font-size:12.5px;color:var(--dim);pointer-events:none;text-align:center;white-space:nowrap;text-shadow:0 1px 3px #000}
+#viewSw{position:fixed;right:12px;top:calc(10px + var(--sat))}
+#heads,#camSw{position:fixed;right:12px;top:calc(62px + var(--sat));align-items:center}
+#dumSw{position:fixed;right:12px;top:calc(114px + var(--sat))}
 #heads span,#camSw span{font-size:12.5px;color:var(--dim);padding:0 4px 0 8px}
 #heads button,#camSw button{min-width:40px}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--dim)}
 /* 조종 화면: 폰은 방향 버튼 + 점프 버튼, PC는 키 안내 */
-#pad{position:fixed;left:calc(16px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:174px;height:174px;touch-action:none;-webkit-touch-callout:none}
+#pad{position:fixed;left:calc(16px + var(--sal));bottom:calc(16px + var(--sab));width:174px;height:174px;touch-action:none;-webkit-touch-callout:none}
 #pad i{position:absolute;width:58px;height:58px;border-radius:14px;background:rgba(22,24,29,.6);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:none}
 #pad i.u{left:58px;top:0} #pad i.d{left:58px;bottom:0} #pad i.l{left:0;top:58px} #pad i.r{right:0;top:58px}
 #pad svg{width:26px;height:26px;stroke:#e9e9ee;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -37,13 +40,13 @@ canvas{display:block;touch-action:none}
 #pad i.on{background:rgba(236,236,240,.9)} #pad i.on svg{stroke:#15161a}
 #pad b.c{position:absolute;left:61px;top:61px;width:52px;height:52px;border-radius:50%;background:rgba(22,24,29,.5);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--dim);pointer-events:none}
 #pad b.c.on{background:rgba(255,210,120,.9);color:#1a1408}
-#bJump{position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:88px;height:88px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(22,24,29,.62);color:var(--txt);font:inherit;font-size:15px;font-weight:650;touch-action:none;-webkit-touch-callout:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#bJump{position:fixed;right:calc(20px + var(--sar));bottom:calc(30px + var(--sab));width:88px;height:88px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(22,24,29,.62);color:var(--txt);font:inherit;font-size:15px;font-weight:650;touch-action:none;-webkit-touch-callout:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #bJump.on{background:rgba(236,236,240,.9);color:#15161a}
-#bAtk{position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(132px + env(safe-area-inset-bottom));width:88px;height:88px;border-radius:50%;border:1px solid rgba(120,170,255,.4);background:rgba(22,24,29,.62);color:var(--txt);font:inherit;font-size:15px;font-weight:650;touch-action:none;-webkit-touch-callout:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#bAtk{position:fixed;right:calc(20px + var(--sar));bottom:calc(132px + var(--sab));width:88px;height:88px;border-radius:50%;border:1px solid rgba(120,170,255,.4);background:rgba(22,24,29,.62);color:var(--txt);font:inherit;font-size:15px;font-weight:650;touch-action:none;-webkit-touch-callout:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #bAtk.on{background:rgba(120,170,255,.9);color:#0d1320}
-#bBlk{position:fixed;right:calc(122px + env(safe-area-inset-right));bottom:calc(78px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;border:1px solid rgba(255,210,120,.4);background:rgba(22,24,29,.62);color:var(--txt);font:inherit;font-size:15px;font-weight:650;touch-action:none;-webkit-touch-callout:none}
+#bBlk{position:fixed;right:calc(122px + var(--sar));bottom:calc(78px + var(--sab));width:76px;height:76px;border-radius:50%;border:1px solid rgba(255,210,120,.4);background:rgba(22,24,29,.62);color:var(--txt);font:inherit;font-size:15px;font-weight:650;touch-action:none;-webkit-touch-callout:none}
 #bBlk.on{background:rgba(255,210,120,.9);color:#1a1408}
-#keys{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:13px;color:var(--dim);white-space:nowrap;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#keys{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sab));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:13px;color:var(--dim);white-space:nowrap;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #keys b{color:var(--txt);font-weight:650}
 body.play #ui, body.play #heads, body.play #hint{display:none}
 body:not(.play) #camSw, body:not(.play) #dumSw, body:not(.play) #pad, body:not(.play) #bJump, body:not(.play) #bAtk, body:not(.play) #bBlk, body:not(.play) #keys{display:none}
@@ -61,7 +64,7 @@ body.touch #keys{display:none}
 .mbox button i{width:14px;height:14px;border-radius:50%;display:inline-block}
 .mbox [hidden]{display:none !important}
 body.ai #dumSw,body.ai #top{display:none}
-#hud{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;pointer-events:none;z-index:5}
+#hud{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + var(--sat));display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;pointer-events:none;z-index:5}
 #hud[hidden]{display:none}
 #hud .pips{display:flex;gap:5px} #hud .pips b{width:11px;height:11px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
 #hud .pips b.w{border-color:transparent}
@@ -70,7 +73,7 @@ body.ai #dumSw,body.ai #top{display:none}
 #poseOv{position:fixed;inset:0;z-index:30;background:#1d1f24}
 #poseOv[hidden]{display:none}
 #poseOv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#poseX{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(60px + env(safe-area-inset-top));z-index:2;appearance:none;border:1px solid var(--line);background:rgba(22,24,29,.88);color:var(--txt);font:inherit;font-size:14px;font-weight:650;padding:8px 14px;border-radius:10px;cursor:pointer}
+#poseX{position:absolute;left:calc(12px + var(--sal));top:calc(60px + var(--sat));z-index:2;appearance:none;border:1px solid var(--line);background:rgba(22,24,29,.88);color:var(--txt);font:inherit;font-size:14px;font-weight:650;padding:8px 14px;border-radius:10px;cursor:pointer}
 #banner small{display:block;font-size:18px;font-weight:600;text-align:center;opacity:.85;margin-top:4px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -78,7 +81,7 @@ body.ai #dumSw,body.ai #top{display:none}
 <body>
 <div id="loading">불러오는 중…</div>
 <div id="top"><b>로봇 칼싸움 · 연습</b><span id="sub"></span></div>
-<div class="row sub" id="viewSw"><button id="bMenu">메뉴</button><button data-v="play" class="on">조종</button><button data-v="inspect">살펴보기</button></div>
+<div class="row sub" id="viewSw"><button id="bFull">전체화면</button><button id="bMenu">메뉴</button><button data-v="play" class="on">조종</button><button data-v="inspect">살펴보기</button></div>
 <div class="row sub" id="camSw"><span>카메라</span><button data-c="0" class="on">뒤</button><button data-c="1">옆</button><button data-c="2">앞</button></div>
 <div class="row sub" id="dumSw"><button id="bDummy">연습 로봇 새로</button></div>
 <div class="row sub" id="heads"><span>머리 후보</span><button data-h="A">A</button><button data-h="B" class="on">B</button><button data-h="C">C</button></div>
@@ -1601,6 +1604,25 @@ const KMOVE={
           {h:[0.19,-0.20,0.37],  a:[0.93,-0.27,0.25], p:[-0.28,-0.90,0.32]}],    // 손목이 멈추며 조금 더
     pt:[0.12,0.17,0.22,0.26,0.29,0.305,0.33], px:[0,0.10,0.33,0.62,0.90,1,0.97],
     wEnd:0.12, on:[0.13,0.30] },
+  CLD:{ level:true, // 앉아서 ↓: 칼을 오른 어깨 위로 치켜들었다가 몸을 크게 숙이며 앞 바닥까지 내려찍음 (바닥에 떨어진 조각 · 누운 상대도 벰) — 다리 없을 때 ↓(CRD)를 앉은 자세에 맞춤
+    // 준비: 허리를 젖히며 들어 올림 · 베기: 허리·가슴을 크게 숙이며 내려침, 고개도 따라 숙임 · 끝: 바닥 가까이서 멈췄다 돌아옴
+    t:    [0, 0.05, 0.12, 0.17, 0.21, 0.25, 0.29, 0.33, 0.45],
+    wB:   [0, 0.35, 1, 1, 1, 1, 1, 1, 0],
+    hip:  [[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],
+    hipR: [[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],
+    spine:[[0,0,0],[-3,-3,-1],[-7,-6,-2],[-2,-3,-1],[6,0,0],[14,2,1],[20,3,1.5],[18,2.6,1.2],[0,0,0]],
+    chest:[[0,0,0],[-2,-2,0],[-5,-4,0],[-1,-2,0],[4,0,0],[9,1,0],[13,2,0],[12,1.8,0],[0,0,0]],
+    nod:  [0,-2,-5,-2,3,7,10,9,0],
+    arm:  [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+    path:[{h:[-0.2,0.42,-0.05], a:[-0.1,0.55,-0.83], p:[-0.85,0.15,-0.5]},   // 준비 끝: 오른 어깨 뒤 위로 치켜듦
+          {h:[-0.2,0.46,0.08], a:[-0.08,0.92,-0.38], p:[-0.85,0.1,-0.4]},
+          {h:[-0.19,0.42,0.22], a:[-0.06,0.8,0.6], p:[-0.85,-0.05,-0.2]},   // 머리 위에서 앞으로
+          {h:[-0.14,0.2,0.44], a:[-0.04,0.1,0.99], p:[-0.8,-0.3,0.1]},
+          {h:[-0.09,-0.08,0.54], a:[-0.03,-0.62,0.78], p:[-0.75,-0.45,0.25]},   // 몸을 크게 숙이며 내려침
+          {h:[-0.08,-0.26,0.54], a:[-0.02,-0.86,0.5], p:[-0.72,-0.5,0.3]},   // 앞 바닥까지 (무릎 사이 앞쪽으로 — 오른 무릎에 팔이 안 닿게)
+          {h:[-0.08,-0.24,0.53], a:[-0.02,-0.83,0.55], p:[-0.72,-0.5,0.3]}],
+    pt:[0.12,0.17,0.22,0.26,0.29,0.305,0.33], px:[0,0.1,0.33,0.62,0.9,1,0.97],
+    wEnd:0.12, on:[0.13,0.32] },
   CRD:{ level:true, // 다리 없이 기면서 ↓: 왼손으로 버티고 칼을 머리 위로 들었다가 앞 바닥까지 내려찍음 (누운 상대도 벰)
     t:    [0,     0.05,   0.12,   0.17,   0.21,   0.25,   0.29,   0.33,   0.45],
     wB:   [0,     0.35,   1,      1,      1,      1,      1,      1,      0],
@@ -2770,7 +2792,7 @@ class Motion{
     if(!from){ const a=V(0,1,0).applyQuaternion(this.kQ), z=V(0,0,1).applyQuaternion(this.kQ); from={h:this.kO.clone().addScaledVector(a,KAT.gripR), a, z}; }
     const left=this.holders(this.mode,this.armsLive())[0]==='L', dx=left?-D.x:D.x;   // 왼손이 쥐면 왼손 기준으로 좌우를 바꿔 고른 뒤 동작을 좌우 반전 (칼은 누른 쪽으로)
     const cv=D.y<-0.3?'D':D.y>0.3?'U':'', ch=dx>0.38?'L':dx<-0.38?'R':'', cid=D.basic||(!cv&&ch==='L')?'CR':'CR'+cv+ch;   // 다리 없이 기는 중엔 누른 방향 기술: ← · 방향 없음 = 낮은 가로베기(CR), ↓ = 앞 바닥까지 내려찍기(CRD), ↑ = 올려베기(CRU), → = 왼쪽에서 오른쪽으로 가로베기(CRR), ↖ ↗ = 비스듬히 올려베기(CRUL·CRUR), ↙ ↘ = 비스듬히 내려베기(CRDL·CRDR)
-    const low=this.mode!=='none'&&this.crW>0.5, id=this.mode==='none'?(KMOVE[cid]?cid:'CR'):low?(D.y>0.9?'U':'CL'):D.basic?'UL':(D.y<-0.9?'D':D.y>0.9?'U':'')+(dx>0.38?'L':dx<-0.38?'R':'');   // 방향 이름 (D 아래, U 위, L 왼쪽, R 오른쪽) — 기본베기는 쥔 손 기준 그대로
+    const low=this.mode!=='none'&&this.crW>0.5, id=this.mode==='none'?(KMOVE[cid]?cid:'CR'):low?(D.y>0.9?'U':D.y<-0.9?'CLD':'CL'):D.basic?'UL':(D.y<-0.9?'D':D.y>0.9?'U':'')+(dx>0.38?'L':dx<-0.38?'R':'');   // 방향 이름 (D 아래, U 위, L 왼쪽, R 오른쪽) — 기본베기는 쥔 손 기준 그대로 · 앉아서 ↓ = 앞 바닥까지 내려찍기(CLD)
     const air=this.airborne();   // 공중이면: 방향과 상관없이 내려베기 (다리 없으면 앞 바닥까지 내려찍기) · 보통 베기보다 조금 셈
     this.atk={D, t0:t, ph:'wind', from, phi:null, mv:KMOVE[air?(this.mode==='none'?'CRD':'JD'):id]||null, u:null, air};
     if(air) this.jump.didAir=true;
@@ -3314,9 +3336,12 @@ const physics = {
     const vol=Math.max(2e-5,size.x*size.y*size.z), m=0.2+200*vol;
     const Ix=m*(size.y*size.y+size.z*size.z)/12, Iy=m*(size.x*size.x+size.z*size.z)/12, Iz=m*(size.x*size.x+size.y*size.y)/12;
     const b={obj, pts, shape:this.shapeOf(pts), v:v.clone(), w:w.clone(), invMass:1/m, invI:V(1/Math.max(Ix,1e-6),1/Math.max(Iy,1e-6),1/Math.max(Iz,1e-6)), rest:0, asleep:false, age:0};
-    this.bodies.push(b); return b;
+    this.bodies.push(b); this.trim(); return b;
   },
-  clear(){ this.bodies.length=0; },
+  sink:[],   // 가라앉는 중인 조각 (조각 수 제한)
+  trim(){ while(this.bodies.length>DEB_MAX){ let o=0; for(let i=1;i<this.bodies.length;i++) if(this.bodies[i].age>this.bodies[o].age) o=i;   // 조각이 너무 많으면 가장 오래된 것부터 바닥으로 가라앉듯 사라짐 (폰에서 느려지지 않게)
+      const b=this.bodies.splice(o,1)[0]; this.sink.push({obj:b.obj, d:0, depth:b.shape.rad*2+0.08}); } },
+  clear(){ this.bodies.length=0; for(const k of this.sink){ scene.remove(k.obj); disposeTree(k.obj); } this.sink.length=0; },
   _q:new THREE.Quaternion(), _qi:new THREE.Quaternion(), _dq:new THREE.Quaternion(),
   _r:V(), _vp:V(), _t:V(), _tmp:V(), _tmp2:V(), _P:V(),
   invIw(b,vec,out){ this._qi.copy(b.obj.quaternion).invert(); return out.copy(vec).applyQuaternion(this._qi).multiply(b.invI).applyQuaternion(b.obj.quaternion); },
@@ -3327,6 +3352,7 @@ const physics = {
       for(let s=0;s<sub;s++){ this.stepBody(b,h); if(b.asleep) break; } }
     for(const b of this.bodies) b.age+=dt;
     this.collide();
+    for(let i=this.sink.length-1;i>=0;i--){ const k=this.sink[i], dy=Math.min(dt*0.22,k.depth-k.d); k.d+=dy; k.obj.position.y-=dy; if(k.d>=k.depth){ scene.remove(k.obj); disposeTree(k.obj); this.sink.splice(i,1); } }   // 천천히 바닥 밑으로
   },
   stepBody(b,h){
     const x=b.obj.position, q=b.obj.quaternion;
@@ -4172,7 +4198,7 @@ function followWorld(){
 }
 // ---- 입력: PC는 W A S D + 마우스(포인터 고정) + Space, 폰은 방향 버튼 + 빈 곳 드래그 + 점프 버튼 ----
 const keys=new Set(), PAD={x:0,y:0}, drags=new Map(), cv=renderer.domElement; let BLK_BTN=false, CROUCH_T=false;
-const TOUCHDEV=matchMedia('(pointer: coarse)').matches||'ontouchstart' in window; let ROT=false;   // ROT: 세로로 든 폰이라 화면을 90° 돌려 보여 주는 중
+const TOUCHDEV=matchMedia('(pointer: coarse)').matches; let ROT=false;   // 손가락이 주 입력인 기기(폰·태블릿) — 터치되는 노트북은 아님 · ROT: 세로로 든 폰이라 화면을 90° 돌려 보여 주는 중
 const vwW=()=>ROT?innerHeight:innerWidth, vwH=()=>ROT?innerWidth:innerHeight, pt=e=>ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};   // 게임 화면 너비·높이 · 터치 자리를 돌린 화면 안 자리로
 let lockFail=false;
 const locked=()=>document.pointerLockElement===cv;
@@ -4275,14 +4301,14 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 if(MOBILE) document.body.classList.add('touch');
 
 function fitView(){ // 화면 크기 맞춤 · 폰을 세로로 들면 화면 전체를 시계 방향으로 90° 돌려 가로로 보여 줌 (가로로 들고 하게, PC는 그대로)
-  ROT=TOUCHDEV&&innerHeight>innerWidth; const b=document.body.style;
+  ROT=TOUCHDEV&&innerHeight>innerWidth; document.documentElement.classList.toggle('rot',ROT); const b=document.body.style;
   if(ROT){ b.position='fixed'; b.top='0'; b.left='0'; b.width=innerHeight+'px'; b.height=innerWidth+'px'; b.transformOrigin='0 0'; b.transform=`translateX(${innerWidth}px) rotate(90deg)`; }
   else { b.position=b.top=b.left=b.width=b.height=b.transformOrigin=b.transform=''; }
   camera.aspect=vwW()/vwH(); camera.updateProjectionMatrix(); renderer.setSize(vwW(),vwH()); composer.setSize(vwW(),vwH()); bloom.setSize(vwW(),vwH()); }
 addEventListener('resize',fitView); fitView();
 
 const toastEl=document.getElementById('toast'); let toastT=0;
-function toast(msg){ toastEl.textContent=msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('show'),1600); }
+function toast(msg,ms){ toastEl.textContent=msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('show'),ms||1600); }
 const hintEl=document.getElementById('hint');
 const HINTS={view:'', detach:'흰 장갑판을 누르면 떨어져 나가요', tear:'검은 부분을 누르면 찢어지고 전선이 나와요', cut:'누른 자리가 그대로 잘려요'};
 let mode='view';
@@ -4355,7 +4381,7 @@ class Brain{ // AI: 상대를 보고 거리를 재며 다가가 벤다 — 어�
       if(!legless&&!low&&!this.lowQ&&Math.random()<P.low){ this.lowT=CLOCK.now+0.8; this.lowQ=CLOCK.now+0.16; this.n++; if(this.n>=P.combo){ this.n=0; this.cool=R(0.5,1.2)*1.6/P.rate; } return; }   // 가끔 앉아서 다리를 노림
       const fc=F.nodes.chest.getWorldPosition(_hv[0]).y, lowF=low||F.motion.crW>0.5||fc<0.5;   // 상대가 낮음: 다리 없음 · 앉음 · 누움
       const q=legless?(Math.random()<0.8?pick(lowF?[[0,-1],[-1,-1],[1,-1]]:[[0,1],[-1,1],[1,1],[-1,0],[1,0]]):pick([[0,0],[0,1],[0,-1],[-1,0],[1,0],[-1,1],[1,1],[-1,-1],[1,-1]])):low?pick([[0,-1],[0,-1],[0,0]]):pick([[0,0],[0,0],[0,-1],[0,1]]);   // 다리 없을 땐 방향 기술: 서 있는 상대엔 ↑ ↖ ↗ ← → 위주, 낮은 상대엔 ↓ ↙ ↘ 위주 (가끔 아무 방향) · 서 있을 땐 낮은 상대에게 내려베기 위주
-      c.atkQ={x:q[0],y:q[1]}; this.n++;
+      c.atkQ={x:q[0],y:!legless&&M.crW>0.5&&q[1]<0?0:q[1]}; this.n++;   // 앉은 채로 벨 땐 지금처럼 낮은 가로베기 (앉아서 ↓ 바닥 내려찍기는 AI가 아직 안 씀)
       if(this.n>=P.combo){ this.n=0; this.cool=R(0.5,1.2)*1.6/P.rate; } }
   }
 }
@@ -4402,6 +4428,16 @@ mDiff.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.classList.conta
 document.getElementById('oAgain').onclick=()=>startMatch(GAME.diff);
 document.getElementById('oMenu').onclick=()=>showMenu();
 document.getElementById('bMenu').onclick=()=>showMenu();
+// 전체화면: 버튼으로 켜고 끔 · 폰은 처음 누를 때 자동으로 · 되는 폰(주로 안드로이드)은 가로로 고정 · 아이폰은 '홈 화면에 추가'로 열면 주소창 없이 뜸
+const bFull=document.getElementById('bFull'), docEl=document.documentElement, fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsOK=!!(docEl.requestFullscreen||docEl.webkitRequestFullscreen)&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled), standalone=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone===true;
+function goFull(say){ const lock=()=>{ try{ screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} }, no=()=>{ if(say) toast('여기선 전체화면이 막혀 있어요 — 브라우저(GitHub Pages)에서 열어 주세요',3800); };   // 가로 고정은 되는 폰에서만
+  try{ const r=docEl.requestFullscreen?docEl.requestFullscreen({navigationUI:'hide'}):docEl.webkitRequestFullscreen(); if(r&&r.then) r.then(lock,no); else setTimeout(()=>{ if(fsEl()) lock(); else no(); },300); }catch(e){ no(); } }
+function exitFull(){ try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){} }
+if(standalone) bFull.style.display='none';   // 홈 화면에서 연 앱이면 이미 전체화면
+bFull.onclick=()=>{ if(!fsOK){ toast("아이폰은 공유 → '홈 화면에 추가'로 열면 주소창 없이 전체화면처럼 돼요",4200); return; } fsEl()?exitFull():goFull(true); };
+for(const ev of ['fullscreenchange','webkitfullscreenchange']) document.addEventListener(ev,()=>bFull.classList.toggle('on',!!fsEl()));
+if(TOUCHDEV&&fsOK&&!standalone&&!TEST) addEventListener('pointerdown',function first(e){ if(e.target===bFull) return; removeEventListener('pointerdown',first,true); if(!fsEl()) goFull(false); },true);   // 폰: 처음 누를 때 바로 전체화면
 
 /* ---------- 연습 로봇: 내 앞에서 나를 보고 서 있는 주황 장갑 로봇 (맨손, 칼은 등에 매단 채) ----------
    칼에 맞으면: 흰(주황) 장갑판이 떨어져 나가고, 검은 부분을 베면 그 자리가 잘린다 (한 번 벨 때 처음 닿은 게 장갑이면 장갑만 떨어짐)
@@ -4487,7 +4523,7 @@ function rayBoth(list){ // 칼날 선 검사: 바짝 붙어 칼 밑동이 이미
 const cutQ=[];   // 자를 곳: 한 번에 여러 곳이 잘려도 버벅이지 않게 한 프레임에 하나씩
 function cutStep(){ while(cutQ.length){ const c=cutQ.shift(), Rb=c.R; if(!Rb||!Rb.root.parent||!c.o.parent) continue; const nd=nodeOf(c.o); if(!nd||!Rb.live(nd)) continue; let r=nd; while(r&&r!==Rb.root) r=r.parent; if(!r) continue;
   hitOn(Rb,()=>sliceAt(c.o,c.p,c.mv,c.n)); return; } }
-const DEB_MIN=0.05, debQ=[];   // 이보다 작은 조각(가운데서 끝까지 m)은 더 안 잘림 (손가락 마디쯤) · 자를 조각 (한 프레임에 하나씩)
+const DEB_MIN=0.05, DEB_MAX=40, debQ=[];   // DEB_MIN: 이보다 작은 조각(가운데서 끝까지 m)은 더 안 잘림 (손가락 마디쯤) · DEB_MAX: 바닥에 남는 조각 수 (넘으면 오래된 것부터 가라앉아 사라짐) · debQ: 자를 조각 (한 프레임에 하나씩)
 function debrisHits(Ra){ // 떨어진 조각: 베는 칼날이 지나간 자리에 닿으면 벤 자리대로 한 번에 잘림 — 칼은 멈추지 않고 계속 지나감
   if(!Ra||!physics.bodies.length) return; const M=Ra.motion, A=M.atk, segs=M.hitSegs; if(!A||!segs||!segs.length||A.bn) return;
   const dc=A.dc||(A.dc=new Set()), c0=segs[0].a, list=[], own=new Map();
