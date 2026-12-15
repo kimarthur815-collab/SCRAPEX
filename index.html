@@ -2105,6 +2105,29 @@ function makeKatana(){
   for(const k in geo){ const m=new THREE.Mesh(geo[k].clone(),mats[k]); m.castShadow=k!=='glow'; m.receiveShadow=k!=='glow'; m.userData.kind='sword'; g.add(m); }
   return {g, glow, dropped:false, flash:0};
 }
+// 84 칼 스킬 1단계 '칼날 강철 보강' 모양: 칼등을 따라 두꺼운 강철 덧대 — 원래 칼등 마디 6개를 덮는 마디 + 위로 두 마디 (사이 틈 5mm로 파란 빛이 보임) + 마디마다 양쪽 볼트
+const KAT_RF={band:new THREE.MeshStandardMaterial({color:0x6c747e, roughness:0.34, metalness:1}), geo:null};   // 칼날보다 확실히 어두운 강철
+function katReinforceGeo(){
+  if(KAT_RF.geo) return KAT_RF.geo;
+  const band=[], bolt=[], glow=[];
+  const sec=(y,ix=0,it=0,ib=0)=>{ const {zs,w,k}=katSec(y), hw=0.5*k+0.0019-ix, zt=zs-0.0085+it, zb=zs+0.24*w-ib, b=0.0017, c=0.001;   // 칼등 위 8.5mm · 옆은 날 쪽으로 폭의 24% (홈 선까지 덮음) · 모서리 깎음
+    return [V(hw-b,y,zt),V(-(hw-b),y,zt),V(hw,y,zt+b),V(-hw,y,zt+b),V(hw,y,zb-c),V(-hw,y,zb-c),V(hw-c,y,zb),V(-(hw-c),y,zb)]; };
+  const segs=[]; for(let m=0;m<6;m++){ const y0=0.045+m*0.07; segs.push([y0-0.0015,y0+0.062+0.0015]); }
+  segs.push([0.4635,0.5285],[0.5335,0.585]);
+  segs.forEach(([y0,y1],i)=>{ const last=i===segs.length-1, ch=0.0018;
+    const end=last?[...sec(y1-0.022),...sec(y1,0.0014,0.0062,0.18*katSec(y1).w)]:[...sec(y1-ch),...sec(y1,0.0011,0.0011,0.0005)];   // 마지막 마디는 끝이 칼등 쪽으로 낮아짐
+    band.push(hullGeo([...sec(y0,0.0011,0.0011,0.0005),...sec(y0+ch),...end]));
+    const by=last?y0+0.016:(y0+y1)/2, {zs,w,k}=katSec(by), hw=0.5*k+0.0019, bz=zs+(0.24*w-0.0085)/2;
+    for(const sx of [1,-1]){ const g=new THREE.CylinderGeometry(0.0019,0.0024,0.0015,6); g.rotateY(0.5); g.rotateZ(-sx*Math.PI/2); g.translate(sx*(hw+0.00065),by,bz); g.deleteAttribute('normal'); bolt.push(g); } });   // 육각 볼트 (모서리 각지게)
+  for(const y of [0.461,0.531]){ const {zs,k}=katSec(y), hw=k*0.5+0.0004, sl=[]; for(const dy of [-0.0013,0.0013]) sl.push(V(hw,y+dy,zs-0.0004),V(-hw,y+dy,zs-0.0004),V(hw,y+dy,zs-0.0038),V(-hw,y+dy,zs-0.0038)); glow.push(hullGeo(sl)); }   // 새 틈에도 파란 빛
+  KAT_RF.geo={band:mergeGeometries(band.map(g=>katPrep(g))), bolt:mergeGeometries(bolt.map(g=>katPrep(g))), glow:mergeGeometries(glow.map(g=>katPrep(g)))};
+  return KAT_RF.geo;
+}
+function katReinforce(kat){ // 칼에 강철 덧대 붙이기 (한 번만) · 붙인 메시를 돌려줌
+  if(!kat||kat.rf) return []; const G=katReinforceGeo(), out=[];
+  for(const [k,mat] of [['band',KAT_RF.band],['bolt',MAT.chrome],['glow',kat.glow]]){ const m=new THREE.Mesh(G[k].clone(),mat); m.castShadow=m.receiveShadow=k!=='glow'; m.userData.kind='sword'; m.userData.reinforce='sword'; kat.g.add(m); out.push(m); }
+  kat.rf=out; return out; }
+function katUnreinforce(kat){ if(!kat||!kat.rf) return []; const out=kat.rf; for(const m of out){ if(m.parent) m.parent.remove(m); m.geometry.dispose(); } kat.rf=null; return out; }
 
 /* =====================================================================
    4-2. 움직임 — 걷기 · 제자리 회전 스텝 · 점프 · 외다리 절뚝이기 · 팔로 기기
@@ -4835,7 +4858,7 @@ const shopOv=document.getElementById('shopOv');
 document.getElementById('shopX').onclick=()=>{ SHOP.on=false; shopOv.hidden=true; document.body.classList.remove('shop'); showMenu(); };
 // ── 스킬 (75~): 부위마다 연 단계 — 1단계는 '강철 보강'(흰 장갑판이 더 촘촘하게 덮임), 칼은 '칼날 강철 보강'. 여는 방법(점수·돈)은 나중에 — 지금은 정비 화면에서 누르면 열림
 const SKILL={head:0, body:0, armL:0, armR:0, legL:0, legR:0, sword:0};
-const SKILL_T1={name:{sword:'칼날 강철 보강'}, desc:{sword:'강공격을 그냥 막아도 칼을 안 놓쳐요'}, ready:{head:true, body:true, armL:true, armR:true, legL:true, legR:true, sword:true}};   // 이름·설명 (없으면 '강철 보강'·'흰 장갑판이 더 촘촘하게 덮여요') · 만든 부위부터 열 수 있음
+const SKILL_T1={name:{sword:'칼날 강철 보강'}, desc:{sword:'칼등에 강철을 덧대요 · 강공격을 그냥 막아도 칼을 안 놓쳐요'}, ready:{head:true, body:true, armL:true, armR:true, legL:true, legR:true, sword:true}};   // 이름·설명 (없으면 '강철 보강'·'흰 장갑판이 더 촘촘하게 덮여요') · 만든 부위부터 열 수 있음
 const CREDIT={n:0, cut:10, hurt:5, lose:80, win:30, draw:50, cuts:0, hurts:0}, SP={n:0, per:3}, SKILL_COST={1:1};   // 82 크레딧 (임시 값 — 바꾸기 쉽게): 상대 부위 자름 +10 · 내 부위 잘림 −5 · 라운드 지면 +80 · 이기면 +30 · 비기면 +50 (나중에 상점 부품용)
 // 83 스킬 포인트: 스킬은 따로 — AI 대전 라운드 전마다 3개 (그 경기 안에서 모아 둠) · 1단계 스킬 하나 = 1개 · 새 경기면 스킬·포인트 처음부터
 function saveProgress(){ try{ localStorage.setItem('scrapex.save',JSON.stringify({credit:CREDIT.n})); }catch(_){} }   // 이 기기·브라우저에 저장 (스킬은 경기마다 처음부터라 저장 안 함)
@@ -4846,13 +4869,15 @@ loadProgress();
 function skillReset(){ for(const k in SKILL) SKILL[k]=0; SP.n=0; const b=GEAR.bot; if(!b) return;   // 83: 새 경기 — 스킬·포인트 처음부터 (정비 화면 로봇에 붙은 보강 판도 뗌)
   for(let i=b.plates.length-1;i>=0;i--){ const pl=b.plates[i]; if(!pl.userData.reinforce) continue; b.plates.splice(i,1); if(pl.parent) pl.parent.remove(pl);
     const gone=new Set(); pl.traverse(o=>{ if(o.isMesh){ gone.add(o); o.geometry.dispose(); } }); for(const q in GEAR.parts) GEAR.parts[q]=GEAR.parts[q].filter(o=>!gone.has(o)); }
+  if(b.katana&&b.katana.rf){ const gone=new Set(katUnreinforce(b.katana)); GEAR.parts.sword=GEAR.parts.sword.filter(o=>!gone.has(o)); }   // 칼등 강철 덧대도 뗌
   b.reinf={}; }
-function applySkills(r){ for(const k in SKILL) if(SKILL[k]>=1&&SKILL_T1.ready[k]&&k!=='sword') r.reinforce(k); }   // 내 로봇이 새로 만들어질 때마다
+function applySkills(r){ for(const k in SKILL) if(SKILL[k]>=1&&SKILL_T1.ready[k]&&k!=='sword') r.reinforce(k); if(SKILL.sword>=1) katReinforce(r.katana); }   // 내 로봇이 새로 만들어질 때마다
 function skillUnlock(k,lv=1){ if(SKILL[k]>=lv||!SKILL_T1.ready[k]) return false; const cost=SKILL_COST[lv]||0; if(SP.n<cost) return false; SP.n-=cost; SKILL[k]=lv; creditUI();   // 83: 스킬 포인트로 엶
   if(k!=='sword'){ if(GEAR.bot) gearAddMeshes(k,GEAR.bot.reinforce(k)); if(robot) robot.reinforce(k); }   // 정비 화면 로봇 · 지금 내 로봇에 바로
+  else { if(GEAR.bot) gearAddMeshes('sword',katReinforce(GEAR.bot.katana)); if(robot) katReinforce(robot.katana); }   // 84: 칼은 칼등 강철 덧대
   return true; }
 // ── 정비 화면 (74): 상점 '다음' → 어두운 설계도 느낌(빛나는 격자) 받침대 위 내 로봇 + 칼 거치대. 부위(머리·몸통·왼팔·오른팔·왼다리·오른다리·칼)를 누르면 그 부위가 확대되고 파랗게 빛나며 옆 창에 '스킬'·'부품' 탭 (내용은 나중에)
-const GEAR={on:false, scene:null, cam:null, bot:null, sel:null, tab:'skill', yaw:0, t:0, turn:null, parts:null, mats:null, acc:null,
+const GEAR={on:false, scene:null, cam:null, bot:null, sel:null, tab:'skill', yaw:0, swYaw:0, t:0, turn:null, parts:null, mats:null, acc:null,
   look:new THREE.Vector3(), lookT:new THREE.Vector3(), dist:3.9, distT:3.9, off:0, offT:0, home:{look:[0,1.08,0], dist:3.9}, ped:0.1};
 const GEAR_NAME={head:'머리', body:'몸통', armL:'왼팔', armR:'오른팔', legL:'왼다리', legR:'오른다리', sword:'칼'}, _gb=new THREE.Box3(), _gc=new THREE.Color();
 function gearPartOf(o){ for(let n=o;n;n=n.parent) if(n.userData.gearPart) return n.userData.gearPart; return null; }
@@ -4886,6 +4911,7 @@ function buildGear(){
   const grab=o=>{ if(!o.isMesh||!o.visible) return; const k=gearPartOf(o); if(k) gearOwn(k,o); };
   bot.root.traverse(grab); K.traverse(grab);
   for(const k in SKILL) if(SKILL[k]>=1&&SKILL_T1.ready[k]&&k!=='sword') gearAddMeshes(k,bot.reinforce(k));   // 이미 연 강철 보강
+  if(SKILL.sword>=1) gearAddMeshes('sword',katReinforce(bot.katana));
   Object.assign(GEAR,{scene:S, bot, turn, parts, mats, acc, cam:new THREE.PerspectiveCamera(34,vwW()/vwH(),0.05,40), yaw:0, sel:null, off:0, offT:0, dist:GEAR.home.dist, distT:GEAR.home.dist});
   GEAR.look.set(...GEAR.home.look); GEAR.lookT.copy(GEAR.look);
 }
@@ -4897,7 +4923,7 @@ function gearSelect(k){ // 부위 고르기: 그 부위로 확대 + 옆 창 (k=n
   GEAR.sel=k||null; const P=document.getElementById('gearPanel');
   if(!k){ GEAR.lookT.set(...GEAR.home.look); GEAR.distT=GEAR.home.dist; GEAR.offT=0; P.hidden=true; gearAll.hidden=true; gearHint.hidden=false; return; }
   _gb.makeEmpty(); for(const m of GEAR.parts[k]) _gb.expandByObject(m); const sz=_gb.getSize(_mv[0]), r=Math.max(sz.x,sz.y,sz.z);
-  GEAR.distT=clamp(r*2.3+0.35,0.85,3.9); GEAR.offT=0.19;
+  GEAR.distT=k==='sword'?1.25:clamp(r*2.3+0.35,0.85,3.9); GEAR.offT=0.19;   // 84: 칼은 칼날이 화면을 채우게 (칼등 덧대가 보이게)
   document.getElementById('gpName').textContent=GEAR_NAME[k]; P.hidden=false; gearAll.hidden=false; gearHint.hidden=true; gearTab(GEAR.tab);
 }
 function gearTab(t){ // 옆 창 내용: 스킬(자리만 있는 트리, 다 잠김) / 부품(상점에서 산 부품 칸, 지금은 빔)
@@ -4918,8 +4944,9 @@ function gearTab(t){ // 옆 창 내용: 스킬(자리만 있는 트리, 다 잠�
   else B.innerHTML=`<div class="gpGrid">${'<div></div>'.repeat(6)}</div><div class="gpNote">상점에서 산 ${nm} 부품이 여기에 나와요</div>`;
 }
 function gearStep(dt){ // 돌림판 · 카메라 따라가기(고른 부위 가운데로) · 고른 부위 숨쉬듯 빛남 · 가볍게 숨쉬기
-  const G=GEAR, t=(G.t+=dt), k=Math.min(1,dt*6); G.turn.rotation.y=G.yaw;
-  if(G.sel){ _gb.makeEmpty(); for(const m of G.parts[G.sel]) _gb.expandByObject(m); _gb.getCenter(G.lookT); }
+  const G=GEAR, t=(G.t+=dt), k=Math.min(1,dt*6); G.turn.rotation.y=G.yaw; G.bot.katana.g.rotation.y=Math.PI/2+G.swYaw;   // 84: 칼은 거치대에서 따로 돎 (칼을 골랐을 때 끌면)
+  if(G.sel==='sword') G.bot.katana.g.localToWorld(G.lookT.set(0,0.34,0));   // 칼은 칼날 가운데
+  else if(G.sel){ _gb.makeEmpty(); for(const m of G.parts[G.sel]) _gb.expandByObject(m); _gb.getCenter(G.lookT); }
   G.look.lerp(G.lookT,k); G.dist+=(G.distT-G.dist)*k; G.off+=(G.offT-G.off)*k;
   G.cam.position.set(G.look.x, G.look.y+G.dist*0.1, G.look.z+G.dist); G.cam.lookAt(G.look);
   const e=0.25+0.12*Math.sin(t*4);
@@ -4934,7 +4961,7 @@ function openGear(){ if(!GEAR.scene) buildGear(); SHOP.on=false; shopOv.hidden=t
 function closeGear(){ GEAR.on=false; gearOv.hidden=true; document.body.classList.remove('gear'); openShop(); }
 let GDRAG=null;   // 끌면 돌림판이 돌고, 거의 안 움직이고 떼면 그 자리 부위를 고름
 gearTouch.addEventListener('pointerdown',e=>{ const p=pt(e); GDRAG={id:e.pointerId, x:p.x, y:p.y, x0:p.x, y0:p.y, mv:0}; try{ gearTouch.setPointerCapture(e.pointerId); }catch(_){} });
-gearTouch.addEventListener('pointermove',e=>{ if(!GDRAG||e.pointerId!==GDRAG.id) return; const p=pt(e); GEAR.yaw+=(p.x-GDRAG.x)*0.009; GDRAG.x=p.x; GDRAG.y=p.y; GDRAG.mv=Math.max(GDRAG.mv,Math.hypot(p.x-GDRAG.x0,p.y-GDRAG.y0)); });
+gearTouch.addEventListener('pointermove',e=>{ if(!GDRAG||e.pointerId!==GDRAG.id) return; const p=pt(e), dx=(p.x-GDRAG.x)*0.009; if(GEAR.sel==='sword') GEAR.swYaw+=dx; else GEAR.yaw+=dx; GDRAG.x=p.x; GDRAG.y=p.y; GDRAG.mv=Math.max(GDRAG.mv,Math.hypot(p.x-GDRAG.x0,p.y-GDRAG.y0)); });
 gearTouch.addEventListener('pointerup',e=>{ if(!GDRAG||e.pointerId!==GDRAG.id) return; const g=GDRAG; GDRAG=null; if(g.mv<8) gearPick(g.x,g.y); });
 gearTouch.addEventListener('pointercancel',()=>{ GDRAG=null; });
 function gearPick(x,y){ const rc=new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x/vwW()*2-1,-(y/vwH()*2-1)),GEAR.cam);
@@ -5356,7 +5383,7 @@ window.__T={ ready:true, THREE, frame, BF, bfBuild, bfLive, bfDeep, bodyContact,
   setCam(p,t){ camera.position.set(...p); controls.target.set(...t); controls.update(); },
   ctl:CTL, sparks, smoke, sparkLight, heat, bloom, composer, renderer, setRender(b){ RENDER=b; }, render(){ composer.render(); }, setView, get motion(){ return robot.motion; }, get core(){ return robot.core; }, STAM, KATK, KMOVE, CLOCK, get dummy(){ return dummy; }, spawnDummy, setDummy(b){ DUMMY_ON=b; if(!b) removeDummy(); },
   cutDummy(name,ly,d){ if(!dummy) return 'none'; const n=dummy.nodes[name]; dummy.root.updateMatrixWorld(true); const p=n.localToWorld(new THREE.Vector3(0,ly,0)), dir=new THREE.Vector3(...d).normalize(); const rc=new THREE.Raycaster(p.clone().addScaledVector(dir,-0.7),dir); const h=rc.intersectObjects(dummy.hittables(),false)[0]; if(!h) return 'miss'; hitDummy(()=>sliceAt(h.object,h.point,dir)); return h.object.userData.kind; }, WEIGHT, makeKatana, KAT, KBACK, KHOLD, KDRAW, KRISE, setCamIdx(i){ camIdx=i; }, rig,
-  SHOP, openShop, renderShop, shopStep, GEAR, openGear, closeGear, gearSelect, SKILL, skillUnlock, applySkills, CREDIT, creditAdd, SP, skillReset, preRound, gearStart, gearTab, gearPick, renderGear, gearStep,
+  SHOP, openShop, renderShop, shopStep, GEAR, openGear, closeGear, gearSelect, SKILL, skillUnlock, applySkills, CREDIT, creditAdd, SP, skillReset, preRound, gearStart, katReinforce, katSec, KAT, gearTab, gearPick, renderGear, gearStep,
   setMode(m){ mode=m; }, gash, GAME, AI_DIFF, startMatch, startPractice, startRound, showMenu, showDiff(){ mMain.hidden=true; mDiff.hidden=false; }, get PLAI(){ return PLAI; }, aiPlayer(d){ PLAI_D=d; PLAI=d?new Brain(robot,d,()=>dummy):null; }, swordHits, setHead(h){ HEAD=h; document.querySelectorAll('#heads button').forEach(x=>x.classList.toggle('on',x.dataset.h===h)); resetAll(); } };
 </script>
 </body>

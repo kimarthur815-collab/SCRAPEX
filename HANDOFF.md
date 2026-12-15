@@ -52,7 +52,7 @@
    - 정해지지 않은 건 만들기 전에 물어보기 (고를 수 있는 보기 + 추천 표시).
    - 예외: 사용자가 "나중 질문은 걍 니가 임의로 하고"라고 한 **예약 작업**에서만 스스로 정하고, 정한 것을 설명에 짧게 적음. 평소에는 꼭 물어보기.
 2. **"하나 할 때마다 간단하게 설명만 하고 보여줘"**
-   - 하나 끝날 때마다: 짧은 한국어 설명 + 아티팩트에 새 버전 올리기. 번호는 **84부터**.
+   - 하나 끝날 때마다: 짧은 한국어 설명 + 아티팩트에 새 버전 올리기. 번호는 **85부터**.
    - **영상(MP4)은 만들지 않기**: "만들고 영상으로 보여주는 거 토큰 많이 들면 하지마" → 지금은 영상 없이 설명 + 아티팩트만. 확인용 그림도 꼭 필요할 때만 조금.
 3. 코딩 지침: 코딩 전에 가정을 밝히고 모르면 질문 · 단순하게(요청하지 않은 기능 추가 금지) · 최소한으로 고치기(요청과 관련된 줄만) · 확인할 수 있는 목표를 세우고 실제로 확인.
 4. 한국어로, 쉬운 말로 답하기.
@@ -108,6 +108,7 @@
 | 81 | 칼 스킬 1단계 '칼날 강철 보강': 강공격을 그냥 막거나 스테미나가 바닥나 가드가 깨져도 칼을 안 놓침(휘청은 그대로, 알림 "칼날 강철 보강 — 가드는 깨졌지만 칼을 지켰어요"). 판은 안 붙음. → 1단계 7곳 모두 완료 |
 | 82 | 돈 = **크레딧** (노란 동그라미 표). AI 대전에서만 벎: 상대 부위 자름 +10 · 내 부위 잘림 −5 (라운드 끝에 한꺼번에 셈) · 라운드 지면 +80 · 이기면 +30 · 비기면 +50 (사용자: "잘린 부위당, 지면 많이 이기면 적게" — 숫자는 임시). 라운드 끝에 알림 "크레딧 +35 (승리 +30 · 자름 1개 +10 · 잘림 1개 −5)". 1단계 스킬 = 100 크레딧(사용자: 값 "미정" → 임시), 모자라면 버튼 "크레딧이 모자라요 · 100 필요". 크레딧과 연 스킬은 이 기기·브라우저에 저장(`localStorage` 'scrapex.save'). 잔액: 상점 위 가운데(오른쪽 위엔 간판) · 정비 화면 오른쪽 위(부위 창이 열리면 그 왼쪽) |
 | 83 | 스킬은 따로 **스킬 포인트** (파란 마름모 표, 사용자: "스킬은 따로 라운드마다 3개 깔 수 있게 재화"). AI 대전 **라운드 전마다(첫 라운드 포함) +3** → 정비 화면이 저절로 열려 스킬을 열고 '○라운드 시작 →'(오른쪽 아래, 부위 창이 열리면 그 왼쪽). 안 쓴 포인트는 그 경기 안에서 모아 둠. 비기면 같은 라운드를 다시 하는데 그 전에도 +3. **새 경기면 스킬·포인트 처음부터**(정비 화면 로봇의 보강 판도 뗌) — 그래서 스킬은 저장 안 하고 크레딧만 저장. 1단계 스킬 하나 = 1포인트, 라운드 전 정비 화면에서만 열림(경기 밖에선 버튼이 "AI 대전 라운드 전에 열어요"). 라운드 전엔 '← 상점' 숨김, 안내 글은 왼쪽 위. 크레딧은 스킬에 안 쓰고 나중에 상점 부품용. 연습은 마지막 경기 스킬 그대로 |
+| 84 | 칼 스킬 모양 (사용자: "칼은 너무 바뀌는 게 없는데" → '칼등에 강철 덧댐', 효과는 그대로): 칼등을 따라 어두운 강철 덧대 마디 8개(원래 검은 칼등 마디 6개를 덮고 위로 2개, 마지막은 끝이 낮아짐) · 마디 사이 5mm 틈에 파란 빛 · 마디마다 양쪽 육각 볼트. 정비 화면에서 칼을 고르면 칼날이 화면을 채우고(거리 1.25, 칼날 가운데), **칼을 고른 채 끌면 칼만 세로축으로 돎**(사용자: "스킬트리 칼도 확대나 돌리기" → 확대는 지금처럼). 스킬 설명 "칼등에 강철을 덧대요 · 강공격을 그냥 막아도 칼을 안 놓쳐요" |
 
 ---
 
@@ -131,6 +132,7 @@
 - **스킬 (75~81)**: 칼 스킬은 `dropSword('guard')`에서 `this.r===PL&&SKILL.sword>=1`이면 안 놓침 · `SKILL`(부위마다 연 단계) · `SKILL_T1`(1단계 이름·설명, `ready`=만든 부위) · `skillUnlock(k)`(정비 로봇·지금 내 로봇에 바로 붙임) · `applySkills(r)`(`resetAll`에서 내 로봇이 만들어질 때) · `Robot.reinforce(k)`(부위별 강철 보강 판을 `plate(loft(...))`로 붙임, `userData.noMass`·`reinforce`, 한 번만 — 머리는 `HEAD==='B'`일 때만) · `massNow`가 `noMass` 판은 안 셈 · 정비 화면 `gearOwn`/`gearAddMeshes`(새 판도 고르기·빛내기에) · 스킬 탭 `.gpSkill`(설명·`#gpOpen`). 판 자리는 `fx/node_scan.mjs`로 겉면을 재서 정함.
 - **크레딧 (82)**: `CREDIT`(n 가진 크레딧 · cut/hurt/lose/win/draw 값 · cuts/hurts 이번 라운드 센 수) · `SKILL_COST`(단계별 값) · `saveProgress()`/`loadProgress()`(try/catch, 시작할 때 불러옴 → `resetAll`의 `applySkills`로 붙음) · `creditAdd(d)` · `creditUI()`(#shopCred·#gearCred). 셈: `sliceAt` 끝에서 `GAME.mode==='ai'&&state==='fight'`면 cuts/hurts++ · `gameTick`의 ko에서 `GAME.paid`로 한 번만 더함 · `startRound`에서 초기화. `skillUnlock`이 값을 빼고 저장.
 - **스킬 포인트 (83)**: `SP`(n · per=3) · `SKILL_COST`(단계별 포인트, 1단계=1) · `skillReset()`(새 경기: SKILL·SP 0, `GEAR.bot`의 `userData.reinforce` 판 떼고 `GEAR.parts`에서도 뺌, `bot.reinf={}`) · `preRound()`(SP+3 → `GAME.state='prep'` → `#gearOv.prep` + `openGear()` + 알림; `GAME.prepAuto`(시험 모드 기본 true)면 바로 `startRound()`) · `gearStart()`('#gearGo' → 정비 닫고 `startRound()`). `startMatch`는 `skillReset(); preRound()`, 라운드 끝(ko 3.6초)도 `preRound()`. 스킬 탭 버튼은 `GAME.mode==='ai'&&GAME.state==='prep'`일 때만. 화면: `.wal`(#gearSP · #gearCred) · `.sp`(마름모) · `body.gear #toast{z-index:30}`(정비 화면에서도 알림 보임).
+- **칼 강철 덧대 (84)**: `KAT_RF`(덧대 재질·모양 캐시) · `katReinforceGeo()`(`sec(y,…)`: 칼등 위 8.5mm·날 쪽 폭의 24%·반폭 0.5k+1.9mm, 볼록 판 마디 + 볼트 + 빛 틈) · `katReinforce(kat)`(칼 그룹에 메시 3개, `kat.rf`, 한 번만) · `katUnreinforce(kat)`. 붙는 곳: `applySkills`(라운드마다 새 로봇) · `skillUnlock('sword')` · `buildGear` · `skillReset`에서 뗌. 정비 화면: `GEAR.swYaw`(칼 돌림, `gearStep`에서 `katana.g.rotation.y=π/2+swYaw`) · 끌기는 `GEAR.sel==='sword'`면 칼, 아니면 돌림판.
 - **어깨 장갑 비틀림 (69)**: 어깨 장갑은 위팔(`upperArm`)에 붙어 있어서 팔이 팔 축으로 비틀리면 같이 비틀림. `Motion.pauldFollow(dt)`(매 프레임 `swordIK` 뒤) — 강공격을 모으거나 벨 때만(`padW`로 0.2초에 섞음) 왼쪽 것 `r.pads.L`을 위팔 쉬는 돌림 `ua.userData.q0` 기준 비틀림의 반대로 돌림(어깨 관절을 축으로, 쉬는 자리 `userData.p0`). 장갑이 떨어졌거나 팔이 잘렸으면 안 함. `KPD`(섞는 빠르기) · `_pq`.
 - **화면·입력**: `fitView`(화면 크기 · 세로 폰이면 body를 90° 돌림) · `ROT` · `vwW()/vwH()`(게임 화면 너비·높이) · `pt(e)`(터치 자리 → 돌린 화면 안 자리) · `padAt` · `turnView` · `goFull`/`exitFull`(전체화면 + `screen.orientation.lock('landscape')`, 막히면 `toast`) · 폰 첫 터치 자동 전체화면(`pointerdown` 한 번) · 안전 여백은 CSS 변수 `--sat --sar --sab --sal` (돌렸을 땐 `html.rot`에서 서로 바꿔 넣음).
 - **경기 흐름**: `GAME`(mode, state intro/fight/ko/over, wins, round) · `gameTick` · `startMatch` · `startRound` · `downOf` · `banner()` · 메뉴 `showMenu` · `startPractice` · `openPose` · `openShop`.
