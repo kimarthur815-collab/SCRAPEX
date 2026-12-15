@@ -724,6 +724,12 @@ class Robot{
       add(N.head,chin);
       add(N.neckCut, plate(loft([{y:0.028,p:circle(0.048)},{y:0.005,p:circle(0.048)}],0.004),{name:'목 보강 고리'}));   // 목 주름관 가운데를 감쌈 (위아래로 검은 주름이 조금 보임)
     }
+    if(k==='body'){   // 76: 몸통 — 드러난 허리(배·등 주름관)를 덮는 띠 판 앞 2 · 뒤 2 (잰 값: 주름관 앞뒤 z=±0.07, 옆 x=±0.08 · 띠 높이는 허리를 20° 숙여도 벨트에, 가슴을 숙여도 가슴판에 안 닿게 y 0.09~0.158)
+      const band=(y0,y1,sx,sz,nm)=>{ const p=[[-0.078,0.035],[-0.07,0.064],[-0.045,0.085],[0,0.094],[0.045,0.085],[0.07,0.064],[0.078,0.035]].map(([x,z])=>[x*sx,z*sz]);
+        const b=plate(loft([{y:y1,p},{y:y0,p}],0.004),{name:nm}); if(sz>0) detail(b, V(0,(y0+y1)/2,0.5), V(0,0,-1), 0.003,(y1-y0)*0.8,{color:0x2a2a2f, depth:0.0012});   // 앞 띠: 가운데 세로 홈 (배 근육처럼)
+        add(N.spine,b); };
+      band(0.09,0.12,1,1,'배 보강판 아래'); band(0.128,0.158,1.05,1,'배 보강판 위'); band(0.09,0.12,1,-1,'허리 뒤 보강판 아래'); band(0.128,0.158,1.05,-1,'허리 뒤 보강판 위');
+    }
     return out;
   }
   soft(node,geo,o){ const m=new THREE.Mesh(geo,MAT.soft); m.castShadow=m.receiveShadow=true; m.userData={kind:'soft', name:o.name, tears:0, radius:o.r, axisP:o.axisP||V(), axisD:o.axisD||YA}; node.add(m); this.softs.push(m); return m; }
@@ -4779,7 +4785,7 @@ const shopOv=document.getElementById('shopOv');
 document.getElementById('shopX').onclick=()=>{ SHOP.on=false; shopOv.hidden=true; document.body.classList.remove('shop'); showMenu(); };
 // ── 스킬 (75~): 부위마다 연 단계 — 1단계는 '강철 보강'(흰 장갑판이 더 촘촘하게 덮임), 칼은 '칼날 강철 보강'. 여는 방법(점수·돈)은 나중에 — 지금은 정비 화면에서 누르면 열림
 const SKILL={head:0, body:0, armL:0, armR:0, legL:0, legR:0, sword:0};
-const SKILL_T1={name:{sword:'칼날 강철 보강'}, desc:{sword:'강공격을 그냥 막아도 칼을 안 놓쳐요'}, ready:{head:true}};   // 이름·설명 (없으면 '강철 보강'·'흰 장갑판이 더 촘촘하게 덮여요') · 만든 부위부터 열 수 있음
+const SKILL_T1={name:{sword:'칼날 강철 보강'}, desc:{sword:'강공격을 그냥 막아도 칼을 안 놓쳐요'}, ready:{head:true, body:true}};   // 이름·설명 (없으면 '강철 보강'·'흰 장갑판이 더 촘촘하게 덮여요') · 만든 부위부터 열 수 있음
 function applySkills(r){ for(const k in SKILL) if(SKILL[k]>=1&&SKILL_T1.ready[k]&&k!=='sword') r.reinforce(k); }   // 내 로봇이 새로 만들어질 때마다
 function skillUnlock(k,lv=1){ if(SKILL[k]>=lv||!SKILL_T1.ready[k]) return false; SKILL[k]=lv;
   if(k!=='sword'){ if(GEAR.bot) gearAddMeshes(k,GEAR.bot.reinforce(k)); if(robot) robot.reinforce(k); }   // 정비 화면 로봇 · 지금 내 로봇에 바로
