@@ -52,7 +52,7 @@
    - 정해지지 않은 건 만들기 전에 물어보기 (고를 수 있는 보기 + 추천 표시).
    - 예외: 사용자가 "나중 질문은 걍 니가 임의로 하고"라고 한 **예약 작업**에서만 스스로 정하고, 정한 것을 설명에 짧게 적음. 평소에는 꼭 물어보기.
 2. **"하나 할 때마다 간단하게 설명만 하고 보여줘"**
-   - 하나 끝날 때마다: 짧은 한국어 설명 + 아티팩트에 새 버전 올리기. 번호는 **87부터**.
+   - 하나 끝날 때마다: 짧은 한국어 설명 + 아티팩트에 새 버전 올리기. 번호는 **88부터**.
    - **영상(MP4)은 만들지 않기**: "만들고 영상으로 보여주는 거 토큰 많이 들면 하지마" → 지금은 영상 없이 설명 + 아티팩트만. 확인용 그림도 꼭 필요할 때만 조금.
 3. 코딩 지침: 코딩 전에 가정을 밝히고 모르면 질문 · 단순하게(요청하지 않은 기능 추가 금지) · 최소한으로 고치기(요청과 관련된 줄만) · 확인할 수 있는 목표를 세우고 실제로 확인.
 4. 한국어로, 쉬운 말로 답하기.
@@ -111,6 +111,7 @@
 | 84 | 칼 스킬 모양 (사용자: "칼은 너무 바뀌는 게 없는데" → '칼등에 강철 덧댐', 효과는 그대로): 칼등을 따라 어두운 강철 덧대 마디 8개(원래 검은 칼등 마디 6개를 덮고 위로 2개, 마지막은 끝이 낮아짐) · 마디 사이 5mm 틈에 파란 빛 · 마디마다 양쪽 육각 볼트. 정비 화면에서 칼을 고르면 칼날이 화면을 채우고(거리 1.25, 칼날 가운데), **칼을 고른 채 끌면 칼만 세로축으로 돎**(사용자: "스킬트리 칼도 확대나 돌리기" → 확대는 지금처럼). 스킬 설명 "칼등에 강철을 덧대요 · 강공격을 그냥 막아도 칼을 안 놓쳐요" |
 | 85 | **5판 3선승** (사용자: "3라운드 이겨야 하게"): `WIN_N=3`, 위쪽 점 3개, 메뉴 글 '5판 3선승'. **크레딧도 경기마다 0부터** (사용자: "크레딧도 판마다 초기화") → 저장(`localStorage`) 없앰. 작은 폰(게임 화면 폭 760 미만, `html.narrow`)에선 위쪽 점수판을 왼쪽 위로 (원래도 667 폭에서 오른쪽 위 버튼과 겹쳤음) |
 | 86 | **라운드 사이 흐름** (사용자: "라운드 끝나고 상점 나오고 그 다음에 스킬트리"): 첫 라운드 전엔 스킬트리만('← 상점' 없음). 라운드가 끝나면(이김·짐·비김) 상점 → '다음 →' → 스킬트리 → '○라운드 시작 →'. 경기 중 상점엔 '← 돌아가기'(메뉴) 없음, 스킬트리의 '← 상점'으로는 돌아갈 수 있음(스킬 포인트 +3과 알림은 한 번만). 상점이 게임을 멈춰 두므로 시작할 때 `PAUSED=false`. 안내 글은 '← 상점' 옆(작은 폰은 그 아래, 알림보다 아래) |
+| 87 | **인게임 UI 디자인** (사용자: "UI 심심한 거 디자인 잘 해봐" → 예시 A·B·C 중 "A가 제일 나아서 다듬어줘", 메뉴 등 다른 건 그대로, 싸움 화면 → 스킬트리 → 상점 순서): 남색 유리 판 · 마주 보는 두 모서리 45° 깎음 · 깎인 쪽이 밝은 하늘색 테 · 켜진 것은 반응로 빛(하늘색 채움+빛) · 글꼴 Orbit(jsdelivr @fontsource, 페이지 안 막게 나중에 붙임). 위쪽 점수판은 화면 위에 매달린 판(아래 테 빛남), 점은 마름모(왼쪽 하늘색 = 나, 오른쪽 난이도 색 = AI), 난이도는 작은 표. 가운데 글은 양옆으로 빛 줄이 뻗음. 폰 방향 버튼은 바깥 모서리 깎은 십자 + 팔각 받침, 공격·막기·점프는 칼 날밑 같은 팔각 + 그림(칼·방패·위 화살). PC 키 안내는 키 모양 + 길면 두 줄. 알림은 점수판 바로 아래 |
 
 ---
 
@@ -135,6 +136,7 @@
 - **크레딧 (82)**: `CREDIT`(n 가진 크레딧 · cut/hurt/lose/win/draw 값 · cuts/hurts 이번 라운드 센 수) · `SKILL_COST`(단계별 값) · `saveProgress()`/`loadProgress()`(try/catch, 시작할 때 불러옴 → `resetAll`의 `applySkills`로 붙음) · `creditAdd(d)` · `creditUI()`(#shopCred·#gearCred). 셈: `sliceAt` 끝에서 `GAME.mode==='ai'&&state==='fight'`면 cuts/hurts++ · `gameTick`의 ko에서 `GAME.paid`로 한 번만 더함 · `startRound`에서 초기화. `skillUnlock`이 값을 빼고 저장.
 - **스킬 포인트 (83)**: `SP`(n · per=3) · `SKILL_COST`(단계별 포인트, 1단계=1) · `skillReset()`(새 경기: SKILL·SP 0, `GEAR.bot`의 `userData.reinforce` 판 떼고 `GEAR.parts`에서도 뺌, `bot.reinf={}`) · `preRound()`(SP+3 → `GAME.state='prep'` → `#gearOv.prep` + `openGear()` + 알림; `GAME.prepAuto`(시험 모드 기본 true)면 바로 `startRound()`) · `gearStart()`('#gearGo' → 정비 닫고 `startRound()`). `startMatch`는 `skillReset(); preRound()`, 라운드 끝(ko 3.6초)도 `preRound()`. 스킬 탭 버튼은 `GAME.mode==='ai'&&GAME.state==='prep'`일 때만. 화면: `.wal`(#gearSP · #gearCred) · `.sp`(마름모) · `body.gear #toast{z-index:30}`(정비 화면에서도 알림 보임).
 - **라운드 사이 (86)**: `preRound(first)`(`startMatch`는 true → 바로 `prepGear()`, 라운드 끝은 false → `openShop()`) · `GAME.spNew`(스킬트리 처음 열 때만 알림) · `prepGear()`(상점 '다음 →'도 이것) · `#shopOv.prep`(돌아가기 숨김) · `#gearOv.prep.first`('← 상점' 숨김) · `gearStart()`가 prep/first 클래스 지우고 `PAUSED=false`.
+- **인게임 UI (87)**: 맨 아래 `<style>` 끝의 '87 인게임 UI' 묶음 — 변수 `--gl --ln --cy --cyh --ice --dimc --mute --uif` · 모양 `--ch`(두 모서리 깎음, 크기 `--c`) · `--oct`(팔각) · `--rim`(밝은 모서리 테) · `--glass` · `--lit`(켜짐). 판은 `::before`=테, `::after`=유리(1px 안쪽), 글은 위. 메뉴(`.mbox`)·상점·정비 화면은 아직 안 건드림(다음 차례). 테스트에서 글꼴은 `/home/claude/fonts/node_modules/@fontsource`로 route (ui_fight 등).
 - **칼 강철 덧대 (84)**: `KAT_RF`(덧대 재질·모양 캐시) · `katReinforceGeo()`(`sec(y,…)`: 칼등 위 8.5mm·날 쪽 폭의 24%·반폭 0.5k+1.9mm, 볼록 판 마디 + 볼트 + 빛 틈) · `katReinforce(kat)`(칼 그룹에 메시 3개, `kat.rf`, 한 번만) · `katUnreinforce(kat)`. 붙는 곳: `applySkills`(라운드마다 새 로봇) · `skillUnlock('sword')` · `buildGear` · `skillReset`에서 뗌. 정비 화면: `GEAR.swYaw`(칼 돌림, `gearStep`에서 `katana.g.rotation.y=π/2+swYaw`) · 끌기는 `GEAR.sel==='sword'`면 칼, 아니면 돌림판.
 - **어깨 장갑 비틀림 (69)**: 어깨 장갑은 위팔(`upperArm`)에 붙어 있어서 팔이 팔 축으로 비틀리면 같이 비틀림. `Motion.pauldFollow(dt)`(매 프레임 `swordIK` 뒤) — 강공격을 모으거나 벨 때만(`padW`로 0.2초에 섞음) 왼쪽 것 `r.pads.L`을 위팔 쉬는 돌림 `ua.userData.q0` 기준 비틀림의 반대로 돌림(어깨 관절을 축으로, 쉬는 자리 `userData.p0`). 장갑이 떨어졌거나 팔이 잘렸으면 안 함. `KPD`(섞는 빠르기) · `_pq`.
 - **화면·입력**: `fitView`(화면 크기 · 세로 폰이면 body를 90° 돌림) · `ROT` · `vwW()/vwH()`(게임 화면 너비·높이) · `pt(e)`(터치 자리 → 돌린 화면 안 자리) · `padAt` · `turnView` · `goFull`/`exitFull`(전체화면 + `screen.orientation.lock('landscape')`, 막히면 `toast`) · 폰 첫 터치 자동 전체화면(`pointerdown` 한 번) · 안전 여백은 CSS 변수 `--sat --sar --sab --sal` (돌렸을 땐 `html.rot`에서 서로 바꿔 넣음).

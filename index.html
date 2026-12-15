@@ -128,6 +128,71 @@ body.gear #toast{z-index:30}
 #shopX{position:absolute;left:calc(12px + var(--sal));top:calc(16px + var(--sat));pointer-events:auto;appearance:none;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.85);color:#2b2f36;font:inherit;font-size:14px;font-weight:650;padding:8px 14px;border-radius:10px;cursor:pointer}
 #poseX{position:absolute;left:calc(12px + var(--sal));top:calc(60px + var(--sat));z-index:2;appearance:none;border:1px solid var(--line);background:rgba(22,24,29,.88);color:var(--txt);font:inherit;font-size:14px;font-weight:650;padding:8px 14px;border-radius:10px;cursor:pointer}
 #banner small{display:block;font-size:18px;font-weight:600;text-align:center;opacity:.85;margin-top:4px}
+/* ── 87 인게임 UI (A 설계도): 남색 유리 판 · 마주 보는 두 모서리 45° 깎음 · 깎인 모서리 쪽이 밝은 하늘색 테 · 켜진 것은 반응로 빛 · Orbit ── */
+:root{--gl:rgba(6,18,32,.84);--ln:rgba(98,210,255,.4);--cy:#62d2ff;--cyh:#c4f0ff;--ice:#eaf7ff;--dimc:#8dbad6;--mute:#62879f;--uif:Orbit,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --ch:polygon(var(--c,9px) 0,100% 0,100% calc(100% - var(--c,9px)),calc(100% - var(--c,9px)) 100%,0 100%,0 var(--c,9px));
+  --oct:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%);
+  --rim:linear-gradient(135deg,var(--cyh),var(--ln) 26px,var(--ln) calc(100% - 26px),var(--cyh));
+  --glass:linear-gradient(180deg,rgba(98,210,255,.11),rgba(98,210,255,0) 58%),var(--gl);
+  --lit:linear-gradient(180deg,#b5ebff,#4fc0f4)}
+/* 판 만들기: ::before = 테(밝은 모서리) · ::after = 유리 (1px 안쪽) — 글씨는 그 위 */
+.row,#toast,#keys{isolation:isolate;background:none;border:0;border-radius:0;clip-path:var(--ch);-webkit-backdrop-filter:none;backdrop-filter:none;font-family:var(--uif);font-weight:400}
+.row{position:relative;--c:10px;padding:4px 5px;gap:2px}
+.row::before,#toast::before,#keys::before{content:'';position:absolute;inset:0;z-index:-2;background:var(--rim)}
+.row::after,#toast::after,#keys::after{content:'';position:absolute;inset:1px;z-index:-1;clip-path:var(--ch);background:var(--glass)}
+.row button{position:relative;isolation:isolate;font-family:var(--uif);font-weight:400;color:var(--dimc);border-radius:0;letter-spacing:-.01em}
+.row button+button{box-shadow:inset 1px 0 0 rgba(98,210,255,.13)}
+.row button.on,.row.sub button.on{background:none;color:#04121f;font-weight:400;box-shadow:none;filter:drop-shadow(0 0 6px rgba(98,210,255,.55))}
+.row button.on::before{content:'';position:absolute;inset:3px 1px;z-index:-1;--c:6px;clip-path:var(--ch);background:var(--lit)}
+.row button:active{transform:none;color:var(--ice)}
+#heads span,#camSw span{color:var(--mute);font-size:12px}
+#top{font-family:var(--uif);max-width:calc(100vw - 300px)}   /* 오른쪽 위 버튼 줄이 넓어져서 */ #top b{font-weight:400;color:var(--ice);letter-spacing:.02em} #hint{font-family:var(--uif)}
+/* 알림 · 키 안내 */
+#toast{--c:9px;top:calc(50px + var(--sat));padding:8px 16px;color:var(--ice);font-size:14px;word-spacing:-.12em}   /* 점수판 바로 아래 (가운데 큰 글과 안 겹치게) */
+#keys{--c:10px;padding:6px 16px;color:var(--dimc);font-size:12.5px;line-height:1.9;word-spacing:-.15em;white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 32px)}   /* 길면 두 줄 (전엔 화면 밖으로 나갔음) */
+#keys b{display:inline-block;margin:0 1px;padding:1px 6px;color:var(--ice);font-weight:400;background:rgba(98,210,255,.12);box-shadow:inset 0 0 0 1px rgba(98,210,255,.5);--c:4px;clip-path:var(--ch)}
+/* 위쪽 점수판: 화면 위에 매달린 판 — 아래 테가 빛남 · 내 점(하늘색) · AI 점(난이도 색) */
+#hud{top:0;height:calc(44px + var(--sat));padding:var(--sat) 28px 0;gap:14px;background:none;border:0;border-radius:0;isolation:isolate;font-family:var(--uif);font-size:15px;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,20px 100%)}
+#hud::before{content:'';position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(98,210,255,.25),var(--cy) 28%,var(--cyh) 50%,var(--cy) 72%,rgba(98,210,255,.25))}
+#hud::after{content:'';position:absolute;inset:0 1px 2px;z-index:-1;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,20px 100%);background:linear-gradient(0deg,rgba(98,210,255,.16),rgba(98,210,255,0) 62%),var(--gl)}
+#hRound{color:var(--ice);letter-spacing:.03em;white-space:nowrap}
+#hRound em{font-style:normal;font-size:11.5px;margin-left:9px;padding:2px 7px 3px;vertical-align:2px;box-shadow:inset 0 0 0 1px currentColor;--c:4px;clip-path:var(--ch)}
+#hud .pips{display:flex;align-items:center;gap:7px}
+#hud .pips b{width:9px;height:9px;border-radius:0;transform:rotate(45deg);border:1.5px solid currentColor;opacity:.7}
+#hud .pips b.w{opacity:1;border-color:transparent;box-shadow:0 0 8px currentColor}
+#hMe{color:var(--cy)}
+/* 가운데 글: 반응로 빛 + 양옆으로 뻗는 빛 줄 */
+#banner{font-family:var(--uif);font-weight:400;font-size:54px;letter-spacing:.06em;text-shadow:0 0 18px rgba(98,210,255,.85),0 3px 0 rgba(2,14,26,.85)}
+#banner::before,#banner::after{content:'';position:absolute;top:31px;width:150px;height:2px;transition:transform .35s ease-out .05s;transform:scaleX(0)}
+#banner::before{right:calc(100% + 18px);background:linear-gradient(90deg,transparent,var(--cy));transform-origin:right}
+#banner::after{left:calc(100% + 18px);background:linear-gradient(90deg,var(--cy),transparent);transform-origin:left}
+#banner.show::before,#banner.show::after{transform:scaleX(1)}
+body #banner small{width:max-content;margin:8px auto 0;padding:4px 12px 5px;font-size:15px;font-weight:400;letter-spacing:.02em;color:var(--ice);opacity:1;text-shadow:none;background:var(--gl);box-shadow:inset 0 0 0 1px var(--ln);--c:6px;clip-path:var(--ch)}
+/* 폰 방향 버튼: 바깥 두 모서리를 깎은 십자 · 누르면 반응로 빛 */
+#pad::before{content:'';position:absolute;inset:-7px;z-index:-1;clip-path:var(--oct);background:radial-gradient(circle,rgba(98,210,255,.13),rgba(6,18,32,.3) 72%)}
+#pad i{background:none;border:0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate;--k:12px}
+#pad i.u{--cp:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% 100%,0 100%,0 var(--k))}
+#pad i.d{--cp:polygon(0 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)))}
+#pad i.l{--cp:polygon(var(--k) 0,100% 0,100% 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k))}
+#pad i.r{--cp:polygon(0 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%)}
+#pad i::before{content:'';position:absolute;inset:0;z-index:-2;clip-path:var(--cp);background:var(--rim)}
+#pad i::after{content:'';position:absolute;inset:1px;z-index:-1;clip-path:var(--cp);background:var(--glass)}
+#pad svg{stroke:var(--cyh);stroke-width:2.6}
+#pad i.on{filter:drop-shadow(0 0 8px rgba(98,210,255,.75))} #pad i.on::after{background:var(--lit)} #pad i.on svg{stroke:#04121f}
+#pad b.c{border:0;border-radius:0;background:none;isolation:isolate;font-family:var(--uif);font-weight:400;color:var(--dimc)}
+#pad b.c::before{content:'';position:absolute;inset:0;z-index:-2;clip-path:var(--oct);background:var(--ln)}
+#pad b.c::after{content:'';position:absolute;inset:1px;z-index:-1;clip-path:var(--oct);background:var(--glass)}
+#pad b.c.on{background:none;color:#04121f;filter:drop-shadow(0 0 8px rgba(98,210,255,.75))} #pad b.c.on::after{background:var(--lit)}
+/* 공격·막기·점프: 칼 날밑 같은 팔각 + 그림 + 글 — 공격이 가장 밝음 */
+#bAtk,#bJump,#bBlk{background:none;border:0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:var(--uif);font-weight:400;font-size:13px;color:var(--ice)}
+#bAtk::before,#bJump::before,#bBlk::before{content:'';position:absolute;inset:0;z-index:-2;clip-path:var(--oct);background:conic-gradient(var(--cyh),var(--ln) 12%,var(--ln) 38%,var(--cyh) 50%,var(--ln) 62%,var(--ln) 88%,var(--cyh))}
+#bAtk::after,#bJump::after,#bBlk::after{content:'';position:absolute;inset:2px;z-index:-1;clip-path:var(--oct);background:radial-gradient(circle at 50% 42%,rgba(98,210,255,.2),rgba(98,210,255,0) 66%),var(--gl)}
+#bAtk svg,#bJump svg,#bBlk svg{pointer-events:none;width:24px;height:24px;fill:none;stroke:var(--cyh);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bAtk{filter:drop-shadow(0 0 10px rgba(98,210,255,.4))} #bAtk svg{width:28px;height:28px}
+#bAtk::after{background:radial-gradient(circle at 50% 44%,rgba(98,210,255,.42),rgba(98,210,255,.05) 72%),var(--gl)}
+#bAtk.on,#bJump.on,#bBlk.on{background:none;color:#04121f;filter:drop-shadow(0 0 12px rgba(98,210,255,.8))}
+#bAtk.on::after,#bJump.on::after,#bBlk.on::after{background:var(--lit)} #bAtk.on svg,#bJump.on svg,#bBlk.on svg{stroke:#04121f}
+@media (prefers-reduced-motion:reduce){#banner,#banner::before,#banner::after,#toast{transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -139,13 +204,13 @@ body.gear #toast{z-index:30}
 <div class="row sub" id="dumSw"><button id="bDummy">연습 로봇 새로</button></div>
 <div class="row sub" id="heads"><span>머리 후보</span><button data-h="A">A</button><button data-h="B" class="on">B</button><button data-h="C">C</button></div>
 <div id="pad"><b class="c">앉기</b><i class="u"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="d"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="l"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="r"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i></div>
-<button id="bJump">점프</button>
-<button id="bAtk">공격</button>
-<button id="bBlk">막기</button>
+<button id="bJump"><svg viewBox="0 0 24 24"><path d="M6 12.5l6-6 6 6M6 18.5l6-6 6 6"/></svg>점프</button>
+<button id="bAtk"><svg viewBox="0 0 24 24"><path d="M19.5 4.5L8 16M5.5 13.5l5 5M4 20l2.6-2.6M19.5 4.5l-1 3.6"/></svg>공격</button>
+<button id="bBlk"><svg viewBox="0 0 24 24"><path d="M12 3.5l7 2.6v5.2c0 4.3-3 7.6-7 9.2-4-1.6-7-4.9-7-9.2V6.1z"/></svg>막기</button>
 <div id="keys"></div>
 <div id="toast"></div>
 <div id="hint"></div>
-<div id="hud" hidden><span id="hRound"></span><span class="pips" id="hMe"></span><span style="color:var(--dim)">:</span><span class="pips" id="hAi"></span></div>
+<div id="hud" hidden><span class="pips" id="hMe"></span><span id="hRound"></span><span class="pips" id="hAi"></span></div>
 <div id="banner"></div>
 <div id="menu" hidden><div class="mbox">
  <div class="ttl">로봇 칼싸움</div>
@@ -179,6 +244,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
    0. 공통 도구
    ===================================================================== */
 const TEST = new URLSearchParams(location.search).has('test');
+{ const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://cdn.jsdelivr.net/npm/@fontsource/orbit@5.3.1/index.css'; document.head.appendChild(l); }   // 87: 인게임 UI 글꼴 (Orbit, 막지 않게 나중에)
 const MOBILE = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 const V = (x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const XA=V(1,0,0), YA=V(0,1,0), ZA=V(0,0,1);
@@ -4586,8 +4652,8 @@ let PAUSED=false, UI_T=0, bannerEnd=0;
 function banner(t,sub='',dur=1.4,col='#fff'){ bannerEl.innerHTML=t+(sub?`<small>${sub}</small>`:''); bannerEl.style.color=col; bannerEl.classList.add('show'); bannerEnd=UI_T+dur; }   // 게임 시간으로 사라짐 (느리게 갈 때도 맞게)
 function hud(){ const on=GAME.mode==='ai'; hudEl.hidden=!on; document.body.classList.toggle('ai',on); updateHint(); if(!on) return;
   const col='#'+AI_DIFF[GAME.diff].col.toString(16).padStart(6,'0'), pip=(n,c)=>[...Array(WIN_N).keys()].map(i=>`<b class="${i<n?'w':''}" style="${i<n?'background:'+c:''}"></b>`).join('');
-  document.getElementById('hRound').textContent=`${GAME.round}라운드 · ${AI_DIFF[GAME.diff].name}`;
-  document.getElementById('hMe').innerHTML=pip(GAME.wins[0],'#6aa8ff'); document.getElementById('hAi').innerHTML=pip(GAME.wins[1],col); }
+  document.getElementById('hRound').innerHTML=`${GAME.round}라운드<em style="color:${'#'+AI_DIFF[GAME.diff].col.toString(16).padStart(6,'0')}">${AI_DIFF[GAME.diff].name}</em>`;   // 87: 난이도는 작은 표
+  document.getElementById('hMe').innerHTML=pip(GAME.wins[0],'#62d2ff'); const hA=document.getElementById('hAi'); hA.innerHTML=pip(GAME.wins[1],col); hA.style.color=col; }   // 87: 왼쪽 하늘색 = 나 · 오른쪽 난이도 색 = AI
 function showMenu(){ menuEl.hidden=false; mMain.hidden=false; mDiff.hidden=true; overEl.hidden=true; PAUSED=true; if(locked()) document.exitPointerLock(); keys.clear(); padSet(0,0); }
 function startPractice(){ menuEl.hidden=true; overEl.hidden=true; PAUSED=false; GAME.mode='practice'; GAME.state='idle'; GAME.slow=1; CTL.yaw=0; CTL.pitch=CAM_P0; resetAll(); setView('play'); hud(); }
 function startMatch(diff){ menuEl.hidden=true; overEl.hidden=true; PAUSED=false; GAME.mode='ai'; GAME.diff=diff; GAME.round=0; GAME.wins=[0,0]; CREDIT.n=0; skillReset(); preRound(true); }   // 85: 크레딧도 새 경기면 0부터

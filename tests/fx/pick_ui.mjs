@@ -6,6 +6,7 @@ async function run(name, ctxOpts, clicks){
   page.on('pageerror', e => { errs.push(e.message); console.log(name,'[pageerror]', e.message); });
   page.on('console', m => { if(m.type()==='error') console.log(name,'[console.error]', m.text().slice(0,300)); });
   await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { const u=new URL(r.request().url()); await r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join('/home/claude/robot/node_modules/three',u.pathname.replace('/npm/three@0.170.0/','')))}); });
+await page.route('https://cdn.jsdelivr.net/npm/@fontsource/**', async r => { const u=new URL(r.request().url()), f=path.join('/home/claude/fonts/node_modules/@fontsource',u.pathname.split('/@fontsource/')[1].replace(/^([^/]+)@[^/]+/,'$1')); await r.fulfill({status:200,contentType:f.endsWith('.css')?'text/css':'font/woff2',body:fs.readFileSync(f)}); });   // 87: 인게임 글꼴도 로컬에서
   await page.goto('file://'+path.resolve('fxpick/index.html')); await page.waitForFunction(() => window.__T && window.__T.ready, null, {timeout:60000});
   for(const [sel,ph,shot] of clicks){
     if(sel) await page.click(sel);
