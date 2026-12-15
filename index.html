@@ -4493,6 +4493,7 @@ const SHOP={on:false, scene:null, cam:null, bot:null, eyes:[], t:0, pose:null, h
   belt:{a:0.19, b:0.1435, zc:0.0085, y:0.082, h:0.05},   // 허리띠: 옆·앞뒤 반지름, 가운데 앞뒤 자리, 높이 (엉덩이 기준)
   skirt:{at:0.188, bt:0.14, ab:0.28, bb:0.2, zc:0.0085, yTop:0.067, yFlare:-0.468},   // 치마: 위·아래 반지름 (아래로 갈수록 퍼짐, 엉덩이 기준)
   x:-0.55,   // 상점 로봇 자리: 탁자 가운데와 왼쪽 끝 사이
+  shelf:{x:1.7, w:1.6, d:0.34, y0:0.95, ys:[0.99,1.42,1.85,2.25]},   // 뒤 벽 선반: 가운데 x · 너비 · 깊이 · 바닥 높이 · 선반 윗면 높이들 (71)
   pose0:{spine:[0.09,0,0], chest:[0.04,0,0], neck:[-0.22,0,0]}};   // 탁자 쪽으로 살짝 숙인 몸 · 고개는 조금 들어 손님 쪽을 봄 (70)
 function shopCartTex(){ // 앞치마 카트 그림 (회색 선)
   const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.strokeStyle='#a9afb7'; g.lineWidth=9; g.lineCap=g.lineJoin='round';
@@ -4609,10 +4610,60 @@ function dressShopBot(bot){ // 상점 로봇 꾸미기: 앞으로 숙인 각진 
   shopApron(N,{black, silver, glowY});   // 67: 사진처럼 가슴부터 무릎까지 오는 앞치마 · 허리띠 · 주머니 · 가격표
   shopBody(N,{shell, glowY});   // 68: 목 둘레 흰 깃 장갑 · 등 뒤 장치
 }
+function shopGearTex(){ // 부품 상자 표 그림: 톱니바퀴 (회색 선)
+  const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.strokeStyle=g.fillStyle='#b9bec6'; g.lineWidth=8; g.lineJoin='round';
+  g.beginPath(); for(let i=0;i<16;i++){ const a=i/16*Math.PI*2, r=i%2?40:52; g.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r); } g.closePath(); g.stroke();
+  g.beginPath(); g.arc(64,64,16,0,Math.PI*2); g.stroke();
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; }
+function shopShelf(S){ // 71: 뒤 벽에 붙은 흰 선반장 (옆판 · 선반 3단 + 위판 · 연회색 뒤판 · 선반 앞 노란 빛줄) + 상자들: 흰 상자(노란 띠 · 카트/톱니 표) · 검은 공구 가방(은색 손잡이 · 잠금쇠 · 노란 빛) · 회색 부품 통(톱니 표)
+  const F=SHOP.shelf, g=new THREE.Group(); g.position.set(F.x,0,-2.4+F.d/2+0.005); S.add(g);
+  const add=(par,geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx,ry,rz); m.castShadow=m.receiveShadow=true; par.add(m); return m; };
+  const white=new THREE.MeshStandardMaterial({color:0xf1f3f6,roughness:0.3,metalness:0.02}), back=new THREE.MeshStandardMaterial({color:0xd3d8df,roughness:0.6}),
+    glowY=new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.74,0.24).multiplyScalar(2.2)}), yellow=new THREE.MeshStandardMaterial({color:0xf0b232,roughness:0.55}),
+    crateM=new THREE.MeshStandardMaterial({color:0xe9ecf0,roughness:0.42}), dark=new THREE.MeshStandardMaterial({color:0x2a2d33,roughness:0.5,metalness:0.25}), black=new THREE.MeshStandardMaterial({color:0x1b1d21,roughness:0.8}),
+    silver=new THREE.MeshStandardMaterial({color:0xc3c8d0,roughness:0.32,metalness:0.3}), binM=new THREE.MeshStandardMaterial({color:0x9aa1ab,roughness:0.55}),
+    icon={cart:new THREE.MeshStandardMaterial({map:shopCartTex(),transparent:true,roughness:0.8}), gear:new THREE.MeshStandardMaterial({map:shopGearTex(),transparent:true,roughness:0.8})};
+  // 선반장
+  const H=F.ys[F.ys.length-1]-F.y0+0.02;
+  for(const sx of [-1,1]) add(g,new RoundedBoxGeometry(0.04,H,F.d,2,0.012),white,sx*(F.w/2-0.02),F.y0+H/2,0);
+  add(g,new THREE.PlaneGeometry(F.w-0.06,H-0.02),back,0,F.y0+H/2,-F.d/2+0.006).castShadow=false;
+  for(const y of F.ys){ add(g,new RoundedBoxGeometry(F.w-0.06,0.035,F.d-0.01,2,0.01),white,0,y-0.0175,0);
+    add(g,new THREE.BoxGeometry(F.w-0.14,0.008,0.006),glowY,0,y-0.0175,F.d/2-0.002).castShadow=false; }   // 선반 앞 노란 빛줄
+  // 상자 만들기 (바닥 가운데가 원점)
+  const label=(par,w,h,z,kind,y)=>{ add(par,new RoundedBoxGeometry(w,h,0.006,2,0.003),black,0,y,z); const ic=new THREE.Mesh(new THREE.PlaneGeometry(h*0.8,h*0.8),icon[kind]); ic.position.set(0,y,z+0.0035); par.add(ic); };
+  const crate=(w,h,d,kind)=>{ const c=new THREE.Group();
+    add(c,shopSlab(w,h,d,0.02,0.02,0.008),crateM,0,h/2,0);
+    add(c,shopSlab(w+0.004,h*0.16,d+0.004,0.021,0.021,0.003),yellow,0,h*0.78,0);   // 노란 띠
+    label(c,Math.min(0.12,w*0.42),Math.min(0.08,h*0.34),d/2+0.002,kind,h*0.42); return c; };
+  const kase=(w,h,d)=>{ const c=new THREE.Group();   // 검은 공구 가방 (누운 것)
+    add(c,new RoundedBoxGeometry(w,h,d,3,0.014),dark,0,h/2,0);
+    add(c,new THREE.BoxGeometry(w+0.002,0.006,d+0.002),black,0,h*0.62,0);   // 뚜껑 이음매
+    for(const sx of [-1,1]){ add(c,new RoundedBoxGeometry(0.03,0.026,0.012,2,0.003),silver,sx*w*0.3,h*0.62,d/2+0.004); add(c,new THREE.BoxGeometry(0.012,0.03,0.012),silver,sx*0.06,h+0.012,0.0); }
+    add(c,new RoundedBoxGeometry(0.15,0.014,0.016,2,0.006),silver,0,h+0.03,0);   // 손잡이
+    add(c,new THREE.BoxGeometry(0.006,h*0.5,0.004),glowY,w/2-0.03,h*0.32,d/2+0.001).castShadow=false;   // 노란 빛
+    return c; };
+  const bin=(w,h,d)=>{ const c=new THREE.Group();   // 회색 부품 통 (앞 아래가 튀어나온 꼴)
+    add(c,new RoundedBoxGeometry(w,h,d,2,0.01),binM,0,h/2,0);
+    add(c,new RoundedBoxGeometry(w-0.02,h*0.42,0.03,2,0.008),binM,0,h*0.25,d/2+0.008);
+    label(c,w*0.5,h*0.24,d/2+0.024,'gear',h*0.25); return c; };
+  const put=(o,x,y,ry=0)=>{ o.position.set(x,y,-0.01); o.rotation.y=ry; g.add(o); return o; };
+  const [y1,y2,y3]=F.ys;
+  // 1단: 상자 위에 작은 상자 · 누운 공구 가방 · 부품 통 둘
+  put(crate(0.36,0.24,0.28,'cart'),-0.5,y1); put(crate(0.26,0.14,0.22,'gear'),-0.48,y1+0.24,0.12);
+  put(kase(0.42,0.12,0.26),0.03,y1,-0.06);
+  put(bin(0.2,0.16,0.26),0.43,y1); put(bin(0.2,0.16,0.26),0.64,y1);
+  // 2단: 부품 통 셋 · 상자 · 작은 상자
+  put(bin(0.2,0.16,0.26),-0.62,y2); put(bin(0.2,0.16,0.26),-0.41,y2); put(bin(0.2,0.16,0.26),-0.2,y2);
+  put(crate(0.3,0.24,0.26,'cart'),0.28,y2,0.08); put(crate(0.22,0.16,0.2,'gear'),0.6,y2,-0.1);
+  // 3단: 작은 공구 가방 · 상자 · 상자 둘 쌓기 · 부품 통
+  put(kase(0.3,0.11,0.22),-0.55,y3,0.1);
+  put(crate(0.32,0.22,0.27,'cart'),-0.12,y3,-0.05); put(crate(0.24,0.17,0.22,'gear'),0.3,y3); put(crate(0.18,0.13,0.17,'cart'),0.31,y3+0.17,0.15);
+  put(bin(0.2,0.16,0.26),0.62,y3);
+}
 function buildShop(){
   const S=new THREE.Scene(); S.background=new THREE.Color(0xd9dee4); S.environment=scene.environment; S.environmentIntensity=0.3;
   S.add(new THREE.HemisphereLight(0xffffff,0x9aa3ae,0.75));
-  const key=new THREE.DirectionalLight(0xffffff,1.55); key.position.set(-1.4,3.6,2.8); key.castShadow=true; key.shadow.mapSize.set(1024,1024); Object.assign(key.shadow.camera,{left:-2,right:2,top:2.6,bottom:-0.5,near:0.5,far:9}); key.shadow.bias=-0.0006; S.add(key);
+  const key=new THREE.DirectionalLight(0xffffff,1.55); key.position.set(-1.4,3.6,2.8); key.castShadow=true; key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-3,right:3.4,top:3,bottom:-1,near:0.5,far:10});   // 그림자: 뒤 벽 선반까지 (71) key.shadow.bias=-0.0006; S.add(key);
   const rim=new THREE.DirectionalLight(0xe4ecff,0.7); rim.position.set(2.2,2.8,-2.4); S.add(rim);
   const mk=(geo,mat,x,y,z)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; S.add(m); return m; };
   const floor=mk(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0xc9cfd6,roughness:0.55}),0,0,0); floor.rotation.x=-Math.PI/2; floor.castShadow=false;
@@ -4627,6 +4678,7 @@ function buildShop(){
   mk(new RoundedBoxGeometry(2.02,0.014,0.014,2,0.006),glowY,0,T-0.175,0.372).castShadow=false;   // 상판 아래 노란 빛줄 (앞에서 보임)
   mk(new RoundedBoxGeometry(1.86,T*0.56,0.02,3,0.03),groove,0,T*0.43,0.372);
   mk(new RoundedBoxGeometry(1.76,T*0.48,0.02,3,0.03),white,0,T*0.43,0.382);
+  shopShelf(S);   // 71: 뒤 벽 선반 + 상자들 (로봇 오른쪽, 탁자 빈 쪽 뒤)
   // 상점 로봇 (싸우는 로봇과 같은 몸, 칼은 안 씀)
   const bot=new Robot(0,{dummy:true, armor:0xdfe2e6}); scene.remove(bot.katana.g); scene.remove(bot.katana.fx.g);
   dressShopBot(bot); bot.root.position.set(SHOP.x,0,-0.42); S.add(bot.root); bot.root.traverse(o=>{ if(o.isMesh) o.castShadow=o.receiveShadow=true; });

@@ -26,6 +26,8 @@ for(const [i,t] of [[0,0.5],[1,1.9],[2,3.9]]){
       if(c==='prof'){ cam.position.set(X+1.1,1.95,-0.3); cam.lookAt(X,1.9,-0.33); }
       if(c==='neck'){ cam.position.set(X+0.2,1.78,0.45); cam.lookAt(X,1.74,-0.42); }
       if(c==='neckb'){ cam.position.set(X+0.5,1.92,-1.05); cam.lookAt(X,1.76,-0.45); }
+      if(c==='shelf'){ cam.position.set(1.1,1.75,0.4); cam.lookAt(1.75,1.55,-2.25); }
+      if(c==='wall'){ cam.position.set(0.3,1.8,1.6); cam.lookAt(0.6,1.7,-2.4); }
       if(c==='apron'){ cam.position.set(X+0.12,1.55,0.75); cam.lookAt(X,1.38,-0.3); }
       if(c==='skirt'||c==='skirtq'||c==='back'){ for(const o of S.scene.children) if(o!==S.bot.root&&o.isMesh&&o.visible){ o.visible=false; hid.push(o); }   // 탁자·벽 숨기고 치마 보기
         if(c==='skirt'){ cam.position.set(X+0.05,1.15,1.6); cam.lookAt(X,1.0,-0.4); }
