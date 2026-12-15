@@ -3119,7 +3119,9 @@ class Motion{
     hand.quaternion.copy(hand.parent.getWorldQuaternion(_mq[1]).invert().multiply(R)); hand.updateMatrixWorld(true);
   }
   dropSword(why){ // 칼을 떨어뜨린다: 쥘 손이 없음 · 칼 쥔 손이 잘림 · 가드가 깨짐 (주울 손이 있으면 칼 위에서 앉아 다시 주움)
-    const K=this.r.katana; if(!K||K.dropped) return; K.dropped=true; K.tDrop=this.t; this.grip=null; this.swordHand=null; this.mainHand=null; this.draw.ph='dropped'; this.atk=null; this.atkOn=false; this.atkBuf=null; this.chg=null;
+    const K=this.r.katana; if(!K||K.dropped) return;
+    if(why==='guard'&&this.r===PL&&SKILL.sword>=1){ toast('칼날 강철 보강 — 가드는 깨졌지만 칼을 지켰어요',2200); return; }   // 81: 칼 스킬 1단계 — 가드가 깨져도 칼을 안 놓침 (휘청은 그대로)
+    K.dropped=true; K.tDrop=this.t; this.grip=null; this.swordHand=null; this.mainHand=null; this.draw.ph='dropped'; this.atk=null; this.atkOn=false; this.atkBuf=null; this.chg=null;
     scene.updateMatrixWorld(true); const body=makeBodyFromGroup(K.g);
     K.body=physics.add(body.holder,body.pts,body.size,V(R(-0.4,0.4),0.5,R(-0.4,0.4)),randUnit(V()).multiplyScalar(R(1.5,3.5))); K.body.keep=true;   // 떨어진 칼: 조각 수 제한·조각 베기에서 빠짐
     if(this.r===PL) toast((why==='guard'?'가드가 깨져 칼을 놓쳤어요':'칼을 놓쳤어요')+(this.canPickUp()?(this.legMode()==='none'?' — 칼 위로 기어가면 주워요':' — 칼 위에서 앉으면 주워요'):''),2600);
@@ -4817,7 +4819,7 @@ const shopOv=document.getElementById('shopOv');
 document.getElementById('shopX').onclick=()=>{ SHOP.on=false; shopOv.hidden=true; document.body.classList.remove('shop'); showMenu(); };
 // ── 스킬 (75~): 부위마다 연 단계 — 1단계는 '강철 보강'(흰 장갑판이 더 촘촘하게 덮임), 칼은 '칼날 강철 보강'. 여는 방법(점수·돈)은 나중에 — 지금은 정비 화면에서 누르면 열림
 const SKILL={head:0, body:0, armL:0, armR:0, legL:0, legR:0, sword:0};
-const SKILL_T1={name:{sword:'칼날 강철 보강'}, desc:{sword:'강공격을 그냥 막아도 칼을 안 놓쳐요'}, ready:{head:true, body:true, armL:true, armR:true, legL:true, legR:true}};   // 이름·설명 (없으면 '강철 보강'·'흰 장갑판이 더 촘촘하게 덮여요') · 만든 부위부터 열 수 있음
+const SKILL_T1={name:{sword:'칼날 강철 보강'}, desc:{sword:'강공격을 그냥 막아도 칼을 안 놓쳐요'}, ready:{head:true, body:true, armL:true, armR:true, legL:true, legR:true, sword:true}};   // 이름·설명 (없으면 '강철 보강'·'흰 장갑판이 더 촘촘하게 덮여요') · 만든 부위부터 열 수 있음
 function applySkills(r){ for(const k in SKILL) if(SKILL[k]>=1&&SKILL_T1.ready[k]&&k!=='sword') r.reinforce(k); }   // 내 로봇이 새로 만들어질 때마다
 function skillUnlock(k,lv=1){ if(SKILL[k]>=lv||!SKILL_T1.ready[k]) return false; SKILL[k]=lv;
   if(k!=='sword'){ if(GEAR.bot) gearAddMeshes(k,GEAR.bot.reinforce(k)); if(robot) robot.reinforce(k); }   // 정비 화면 로봇 · 지금 내 로봇에 바로
