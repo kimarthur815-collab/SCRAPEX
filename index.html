@@ -736,6 +736,21 @@ class Robot{
         add(N.spine,b); };
       band(0.09,0.12,1,1,'배 보강판 아래'); band(0.128,0.158,1.05,1,'배 보강판 위'); band(0.09,0.12,1,-1,'허리 뒤 보강판 아래'); band(0.128,0.158,1.05,-1,'허리 뒤 보강판 위');
     }
+    if(k==='armL'||k==='armR'){   // 79: 팔 — 위팔 안쪽 판 · 팔꿈치 판 · 아래팔 안쪽 판 · 손등 판 (잰 값: 원래 위팔 장갑은 바깥 절반(x≥-0.02), 아래팔 장갑은 x≥-0.03만 덮고 안쪽 줄이 드러남 · 위팔 굵기 0.046→0.04, 아래팔 0.039→0.031)
+      const S=k.slice(3), s=S==='L'?1:-1, K=s>0?'왼쪽':'오른쪽', M=(p,f=1)=>p.map(([x,z])=>[x*s*f,z*f]);
+      const ua=N['upperArm'+S], fa=N['forearm'+S], ec=N['elbow'+S], hand=N['hand'+S];
+      const uin=[[-0.022,0.034],[-0.04,0.028],[-0.053,0.008],[-0.053,-0.012],[-0.04,-0.034],[-0.022,-0.042]];   // 위팔 안쪽 (몸 쪽): 바깥 장갑 안쪽 끝에 맞닿음 · 앞쪽은 조금 좁게, 아래 끝 앞쪽은 더 깎음 (팔꿈치를 154°까지 접으면 아래팔이 위팔 앞에 붙어서)
+      const a=plate(loft([{y:-0.07,p:M(uin)},{y:-0.16,p:M(uin)},{y:-0.21,p:M([[-0.022,0.014],[-0.038,0.012],[-0.049,0.003],[-0.049,-0.011],[-0.037,-0.031],[-0.02,-0.039]])}],0.006),{name:K+' 위팔 안쪽 보강판'});
+      detail(a, V(-s*0.5,-0.15,0), V(s,0,0), 0.004,0.07,{color:0x2a2a2f, depth:0.0012}); add(ua,a);
+      const cop=plate(loft([{y:0.018,p:[[-0.026,-0.03],[-0.018,-0.045],[0,-0.05],[0.018,-0.045],[0.026,-0.03]]},{y:-0.035,p:[[-0.03,-0.028],[-0.02,-0.044],[0,-0.049],[0.02,-0.044],[0.03,-0.028]]}],0.005),{name:K+' 팔꿈치 보강판'});   // 팔꿈치 뒤: 경첩 원판(|x|≥0.035) 사이에 들어감, 팔을 펴도 위팔 장갑에 안 닿게 위 끝 0.018
+      add(fa,cop);
+      const fin=[[-0.032,0.03],[-0.04,0.022],[-0.046,0],[-0.04,-0.016],[-0.032,-0.022]];   // 아래팔 안쪽 (위·아래 끝을 줄여 팔꿈치·손목을 크게 굽혀도 위팔 판·손등 판에 안 닿게)
+      const b=plate(loft([{y:-0.035,p:M(fin)},{y:-0.1,p:M(fin)},{y:-0.15,p:M(fin,0.88)}],0.005),{name:K+' 아래팔 안쪽 보강판'});
+      add(ec,b);
+      const hb=[[0.022,-0.024],[0.03,-0.022],[0.034,0],[0.03,0.022],[0.022,0.024]];   // 손등 (손바닥 반대쪽)
+      const h=plate(loft([{y:-0.008,p:M(hb)},{y:-0.068,p:M(hb.map(([x,z])=>[x,z*1.12]))}],0.004),{name:K+' 손등 보강판'});
+      for(const y of [-0.03,-0.045]) detail(h, V(s*0.5,y,0), V(-s,0,0), 0.04,0.0028,{depth:0.0012}); add(hand,h);
+    }
     return out;
   }
   soft(node,geo,o){ const m=new THREE.Mesh(geo,MAT.soft); m.castShadow=m.receiveShadow=true; m.userData={kind:'soft', name:o.name, tears:0, radius:o.r, axisP:o.axisP||V(), axisD:o.axisD||YA}; node.add(m); this.softs.push(m); return m; }
@@ -4791,7 +4806,7 @@ const shopOv=document.getElementById('shopOv');
 document.getElementById('shopX').onclick=()=>{ SHOP.on=false; shopOv.hidden=true; document.body.classList.remove('shop'); showMenu(); };
 // ── 스킬 (75~): 부위마다 연 단계 — 1단계는 '강철 보강'(흰 장갑판이 더 촘촘하게 덮임), 칼은 '칼날 강철 보강'. 여는 방법(점수·돈)은 나중에 — 지금은 정비 화면에서 누르면 열림
 const SKILL={head:0, body:0, armL:0, armR:0, legL:0, legR:0, sword:0};
-const SKILL_T1={name:{sword:'칼날 강철 보강'}, desc:{sword:'강공격을 그냥 막아도 칼을 안 놓쳐요'}, ready:{head:true, body:true}};   // 이름·설명 (없으면 '강철 보강'·'흰 장갑판이 더 촘촘하게 덮여요') · 만든 부위부터 열 수 있음
+const SKILL_T1={name:{sword:'칼날 강철 보강'}, desc:{sword:'강공격을 그냥 막아도 칼을 안 놓쳐요'}, ready:{head:true, body:true, armL:true, armR:true}};   // 이름·설명 (없으면 '강철 보강'·'흰 장갑판이 더 촘촘하게 덮여요') · 만든 부위부터 열 수 있음
 function applySkills(r){ for(const k in SKILL) if(SKILL[k]>=1&&SKILL_T1.ready[k]&&k!=='sword') r.reinforce(k); }   // 내 로봇이 새로 만들어질 때마다
 function skillUnlock(k,lv=1){ if(SKILL[k]>=lv||!SKILL_T1.ready[k]) return false; SKILL[k]=lv;
   if(k!=='sword'){ if(GEAR.bot) gearAddMeshes(k,GEAR.bot.reinforce(k)); if(robot) robot.reinforce(k); }   // 정비 화면 로봇 · 지금 내 로봇에 바로
