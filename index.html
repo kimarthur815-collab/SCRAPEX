@@ -76,7 +76,6 @@ body.ai #dumSw,body.ai #top{display:none}
 body.shop>*:not(canvas):not(#shopOv){display:none!important}   /* 상점: 게임 버튼들은 숨김 */
 #shopOv{position:fixed;inset:0;z-index:25;pointer-events:none}
 #shopOv[hidden]{display:none}
-#shopOv .t{position:absolute;left:0;right:0;top:calc(18px + var(--sat));text-align:center;font-size:22px;font-weight:750;letter-spacing:1px;color:#2b2f36}
 #shopX{position:absolute;left:calc(12px + var(--sal));top:calc(16px + var(--sat));pointer-events:auto;appearance:none;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.85);color:#2b2f36;font:inherit;font-size:14px;font-weight:650;padding:8px 14px;border-radius:10px;cursor:pointer}
 #poseX{position:absolute;left:calc(12px + var(--sal));top:calc(60px + var(--sat));z-index:2;appearance:none;border:1px solid var(--line);background:rgba(22,24,29,.88);color:var(--txt);font:inherit;font-size:14px;font-weight:650;padding:8px 14px;border-radius:10px;cursor:pointer}
 #banner small{display:block;font-size:18px;font-weight:600;text-align:center;opacity:.85;margin-top:4px}
@@ -105,7 +104,7 @@ body.shop>*:not(canvas):not(#shopOv){display:none!important}   /* 상점: 게임
  <div id="mDiff" hidden style="display:flex;flex-direction:column;gap:10px"><div class="lab">AI 난이도 · 3판 2선승 · 코어가 두동강 나면 짐</div>
   <button data-d="easy"><i style="background:#3fbf5f"></i>쉬움</button><button data-d="normal"><i style="background:#ff8a2a"></i>보통</button><button data-d="hard"><i style="background:#e0342e"></i>어려움</button><button class="back">뒤로</button></div>
 </div></div>
-<div id="shopOv" hidden><div class="t">상점</div><button id="shopX">← 돌아가기</button></div>
+<div id="shopOv" hidden><button id="shopX">← 돌아가기</button></div>
 <div id="poseOv" hidden><iframe id="poseFr" title="자세 만들기"></iframe><button id="poseX">← 게임으로</button></div>
 <div id="over" hidden><div class="mbox"><div class="ttl" id="oT"></div><div class="lab" id="oS"></div><button id="oAgain">다시 하기</button><button id="oMenu">메뉴로</button></div></div>
 <div id="ui">

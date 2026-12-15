@@ -1,4 +1,4 @@
-# 로봇 칼싸움 (SCRAPEX) — 인수인계 (2026-12-15, 72까지)
+# 로봇 칼싸움 (SCRAPEX) — 인수인계 (2026-12-15, 73까지)
 
 ## 0. 새 대화에서 처음 보낼 말 (복사해서 붙여넣기)
 
@@ -51,7 +51,7 @@
    - 정해지지 않은 건 만들기 전에 물어보기 (고를 수 있는 보기 + 추천 표시).
    - 예외: 사용자가 "나중 질문은 걍 니가 임의로 하고"라고 한 **예약 작업**에서만 스스로 정하고, 정한 것을 설명에 짧게 적음. 평소에는 꼭 물어보기.
 2. **"하나 할 때마다 간단하게 설명만 하고 보여줘"**
-   - 하나 끝날 때마다: 짧은 한국어 설명 + 아티팩트에 새 버전 올리기. 번호는 **73부터**.
+   - 하나 끝날 때마다: 짧은 한국어 설명 + 아티팩트에 새 버전 올리기. 번호는 **74부터**.
    - **영상(MP4)은 만들지 않기**: "만들고 영상으로 보여주는 거 토큰 많이 들면 하지마" → 지금은 영상 없이 설명 + 아티팩트만. 확인용 그림도 꼭 필요할 때만 조금.
 3. 코딩 지침: 코딩 전에 가정을 밝히고 모르면 질문 · 단순하게(요청하지 않은 기능 추가 금지) · 최소한으로 고치기(요청과 관련된 줄만) · 확인할 수 있는 목표를 세우고 실제로 확인.
 4. 한국어로, 쉬운 말로 답하기.
@@ -96,6 +96,7 @@
 | 70 | 상점 로봇 고개 조금 들기 (손님 쪽을 봄) |
 | 71 | 상점 뒤 벽 선반 + 상자들 (로봇 오른쪽 · 흰 상자 노란 띠 · 검은 공구 가방 · 회색 부품 통 · 선반 앞 노란 빛줄) — 사용자가 고른 것: 선반+상자, 빛나는 간판 |
 | 72 | 상점 빛나는 간판: 선반 위 검은 판 + 흰 테두리 + 노랗게 빛나는 카트 그림과 '상점' 글자 |
+| 73 | 상점 화면 위 '상점' 제목 글자 뺌 (간판이 대신함) |
 
 ---
 
@@ -114,7 +115,7 @@
 - **떨어진 조각 물리**: `physics` (`add` · `step` · `stepBody` · `collide` · `vsRobot`).
 - **AI**: `Brain.update()` — 맨 위에 칼 줍기(칼자루로 걸어가 0.6m 안이면 앉음 · 다리 없으면 기어감), 자기 조종값(`c.mx c.my c.atkQ c.blk c.crouch c.yaw`), 다리 없을 땐 `lowF`(상대가 낮음)에 따라 방향 고름. 강공격 막는 때 `bAt`(내려오는 때 ± `pErr`), 강공격엔 앉아 피하기 안 함.
 - **얼굴 (64)**: `headVisor(hd,o)` — 머리 앞면에 레이캐스트해서 빛나는 고리(Torus)를 붙임. 머리마다 `ringR` · `ringV`.
-- **상점 (65~70)**: `SHOP`(top 탁자 높이 1.21 · x 로봇 자리 −0.55 · hands 손 짚는 자리(로봇 기준) · head 머리 크기·숙임 · apron 앞치마 윗판 · belt 허리띠 · skirt 치마 반지름 · pose0 몸 숙임·고개) · `buildShop()`(따로 된 `SHOP.scene` · `SHOP.cam` · 빛 · 탁자 · 상점 로봇 = `new Robot(0,{dummy:true})`에서 칼·칼 이펙트를 게임 장면에서 빼고 옮김) · `dressShopBot()`(원래 머리·가슴 코어 숨기고 아래 셋을 부름) · `shopHead()`(66: 머리·목, 모양은 `shopShape`/`shopSlab` = 모서리 깎은 팔각형 판) · `shopApron()`(67: 앞판 `shopTrap` · 버클 `shopFrame` · 어깨끈은 잰 가슴 겉면 길 `SP`를 따라 판자 이어 붙임 · 허리띠 타원 · 주머니·가격표 `onBelt` · 치마 `shopSheet` = 허리띠 아래로 퍼지는 곡면) · `shopBody()`(68: 깃 장갑 · 등 장치) · `shopShelf(S)`(71: 뒤 벽 선반장 + 상자 `crate` · 공구 가방 `kase` · 부품 통 `bin`, 표 그림 `shopCartTex`/`shopGearTex`, 자리는 `SHOP.shelf`) · `shopSign(S)`(72: 간판 — 캔버스에 흰색으로 그린 카트·'상점'을 재질 색(노랑 ×2.6)으로 빛나게, 자리 `SHOP.sign`) · `shopStep(dt)`(숨쉬기·갸웃·깜박 + `shopHandIK`로 손바닥을 탁자에) · `renderShop()`(RenderPass의 scene/camera를 잠깐 바꿔 그림, 번짐 약하게) · `openShop()` · `#shopOv`/`#shopX` · CSS `body.shop`이 게임 버튼들을 숨김 · `frame()`은 `SHOP.on`이면 상점만 그리고 게임은 멈춤.
+- **상점 (65~70)**: `SHOP`(top 탁자 높이 1.21 · x 로봇 자리 −0.55 · hands 손 짚는 자리(로봇 기준) · head 머리 크기·숙임 · apron 앞치마 윗판 · belt 허리띠 · skirt 치마 반지름 · pose0 몸 숙임·고개) · `buildShop()`(따로 된 `SHOP.scene` · `SHOP.cam` · 빛 · 탁자 · 상점 로봇 = `new Robot(0,{dummy:true})`에서 칼·칼 이펙트를 게임 장면에서 빼고 옮김) · `dressShopBot()`(원래 머리·가슴 코어 숨기고 아래 셋을 부름) · `shopHead()`(66: 머리·목, 모양은 `shopShape`/`shopSlab` = 모서리 깎은 팔각형 판) · `shopApron()`(67: 앞판 `shopTrap` · 버클 `shopFrame` · 어깨끈은 잰 가슴 겉면 길 `SP`를 따라 판자 이어 붙임 · 허리띠 타원 · 주머니·가격표 `onBelt` · 치마 `shopSheet` = 허리띠 아래로 퍼지는 곡면) · `shopBody()`(68: 깃 장갑 · 등 장치) · `shopShelf(S)`(71: 뒤 벽 선반장 + 상자 `crate` · 공구 가방 `kase` · 부품 통 `bin`, 표 그림 `shopCartTex`/`shopGearTex`, 자리는 `SHOP.shelf`) · `shopSign(S)`(72: 간판 — 캔버스에 흰색으로 그린 카트·'상점'을 재질 색(노랑 ×2.6)으로 빛나게, 자리 `SHOP.sign`) · `shopStep(dt)`(숨쉬기·갸웃·깜박 + `shopHandIK`로 손바닥을 탁자에) · `renderShop()`(RenderPass의 scene/camera를 잠깐 바꿔 그림, 번짐 약하게) · `openShop()` · `#shopOv`(돌아가기 버튼 `#shopX`만 — 73에서 제목 글자 뺌) · CSS `body.shop`이 게임 버튼들을 숨김 · `frame()`은 `SHOP.on`이면 상점만 그리고 게임은 멈춤.
 - **어깨 장갑 비틀림 (69)**: 어깨 장갑은 위팔(`upperArm`)에 붙어 있어서 팔이 팔 축으로 비틀리면 같이 비틀림. `Motion.pauldFollow(dt)`(매 프레임 `swordIK` 뒤) — 강공격을 모으거나 벨 때만(`padW`로 0.2초에 섞음) 왼쪽 것 `r.pads.L`을 위팔 쉬는 돌림 `ua.userData.q0` 기준 비틀림의 반대로 돌림(어깨 관절을 축으로, 쉬는 자리 `userData.p0`). 장갑이 떨어졌거나 팔이 잘렸으면 안 함. `KPD`(섞는 빠르기) · `_pq`.
 - **화면·입력**: `fitView`(화면 크기 · 세로 폰이면 body를 90° 돌림) · `ROT` · `vwW()/vwH()`(게임 화면 너비·높이) · `pt(e)`(터치 자리 → 돌린 화면 안 자리) · `padAt` · `turnView` · `goFull`/`exitFull`(전체화면 + `screen.orientation.lock('landscape')`, 막히면 `toast`) · 폰 첫 터치 자동 전체화면(`pointerdown` 한 번) · 안전 여백은 CSS 변수 `--sat --sar --sab --sal` (돌렸을 땐 `html.rot`에서 서로 바꿔 넣음).
 - **경기 흐름**: `GAME`(mode, state intro/fight/ko/over, wins, round) · `gameTick` · `startMatch` · `startRound` · `downOf` · `banner()` · 메뉴 `showMenu` · `startPractice` · `openPose` · `openShop`.
@@ -165,7 +166,7 @@
 
 ## 7. 저장소 안
 
-- `index.html` — 게임 최신판 (72)
+- `index.html` — 게임 최신판 (73)
 - `pose.html` — 자세 만들기 도구
 - `manifest.json` — 홈 화면 앱 설정 (전체화면 · 가로)
 - `tests/` — 테스트 스크립트 (`fx/` 폴더 + `dbg_reset.mjs`)
