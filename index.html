@@ -1023,7 +1023,7 @@ class Robot{
     const pauldron=plate(pd,{name:K+' 어깨 장갑', center:V(0,0,0)});
     detail(pauldron, V(s*0.06,0.5,0.055), V(0,-1,0), 0.022,0.0055,{up:XA});
     detail(pauldron, V(s*0.5,0.035,0), V(-s,0,0), 0.0035,0.15,{up:ZA, color:0x2a2a2f, depth:0.0015});
-    this.addPlate(ua,pauldron);
+    this.addPlate(ua,pauldron); pauldron.userData.p0=pauldron.position.clone(); (this.pads||(this.pads={}))[S]=pauldron; ua.userData.q0=ua.quaternion.clone();   // 69: 어깨 장갑 쉬는 자리 · 위팔 쉬는 돌림
     this.soft(ua, latheGeo([[0.0002,-0.285],[0.035,-0.285],[0.039,-0.25],[0.045,-0.16],[0.046,-0.08],[0.043,-0.035],[0.036,-0.015],[0.0002,-0.012]],20), {name:K+' 위팔', r:0.045, cut:'shoulder'+S});
     const uap=plate(loft([
       {y:-0.065,p:mir([[-0.018,0.056],[0.03,0.062],[0.064,0.038],[0.068,-0.022],[0.042,-0.056],[-0.018,-0.054]],s)},
@@ -2031,6 +2031,7 @@ class Servo{ // 모터: 목표로 빠르게 가서 살짝 넘쳤다가 멈춘다
   set(x){ this.x=x; this.v=0; }
 }
 const _mv=[...Array(12)].map(()=>V()), _mq=[...Array(4)].map(()=>new THREE.Quaternion()), _me=new THREE.Euler(), _mm=new THREE.Matrix4();
+const KPD={rate:5}, _pq=[new THREE.Quaternion(), new THREE.Quaternion()];   // 69: 강공격 때 왼쪽 어깨 장갑 비틀림 되돌리기 — 섞는 빠르기
 const _sv=[...Array(7)].map(()=>V()), _sq=new THREE.Quaternion(), _sq2=new THREE.Quaternion(), _sm=new THREE.Matrix4();
 const _lv1=V(), _lv2=V(), _lq=new THREE.Quaternion();
 
@@ -2256,6 +2257,16 @@ class Motion{
     this.time=t; this.dt=dt; if(this.draw.t0===null&&dt>0&&!r.dummy) this.draw.t0=t+KDRAW.delay;   // 라운드 시작: 잠깐 뒤 칼을 뽑는다 (만들 때 한 번 도는 update(0)는 빼고)
     this.swordIK(dt,t,mode);   // 칼: 등에 매단 자리 / 뽑기 / 한 손으로 쥔 자세 → 쥔 손은 팔 IK
     if(mode==='none'){ this.crawlIK(); this.armJumpIK(); }
+    this.pauldFollow(dt);   // 69: 강공격 때 왼쪽 어깨 장갑이 뒤틀리지 않게
+  }
+  pauldFollow(dt){ // 69: 강공격을 모으거나 벨 때 왼쪽 어깨 장갑이 뒤틀려 보이지 않게 — 장갑은 팔을 따라 들리되, 팔 축으로 비틀린 만큼은 되돌림 (가득 모으면 왼 위팔이 약 150° 비틀림)
+    const r=this.r, P=r.pads&&r.pads.L, ua=r.nodes.upperArmL, A=this.atk, on=(this.chgW>0.02&&!A)||(A&&A.strong&&!A.air);
+    const w=this.padW=toward(this.padW||0,on?1:0,dt*KPD.rate);
+    if(!P||P.parent!==ua||!ua.userData.q0||!r.live(ua)) return;   // 장갑이 떨어졌거나 팔이 잘렸으면 그대로
+    if(w<1e-4){ if(this.padSet){ P.quaternion.identity(); P.position.copy(P.userData.p0); this.padSet=false; } return; }
+    const Q=_pq[0].copy(ua.userData.q0).invert().multiply(ua.quaternion), n=Math.hypot(Q.y,Q.w);   // 쉬는 자세에서 얼마나 돌았나 (위팔 쉬는 틀 기준)
+    const un=n>1e-6?_pq[1].set(0,-Q.y/n,0,Q.w/n):_pq[1].identity();   // 그중 팔 축(y) 비틀림의 반대
+    P.quaternion.identity().slerp(un,w); P.position.copy(P.userData.p0).applyQuaternion(P.quaternion); this.padSet=true;   // 어깨 관절(위팔 원점)을 축으로 돌림
   }
 
   /* ---------- 두 다리: 걷기 · 회전 스텝 ---------- */
@@ -4475,10 +4486,14 @@ const poseE=()=>{ try{ return poseFr.contentWindow.__E||null; }catch(_){ return 
 function openPose(){ menuEl.hidden=true; PAUSED=true; poseOv.hidden=false; if(!poseFr.getAttribute('src')) poseFr.src='pose.html'; else poseE()?.setRender(true); }   // 자세 만들기 (전에 만든 도구를 게임 안에서): 게임은 멈춰 둠
 // ── 상점: 흰 미래풍 탁자 뒤에 상점 로봇 (상체만 보임) — 지금은 메뉴 '상점'으로 들어감 (라운드 지면 나오게 하는 것·탁자 위 부품은 나중)
 const SHOP={on:false, scene:null, cam:null, bot:null, eyes:[], t:0, pose:null, hp:new THREE.Vector3(),
-  top:1.295,   // 탁자 윗면 높이 (로봇 허리쯤 → 상체만 보임)
-  hands:{L:[0.29,0.03], R:[-0.29,0.03]},   // 두 손바닥을 얹는 탁자 위 자리 [x, z]
-  apron:{w:0.27, h:0.25, y:0.035, z:0.14},   // 앞치마 가슴판 크기·자리 (가슴 기준)
-  pose0:{spine:[0.07,0,0], chest:[0.04,0,0], neck:[0.03,0,0]}};   // 탁자 쪽으로 살짝 숙인 몸
+  top:1.21,   // 탁자 윗면 높이 (허리띠·주머니까지 보임)
+  hands:{L:[0.27,-0.06], R:[-0.27,-0.06]},   // 두 손바닥을 얹는 탁자 위 자리 [로봇 기준 x, z]
+  head:{w:0.18, h:0.255, d:0.29, neck:0.1, tilt:0.26, zOff:0.05},   // 상점 로봇 머리: 너비·높이·깊이 · 목 길이 · 숙인 각도 · 목보다 앞으로 나온 정도
+  apron:{top:0.16, bot:-0.198, wt:0.125, wb:0.15, z:0.148},   // 앞치마 윗판: 위·아래 끝 높이, 위·아래 반너비, 앞뒤 자리 (가슴 기준)
+  belt:{a:0.19, b:0.1435, zc:0.0085, y:0.082, h:0.05},   // 허리띠: 옆·앞뒤 반지름, 가운데 앞뒤 자리, 높이 (엉덩이 기준)
+  skirt:{at:0.188, bt:0.14, ab:0.28, bb:0.2, zc:0.0085, yTop:0.067, yFlare:-0.468},   // 치마: 위·아래 반지름 (아래로 갈수록 퍼짐, 엉덩이 기준)
+  x:-0.55,   // 상점 로봇 자리: 탁자 가운데와 왼쪽 끝 사이
+  pose0:{spine:[0.09,0,0], chest:[0.04,0,0], neck:[-0.22,0,0]}};   // 탁자 쪽으로 살짝 숙인 몸 · 고개는 조금 들어 손님 쪽을 봄 (70)
 function shopCartTex(){ // 앞치마 카트 그림 (회색 선)
   const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.strokeStyle='#a9afb7'; g.lineWidth=9; g.lineCap=g.lineJoin='round';
   g.beginPath(); g.moveTo(10,24); g.lineTo(28,24); g.lineTo(42,82); g.lineTo(104,82); g.lineTo(114,40); g.lineTo(34,40); g.stroke();   // 손잡이·바구니
@@ -4486,6 +4501,103 @@ function shopCartTex(){ // 앞치마 카트 그림 (회색 선)
   g.beginPath(); g.moveTo(37,58); g.lineTo(109,58); g.stroke();
   g.fillStyle='#a9afb7'; for(const x of [50,96]){ g.beginPath(); g.arc(x,102,9,0,Math.PI*2); g.fill(); }   // 바퀴
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; }
+function shopShape(w,h,ct,cb){ // 앞에서 본 모양: 위 모서리 ct, 아래 모서리 cb만큼 깎은 팔각형
+  const S=new THREE.Shape(), x=w/2, y=h/2; S.moveTo(-x+ct,y); S.lineTo(x-ct,y); S.lineTo(x,y-ct); S.lineTo(x,-y+cb); S.lineTo(x-cb,-y); S.lineTo(-x+cb,-y); S.lineTo(-x,-y+cb); S.lineTo(-x,y-ct); S.closePath(); return S; }
+function shopSlab(w,h,d,ct,cb,b){ // 깎은 팔각형 판: 너비 w · 높이 h · 두께 d · 모서리 둥글기 b (가운데가 원점)
+  const g=new THREE.ExtrudeGeometry(shopShape(w-2*b,h-2*b,Math.max(0.001,ct-b*0.4),Math.max(0.001,cb-b*0.4)),{depth:Math.max(0.0005,d-2*b), bevelEnabled:true, bevelThickness:b, bevelSize:b, bevelSegments:2, curveSegments:1});
+  g.translate(0,0,-(d-2*b)/2); return g; }
+function shopHead(hd,M){ // 66: 사진처럼 세로로 긴 상자 머리 — 긴 검은 목 위에서 앞으로 숙임 · 모서리 깎인 큰 검은 얼굴 · 아래쪽 노란 세로 눈 · 옆 뒤쪽 위 둥근 귀 장치(아래·뒤로 노란 빛 반 테) · 머리 위 노란 빛 틈
+  const add=(par,geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx,ry,rz); m.castShadow=m.receiveShadow=true; par.add(m); return m; }, H=SHOP.head;
+  // 긴 검은 목 (원래 목 위로 이어짐): 마디 고리 3개 + 뒤쪽 피스톤
+  add(hd,new THREE.CylinderGeometry(0.024,0.028,H.neck,20),M.metal,0,H.neck/2-0.01,0);
+  for(let i=0;i<3;i++) add(hd,new THREE.TorusGeometry(0.029,0.006,8,28),M.black,0,0.008+i*H.neck*0.3,0,Math.PI/2,0,0);
+  add(hd,new THREE.CylinderGeometry(0.007,0.007,H.neck*0.9,10),M.metal,0,H.neck*0.45,-0.03);
+  // 머리: 목 끝을 축으로 앞으로 숙임 · 목은 머리 아래 뒤쪽에 붙음
+  const hg=new THREE.Group(); hg.position.set(0,H.neck-0.012,0); hg.rotation.x=H.tilt; hd.add(hg);
+  const W=H.w, Hh=H.h, D=H.d, box=new THREE.Group(); box.position.set(0,Hh/2,H.zOff); hg.add(box);
+  add(box,shopSlab(W,Hh,D,0.04,0.026,0.01),M.shell,0,0,0);   // 흰 껍데기 (위 모서리를 크게 깎음)
+  add(box,shopSlab(W+0.004,Hh+0.004,0.004,0.041,0.027,0.0015),M.seam,0,0,-D*0.04);   // 옆을 빙 도는 이음매 줄 (앞판·뒤판 사이, 귀 바로 앞)
+  add(box,shopSlab(W*0.94,0.06,0.035,0.03,0.004,0.008),M.shell,0,Hh/2-0.028,D/2-0.012);   // 이마 판 (얼굴 위로 살짝 튀어나옴)
+  const fw=W-0.03, fh=Hh-0.075, fy=-Hh/2+0.012+fh/2;   // 검은 얼굴: 위쪽 흰 테는 두껍고 아래는 거의 끝까지
+  add(box,shopSlab(fw+0.008,fh+0.008,0.006,0.02,0.036,0.002),M.seam,0,fy,D/2+0.001);   // 얼굴 둘레 어두운 틈
+  add(box,shopSlab(fw,fh,0.01,0.018,0.034,0.004),MAT.visor,0,fy,D/2+0.003);   // 큰 검은 얼굴판 (아래 모서리 깎음)
+  SHOP.eyes=[-1,1].map(s=>{ const e=add(box,new THREE.CapsuleGeometry(0.0046,0.046,4,10),M.glowY,s*fw*0.24,fy-fh*0.15,D/2+0.009); e.scale.z=0.45; e.castShadow=false; return e; });   // 노란 세로 눈 2개 (얼굴 아래쪽)
+  for(const s of [-1,1]){ const ex=s*(W/2+0.004), ey=Hh*0.12, ez=-D*0.26;   // 둥근 귀 장치
+    add(box,new THREE.CylinderGeometry(0.05,0.053,0.024,36),M.metal,ex,ey,ez,0,0,Math.PI/2);   // 어두운 원판
+    add(box,new THREE.TorusGeometry(0.034,0.006,10,48),M.gray,ex+s*0.012,ey,ez,0,Math.PI/2,0);   // 회색 고리
+    add(box,new THREE.CylinderGeometry(0.022,0.022,0.026,24),M.black,ex+s*0.004,ey,ez,0,0,Math.PI/2);   // 가운데 마개
+    add(box,new THREE.TorusGeometry(0.047,0.0035,8,40,1.7),M.glowY,ex+s*0.0125,ey,ez,0,Math.PI/2,-1.95).castShadow=false; }   // 아래·뒤쪽 노란 빛 반 테
+  add(box,new RoundedBoxGeometry(0.014,0.006,0.045,2,0.002),M.glowY,W*0.22,Hh/2+0.001,-D/2+0.05).castShadow=false;   // 머리 위 뒤쪽 노란 빛 틈
+}
+function shopTrap(wt,wb,h,c){ // 사다리꼴 판 모양 (위 반너비 wt · 아래 반너비 wb · 높이 h, 모서리 c만큼 깎음) — 위 끝이 y=0
+  const S=new THREE.Shape(); S.moveTo(-wt+c,0); S.lineTo(wt-c,0); S.lineTo(wt,-c); S.lineTo(wb,-h+c); S.lineTo(wb-c,-h); S.lineTo(-wb+c,-h); S.lineTo(-wb,-h+c); S.lineTo(-wt,-c); S.closePath(); return S; }
+function shopFrame(w,h,bar,d){ // 가운데가 뚫린 네모 고리 (버클)
+  const S=new THREE.Shape(), x=w/2, y=h/2; S.moveTo(-x,-y); S.lineTo(x,-y); S.lineTo(x,y); S.lineTo(-x,y); S.closePath();
+  const Hl=new THREE.Path(), u=x-bar, v=y-bar; Hl.moveTo(-u,-v); Hl.lineTo(-u,v); Hl.lineTo(u,v); Hl.lineTo(u,-v); Hl.closePath(); S.holes.push(Hl);
+  const g=new THREE.ExtrudeGeometry(S,{depth:d, bevelEnabled:true, bevelThickness:0.0012, bevelSize:0.0012, bevelSegments:1}); g.translate(0,0,-d/2); return g; }
+function shopSheet(t0,t1,yTop,yBot,off,nu=40,nv=14){ // 허리띠 아래로 늘어진 천: 각도 t0~t1 (0=앞, +쪽=로봇 왼쪽) · 위 yTop에서 yBot(t)까지 (엉덩이 기준) · off만큼 바깥으로
+  const K=SHOP.skirt, pos=[], uv=[], idx=[];
+  for(let j=0;j<=nv;j++) for(let i=0;i<=nu;i++){ const u=i/nu, v=j/nv, t=t0+(t1-t0)*u, y=yTop+(yBot(t)-yTop)*v, f=Math.min(1,Math.max(0,(K.yTop-y)/(K.yTop-K.yFlare))), a=K.at+(K.ab-K.at)*f+off, b=K.bt+(K.bb-K.bt)*f+off;
+    pos.push(a*Math.sin(t), y, K.zc+b*Math.cos(t)); uv.push(u,1-v); }
+  for(let j=0;j<nv;j++) for(let i=0;i<nu;i++){ const p=j*(nu+1)+i; idx.push(p,p+nu+1,p+1, p+1,p+nu+1,p+nu+2); }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+function shopApron(N,M){ // 67: 사진처럼 — 가슴판(카트 그림) · 어깨끈이 어깨 넘어 등으로 · 네모 고리 버클 · 허리띠(버클) · 오른쪽 주머니 · 왼쪽 가격표 · 무릎까지 오는 비스듬한 치마(겹친 천 · 노란 줄) · 뒤 치마
+  const add=(par,geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx,ry,rz); m.castShadow=m.receiveShadow=true; par.add(m); return m; };
+  const cloth=new THREE.MeshStandardMaterial({color:0x1d1f23, roughness:0.86, metalness:0.02, side:THREE.DoubleSide}), cloth2=new THREE.MeshStandardMaterial({color:0x2b2d33, roughness:0.86, side:THREE.DoubleSide}),
+    glowS=M.glowY.clone(); glowS.side=THREE.DoubleSide;
+  const C=N.chest, A=SHOP.apron, Hp=N.hips, B=SHOP.belt, K=SHOP.skirt;
+  // 가슴판 + 아래로 이어지는 앞판 (허리띠 속까지)
+  const pg=new THREE.ExtrudeGeometry(shopTrap(A.wt,A.wb,A.top-A.bot,0.014),{depth:0.008, bevelEnabled:true, bevelThickness:0.002, bevelSize:0.002, bevelSegments:1}); pg.translate(0,0,-0.004);
+  add(C,pg,cloth,0,A.top,A.z);
+  const ic=new THREE.Mesh(new THREE.PlaneGeometry(0.09,0.09),new THREE.MeshStandardMaterial({map:shopCartTex(),transparent:true,roughness:0.8})); ic.position.set(0,A.top-0.088,A.z+0.0065); C.add(ic);   // 카트 그림
+  // 어깨끈: 앞판 위 모서리 → 어깨 위 → 등 → 허리띠
+  const strap=(x,p0,p1)=>{ const d=_mv[0].set(0,p1[0]-p0[0],p1[1]-p0[1]), L=d.length(), m=new THREE.Mesh(new THREE.BoxGeometry(0.034,L+0.006,0.006),M.black);
+    m.position.set(x,(p0[0]+p1[0])/2,(p0[1]+p1[1])/2); m.quaternion.setFromUnitVectors(_mv[1].set(0,1,0),d.normalize()); m.castShadow=m.receiveShadow=true; C.add(m); };
+  const SP=[[0.152,0.142],[0.182,0.129],[0.207,0.116],[0.222,0.088],[0.264,0.052],[0.264,-0.052],[0.254,-0.076],[0.22,-0.098],[0.202,-0.121],[0.112,-0.124],[-0.178,-0.128]];   // 어깨끈 길 [높이, 앞뒤] — 가슴 겉면에서 5~7mm 떠서 (잰 값)
+  for(const s of [-1,1]){ const x=s*0.1; for(let i=0;i<SP.length-1;i++) strap(x,SP[i],SP[i+1]);
+    add(C,shopFrame(0.048,0.036,0.008,0.005),M.silver,x,A.top-0.012,A.z+0.009); }   // 네모 고리 버클
+  // 허리띠 (앞판 위로 지나감) + 버클
+  add(Hp,new THREE.CylinderGeometry(1,1,B.h,56),M.black,0,B.y,B.zc).scale.set(B.a,1,B.b);
+  add(Hp,shopFrame(0.056,0.042,0.009,0.006),M.silver,-0.04,B.y,B.zc+B.b+0.003);
+  const onBelt=(x)=>{ const z=B.zc+B.b*Math.sqrt(1-(x/B.a)**2), yaw=Math.atan2(x/(B.a*B.a),(z-B.zc)/(B.b*B.b)); return {z,yaw}; };   // 허리띠 겉면 자리·방향
+  // 오른쪽 주머니: 상자 + 덮개 + 똑딱이 + 허리띠 고리
+  { const x=-0.13, q=onBelt(x), g=new THREE.Group(); g.position.set(x,B.y-0.042,q.z); g.rotation.y=q.yaw; Hp.add(g);
+    add(g,new RoundedBoxGeometry(0.08,0.09,0.045,3,0.01),M.black,0,0,0.0245);
+    add(g,new RoundedBoxGeometry(0.084,0.038,0.012,3,0.005),cloth2,0,0.03,0.049);
+    add(g,new THREE.CylinderGeometry(0.007,0.007,0.005,16),M.silver,0,0.014,0.056,Math.PI/2,0,0);
+    add(g,new RoundedBoxGeometry(0.03,0.06,0.008,2,0.003),M.black,0,0.04,0.004); }
+  // 왼쪽 가격표: 고리로 매달린 검은 판 + 카트 그림 + 노란 빛줄
+  { const x=0.145, q=onBelt(x), g=new THREE.Group(); g.position.set(x,B.y-B.h/2,q.z); g.rotation.y=q.yaw; Hp.add(g);
+    add(g,new RoundedBoxGeometry(0.014,0.034,0.01,2,0.003),M.silver,0,-0.006,0.008);
+    add(g,new RoundedBoxGeometry(0.056,0.082,0.02,3,0.006),M.black,0,-0.062,0.016);
+    const ti=new THREE.Mesh(new THREE.PlaneGeometry(0.036,0.036),new THREE.MeshStandardMaterial({map:shopCartTex(),transparent:true,roughness:0.8})); ti.position.set(-0.004,-0.058,0.0265); g.add(ti);
+    add(g,new THREE.BoxGeometry(0.004,0.05,0.004),M.glowY,0.022,-0.062,0.027).castShadow=false; }
+  // 치마: 앞판(오른쪽이 무릎까지 길고 왼쪽으로 비스듬히 올라감) · 왼쪽 겹친 천 · 뒤판 · 노란 줄
+  const yl=(y)=>y-1.218, lerp=(a,b,t)=>a+(b-a)*Math.min(1,Math.max(0,t));
+  const hemF=t=>yl(lerp(0.78,1.0,(t+0.25)/2.0));
+  add(Hp,shopSheet(-1.75,1.75,K.yTop,hemF,0),cloth,0,0,0);
+  add(Hp,shopSheet(0.3,1.95,K.yTop,t=>yl(lerp(0.86,0.83,(t-0.3)/1.65)),-0.006),cloth2,0,0,0);
+  add(Hp,shopSheet(1.6,4.68,K.yTop,()=>yl(0.8),-0.004),cloth,0,0,0);
+  add(Hp,shopSheet(-1.25,-0.6,yl(0.856),()=>yl(0.844),0.003,10,1),glowS,0,0,0).castShadow=false;   // 노란 줄: 가로 — 꺾임 — 가로
+  add(Hp,shopSheet(-0.6,-0.57,yl(0.896),()=>yl(0.844),0.003,2,4),glowS,0,0,0).castShadow=false;
+  add(Hp,shopSheet(-0.6,-0.34,yl(0.896),()=>yl(0.884),0.003,8,1),glowS,0,0,0).castShadow=false;
+}
+function shopBody(N,M){ // 68: 사진처럼 — 목 뒤·옆을 감싸는 흰 깃 장갑(U자) · 등 위 흰 장치(뚜껑 · 이음매 · 오른쪽 아래 노란 빛줄 · 바람구멍)
+  const add=(par,geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx,ry,rz); m.castShadow=m.receiveShadow=true; par.add(m); return m; };
+  const C=N.chest, seam=new THREE.MeshStandardMaterial({color:0x141518, roughness:0.92});
+  // 깃 장갑: 뒤판(살짝 뒤로 젖힘) + 양옆 판(뒤가 높고 앞으로 낮아짐) — 어깨끈(x=±0.083 안쪽 끝)과 목 사이 (잰 값: 목 구멍 |x|<0.06, 등마루 y=0.257)
+  add(C,shopSlab(0.148,0.09,0.018,0.03,0.004,0.004),M.shell,0,0.257,-0.074,-0.16,0,0);
+  const side=new THREE.Shape(); side.moveTo(-0.07,-0.045); side.lineTo(0.002,-0.045); side.lineTo(0.002,-0.012); side.lineTo(-0.02,0.012); side.lineTo(-0.058,0.045); side.lineTo(-0.07,0.045); side.closePath();   // 옆에서 본 모양 (z, y): 뒤가 높음
+  for(const s of [-1,1]){ const g=new THREE.ExtrudeGeometry(side,{depth:0.008, bevelEnabled:true, bevelThickness:0.002, bevelSize:0.002, bevelSegments:1}); g.translate(0,0,-0.004);
+    add(C,g,M.shell,s*0.072,0.257,0.0,0,Math.PI/2,0); }
+  // 등 장치: 흰 상자 (어깨끈 사이) + 둘레 이음매 + 위 뚜껑 + 노란 세로 빛줄 + 바람구멍 3줄
+  const bz=-0.1515, bg=new THREE.Group(); bg.position.set(0,0.11,bz); C.add(bg);
+  add(bg,shopSlab(0.15,0.16,0.055,0.018,0.012,0.006),M.shell,0,0,0);
+  add(bg,shopSlab(0.154,0.164,0.003,0.019,0.013,0.001),seam,0,0,0.006);
+  add(bg,shopSlab(0.142,0.05,0.012,0.014,0.004,0.004),M.shell,0,0.05,-0.031);
+  add(bg,new THREE.BoxGeometry(0.008,0.06,0.004),M.glowY,-0.05,-0.035,-0.0285).castShadow=false;
+  for(let i=0;i<3;i++) add(bg,new THREE.BoxGeometry(0.05,0.004,0.003),seam,0.028,-0.02-i*0.014,-0.028);
+}
 function dressShopBot(bot){ // 상점 로봇 꾸미기: 앞으로 숙인 각진 상자 머리(큰 검은 얼굴 + 노란 세로 눈 2개 + 둥근 귀 장치) · 검은 앞치마(카트 그림·어깨끈·네모 버클) · 허리띠·주머니
   const N=bot.nodes, shell=MAT.armor.clone(), black=new THREE.MeshStandardMaterial({color:0x1c1e22, roughness:0.88, metalness:0.05}), metal=new THREE.MeshStandardMaterial({color:0x2a2d33, roughness:0.4, metalness:0.6}),
     silver=new THREE.MeshStandardMaterial({color:0xc3c8d0, roughness:0.32, metalness:0.3}), glowY=new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.74,0.24).multiplyScalar(3)}),
@@ -4493,23 +4605,9 @@ function dressShopBot(bot){ // 상점 로봇 꾸미기: 앞으로 숙인 각진 
   shell.vertexColors=false; shell.color.set(0xdfe2e6);   // 몸 장갑과 같은 밝은 회색 (새로 만든 머리엔 꼭짓점 색이 없어서 끔)
   for(const c of N.head.children) c.visible=false;   // 원래 머리는 숨기고 상자 머리를 씌움
   for(const m of bot.reactorMeshes()) m.visible=false;   // 가슴 코어는 앞치마로 가림
-  const hg=new THREE.Group(); hg.position.set(0,0.13,0.016); hg.rotation.x=0.22; hg.scale.setScalar(1.2); N.head.add(hg);   // 앞으로 숙인 상자
-  add(hg,new RoundedBoxGeometry(0.2,0.19,0.26,4,0.028),shell,0,0,0);
-  add(hg,new RoundedBoxGeometry(0.172,0.148,0.03,3,0.016),MAT.visor,0,-0.012,0.118);   // 큰 검은 얼굴판 (위쪽 흰 테가 더 두꺼움)
-  SHOP.eyes=[-1,1].map(s=>{ const e=add(hg,new THREE.CapsuleGeometry(0.0048,0.03,4,10),glowY,s*0.03,-0.008,0.1345); e.scale.z=0.5; e.castShadow=false; return e; });   // 노란 세로 눈
-  for(const s of [-1,1]){ add(hg,new THREE.CylinderGeometry(0.047,0.047,0.03,32),metal,s*0.108,-0.01,-0.03,0,0,Math.PI/2);
-    add(hg,new THREE.TorusGeometry(0.036,0.0038,8,44),glowY,s*0.1245,-0.01,-0.03,0,Math.PI/2,0).castShadow=false;
-    add(hg,new THREE.CylinderGeometry(0.026,0.026,0.012,24),black,s*0.123,-0.01,-0.03,0,0,Math.PI/2); }   // 둥근 귀 장치 (노란 빛 테두리)
-  add(hg,new RoundedBoxGeometry(0.03,0.006,0.05,2,0.002),glowY,0.05,0.0955,-0.08).castShadow=false;   // 머리 위 뒤쪽 작은 노란 빛
-  // 앞치마: 가슴판 + 카트 그림 + 어깨끈 + 네모 버클
-  const C=N.chest, P=SHOP.apron;
-  add(C,new RoundedBoxGeometry(P.w,P.h,0.024,3,0.01),black,0,P.y,P.z);
-  const ic=new THREE.Mesh(new THREE.PlaneGeometry(0.1,0.1),new THREE.MeshStandardMaterial({map:shopCartTex(),transparent:true,roughness:0.8})); ic.position.set(0,P.y-0.035,P.z+0.0125); C.add(ic);
-  for(const s of [-1,1]){ add(C,new THREE.BoxGeometry(0.034,0.2,0.012),black,s*(P.w/2-0.03),P.y+P.h/2+0.085,P.z-0.045,-0.55,0,0);   // 어깨끈 (어깨 위로 넘어감)
-    add(C,new RoundedBoxGeometry(0.044,0.034,0.014,2,0.004),silver,s*(P.w/2-0.03),P.y+P.h/2-0.014,P.z+0.012); }   // 네모 버클
-  // 허리띠·주머니 (탁자 뒤라 안 보임)
-  add(N.hips,new RoundedBoxGeometry(0.36,0.05,0.25,3,0.02),black,0,0.06,0);
-  for(const s of [-1,1]) add(N.hips,new RoundedBoxGeometry(0.07,0.08,0.05,3,0.012),black,s*0.15,0.02,0.11);
+  shopHead(N.head,{shell, black, metal, glowY, seam:new THREE.MeshStandardMaterial({color:0x141518, roughness:0.92}), gray:new THREE.MeshStandardMaterial({color:0x8a8f98, roughness:0.45, metalness:0.4})});   // 66: 사진처럼 세로로 긴 머리
+  shopApron(N,{black, silver, glowY});   // 67: 사진처럼 가슴부터 무릎까지 오는 앞치마 · 허리띠 · 주머니 · 가격표
+  shopBody(N,{shell, glowY});   // 68: 목 둘레 흰 깃 장갑 · 등 뒤 장치
 }
 function buildShop(){
   const S=new THREE.Scene(); S.background=new THREE.Color(0xd9dee4); S.environment=scene.environment; S.environmentIntensity=0.3;
@@ -4521,7 +4619,7 @@ function buildShop(){
   const wall=mk(new THREE.PlaneGeometry(30,8),new THREE.MeshStandardMaterial({color:0xe2e6eb,roughness:0.9}),0,4,-2.4); wall.castShadow=false;
   const glowY=new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.74,0.24).multiplyScalar(2.2)}), glowW=new THREE.MeshBasicMaterial({color:new THREE.Color(0.86,0.94,1).multiplyScalar(1.5)});
   mk(new THREE.BoxGeometry(9,0.02,0.01),glowW,0,2.75,-2.39).castShadow=false;   // 벽의 가는 빛줄
-  mk(new RoundedBoxGeometry(2.6,1.5,0.02,4,0.08),new THREE.MeshBasicMaterial({color:new THREE.Color(0.95,0.97,1).multiplyScalar(1.05)}),0,1.95,-2.38).castShadow=false;   // 로봇 뒤 벽의 은은한 빛 판
+  mk(new RoundedBoxGeometry(2.6,1.5,0.02,4,0.08),new THREE.MeshBasicMaterial({color:new THREE.Color(0.95,0.97,1).multiplyScalar(1.05)}),SHOP.x,1.95,-2.38).castShadow=false;   // 로봇 뒤 벽의 은은한 빛 판
   // 흰 미래풍 탁자: 둥근 모서리 상판 + 안으로 들어간 몸통 + 앞 모서리 노란 빛줄 + 앞판 홈 (위는 비어 있음 — 부품은 나중에)
   const T=SHOP.top, white=new THREE.MeshStandardMaterial({color:0xf1f3f6,roughness:0.3,metalness:0.02}), body=new THREE.MeshStandardMaterial({color:0xdde1e6,roughness:0.42,metalness:0.02}), groove=new THREE.MeshStandardMaterial({color:0xc4cad2,roughness:0.5});
   mk(new RoundedBoxGeometry(2.3,0.07,0.66,4,0.03),white,0,T-0.035,0.13);   // 상판 (뒤 끝 z=-0.2)
@@ -4531,7 +4629,7 @@ function buildShop(){
   mk(new RoundedBoxGeometry(1.76,T*0.48,0.02,3,0.03),white,0,T*0.43,0.382);
   // 상점 로봇 (싸우는 로봇과 같은 몸, 칼은 안 씀)
   const bot=new Robot(0,{dummy:true, armor:0xdfe2e6}); scene.remove(bot.katana.g); scene.remove(bot.katana.fx.g);
-  dressShopBot(bot); bot.root.position.set(0,0,-0.42); S.add(bot.root); bot.root.traverse(o=>{ if(o.isMesh) o.castShadow=o.receiveShadow=true; });
+  dressShopBot(bot); bot.root.position.set(SHOP.x,0,-0.42); S.add(bot.root); bot.root.traverse(o=>{ if(o.isMesh) o.castShadow=o.receiveShadow=true; });
   SHOP.pose={}; for(const k in SHOP.pose0) SHOP.pose[k]=SHOP.pose0[k].slice();
   SHOP.scene=S; SHOP.bot=bot; SHOP.cam=new THREE.PerspectiveCamera(36,vwW()/vwH(),0.05,40); SHOP.cam.position.set(0,1.86,2.3); SHOP.cam.lookAt(0,1.56,0);
   shopStep(0);
@@ -4542,7 +4640,7 @@ function shopStep(dt){ // 숨쉬기 · 가끔 고개 갸웃 · 가끔 눈 깜박
   const c=t%6, tilt=smooth(1.2,1.6,c)*(1-smooth(2.9,3.3,c)); N.neck.rotation.set(P.neck[0]-0.05*tilt+0.012*br,0,0.26*tilt);
   const b=t%4.3, bl=b>3.9&&b<4.04?0.12:1; for(const e of SHOP.eyes) e.scale.y=bl;
   bot.root.updateMatrixWorld(true); const H=SHOP.hands;
-  for(const S of ['L','R']) shopHandIK(bot,S,SHOP.hp.set(H[S][0],SHOP.top,H[S][1]));   // 손바닥을 탁자 윗면에 짚음
+  for(const S of ['L','R']) shopHandIK(bot,S,SHOP.hp.set(SHOP.x+H[S][0],SHOP.top,H[S][1]));   // 손바닥을 탁자 윗면에 짚음
 }
 function shopHandIK(bot,S,P){ // 손바닥을 탁자 점 P에 짚게 — 팔꿈치는 뒤·조금 바깥으로 (바닥 짚기 handIK와 같은 방식, 팔꿈치 방향만 다름)
   const N=bot.nodes, s=S==='L'?1:-1, ua=N['upperArm'+S], fa=N['forearm'+S], hand=N['hand'+S];

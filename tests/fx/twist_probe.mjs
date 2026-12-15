@@ -1,0 +1,11 @@
+import { chromium } from 'playwright'; import fs from 'fs'; import path from 'path';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const page=await browser.newPage({ viewport:{width:300,height:200} }); page.on('pageerror', e => console.log('[pageerror]', e.message));
+await page.addInitScript(()=>{ let s=4242; Math.random=()=>{ s=(s*1103515245+12345)&0x7fffffff; return s/0x80000000; }; });
+await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { const u=new URL(r.request().url()); await r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join('/home/claude/robot/node_modules/three',u.pathname.split('/three@0.170.0/')[1]))}); });
+await page.goto('file:///home/claude/robot/robot.html?test'); await page.waitForFunction(() => window.__T && window.__T.ready);
+const r=await page.evaluate(()=>{ const T=window.__T, C=T.ctl, THREE=T.THREE; T.setRender(false); C.hold=true; T.setDummy(false); T.startPractice(); for(let i=0;i<240;i++) T.frame(1/60); const M=T.motion, N=M.r.nodes;
+  const tw=(S)=>{ const ua=N['upperArm'+S], Q=ua.userData.q0.clone().invert().multiply(ua.quaternion); return Math.round(2*Math.atan2(Q.y,Q.w)*180/Math.PI); };
+  const out={idle:[tw('L'),tw('R')]}; C.chg=true; for(let i=0;i<48;i++) T.frame(1/60); out.c08=[tw('L'),tw('R')]; for(let i=0;i<48;i++) T.frame(1/60); out.c16=[tw('L'),tw('R')];
+  C.chg=false; C.chgRel=true; for(let i=0;i<30;i++) T.frame(1/60); out.s05=[tw('L'),tw('R')]; for(let i=0;i<15;i++) T.frame(1/60); out.s075=[tw('L'),tw('R')]; return out; });
+console.log('twist deg [L,R]',JSON.stringify(r)); await browser.close();

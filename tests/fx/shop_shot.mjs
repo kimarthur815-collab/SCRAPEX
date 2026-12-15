@@ -17,11 +17,21 @@ const CAMS=(process.env.CAMS||'main').split(',');
 for(const [i,t] of [[0,0.5],[1,1.9],[2,3.9]]){
   const u=await page.evaluate(([t,cams])=>{ const T=window.__T, S=T.SHOP; const out=[];
     while(S.t<t) T.frame(1/60);
-    for(const c of cams){ const cam=S.cam, p0=cam.position.clone(), q0=cam.quaternion.clone();
-      if(c==='close'){ cam.position.set(0.35,1.62,1.05); cam.lookAt(0,1.47,-0.25); }
-      if(c==='side'){ cam.position.set(2.0,1.55,0.9); cam.lookAt(0,1.25,-0.2); }
+    for(const c of cams){ const cam=S.cam, p0=cam.position.clone(), q0=cam.quaternion.clone(), X=S.x||0, hid=[];
+      if(c==='close'){ cam.position.set(X+0.35,1.62,1.05); cam.lookAt(X,1.47,-0.25); }
+      if(c==='side'){ cam.position.set(X+2.0,1.55,0.9); cam.lookAt(X,1.25,-0.2); }
       if(c==='high'){ cam.position.set(0,2.5,1.8); cam.lookAt(0,1.0,0); }
-      T.renderShop(); out.push(T.renderer.domElement.toDataURL('image/jpeg',0.85)); cam.position.copy(p0); cam.quaternion.copy(q0); }
+      if(c==='face'){ cam.position.set(X,2.0,0.55); cam.lookAt(X,1.96,-0.35); }
+      if(c==='q'){ cam.position.set(X+0.6,2.06,0.3); cam.lookAt(X,1.95,-0.33); }
+      if(c==='prof'){ cam.position.set(X+1.1,1.95,-0.3); cam.lookAt(X,1.9,-0.33); }
+      if(c==='neck'){ cam.position.set(X+0.2,1.78,0.45); cam.lookAt(X,1.74,-0.42); }
+      if(c==='neckb'){ cam.position.set(X+0.5,1.92,-1.05); cam.lookAt(X,1.76,-0.45); }
+      if(c==='apron'){ cam.position.set(X+0.12,1.55,0.75); cam.lookAt(X,1.38,-0.3); }
+      if(c==='skirt'||c==='skirtq'||c==='back'){ for(const o of S.scene.children) if(o!==S.bot.root&&o.isMesh&&o.visible){ o.visible=false; hid.push(o); }   // 탁자·벽 숨기고 치마 보기
+        if(c==='skirt'){ cam.position.set(X+0.05,1.15,1.6); cam.lookAt(X,1.0,-0.4); }
+        if(c==='skirtq'){ cam.position.set(X+1.2,1.2,0.9); cam.lookAt(X,1.0,-0.4); }
+        if(c==='back'){ cam.position.set(X-0.6,1.6,-2.2); cam.lookAt(X,1.25,-0.42); } }
+      T.renderShop(); out.push(T.renderer.domElement.toDataURL('image/jpeg',0.85)); cam.position.copy(p0); cam.quaternion.copy(q0); for(const o of hid) o.visible=true; }
     return out; },[t,CAMS]);
   u.forEach((d,k)=>fs.writeFileSync(path.join(OUT,`${i}_${CAMS[k]}.jpg`),Buffer.from(d.split(',')[1],'base64')));
 }
