@@ -1,4 +1,4 @@
-// 82 크레딧: AI 대전에서만 — 상대 부위 자름 +10 · 내 부위 잘림 −5 (라운드 끝에 한꺼번에) · 지면 +80 · 이기면 +30 · 연습은 0 · 스킬 열면 −100 · 저장되고 다시 열면 그대로
+// 82 크레딧: AI 대전에서만 — 상대 부위 자름 +10 · 내 부위 잘림 −5 (라운드 끝에 한꺼번에) · 지면 +80 · 이기면 +30 · 연습은 0 · 저장되고 다시 열면 그대로 (83부터 스킬은 크레딧 안 씀)
 import { chromium } from 'playwright'; import fs from 'fs'; import path from 'path';
 const FILE=process.env.FILE||'/home/claude/robot/robot.html';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
@@ -31,11 +31,12 @@ s=await st(); ok(s.n===145, `새 경기 1라운드 승리 → ${s.n} (+30)`);
 // 연습: 잘라도 0
 await page.evaluate(()=>{ const T=window.__T; T.setDummy(true); T.startPractice(); for(let i=0;i<60;i++) T.frame(1/60); T.cutDummy('upperArmR',-0.1,[0,0,1]); T.slashNode('upperArmL',-0.12,[1,0,0]); for(let i=0;i<30;i++) T.frame(1/60); });
 s=await st(); ok(s.n===145&&s.cuts===0&&s.hurts===0, `연습에서 자르고 잘려도 그대로: ${s.n}`);
-// 스킬 열기: 머리 −100 · 몸통은 모자라서 못 엶
-const u=await page.evaluate(()=>{ const T=window.__T; T.openShop(); T.openGear(); return [T.skillUnlock('head',1), T.CREDIT.n, T.skillUnlock('body',1), T.CREDIT.n, T.SKILL.head, T.SKILL.body, document.getElementById('gearCred').textContent]; });
-ok(u[0]===true&&u[1]===45&&u[2]===false&&u[3]===45&&u[4]===1&&u[5]===0, `머리 열기 → ${u[1]} · 몸통은 모자라서 못 엶 (${u[3]}) · 화면 "${u[6]}"`);
-// 다시 열기: 그대로 + 내 로봇에 보강 판
+// 83: 스킬은 크레딧을 안 씀 (스킬 포인트로)
+const u=await page.evaluate(()=>{ const T=window.__T; const sp0=T.SP.n; T.SP.n=0; const a=T.skillUnlock('head',1), n0=T.CREDIT.n; T.SP.n=1; const b=T.skillUnlock('head',1); return [a, b, n0, T.CREDIT.n, T.SKILL.head, sp0]; });
+ok(u[5]===3, `새 경기 1라운드 전에 받은 스킬 포인트: ${u[5]} (새 경기면 0부터 + 3)`);
+ok(u[0]===false&&u[1]===true&&u[2]===145&&u[3]===145&&u[4]===1, `스킬 포인트 없으면 못 엶 → 1개 주면 엶 · 크레딧은 그대로 ${u[3]}`);
+// 다시 열기: 크레딧만 그대로 (스킬은 경기마다 처음부터라 저장 안 함)
 await page.reload(); await page.waitForFunction(() => window.__T && window.__T.ready);
-const r=await page.evaluate(()=>{ const T=window.__T; return {n:T.CREDIT.n, head:T.SKILL.head, body:T.SKILL.body, plates:T.robot.plates.filter(p=>p.userData.reinforce).map(p=>p.userData.name)}; });
-ok(r.n===45&&r.head===1&&r.body===0&&r.plates.length===4, `다시 열면: ${r.n} 크레딧 · 머리 ${r.head} · 몸통 ${r.body} · 보강 판 ${r.plates.length}개`);
+const r=await page.evaluate(()=>{ const T=window.__T; return {n:T.CREDIT.n, head:T.SKILL.head, sp:T.SP.n, plates:T.robot.plates.filter(p=>p.userData.reinforce).length}; });
+ok(r.n===145&&r.head===0&&r.sp===0&&r.plates===0, `다시 열면: ${r.n} 크레딧 · 머리 스킬 ${r.head} · 스킬 포인트 ${r.sp} · 보강 판 ${r.plates}개`);
 console.log('errors',errs.length,'fails',fails); await browser.close();

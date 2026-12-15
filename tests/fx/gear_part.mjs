@@ -7,7 +7,7 @@ await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { c
 await page.goto('file://'+FILE+'?test'); await page.waitForFunction(() => window.__T && window.__T.ready);
 fs.mkdirSync(OUT,{recursive:true});
 const shots=await page.evaluate(({PART,YAWS,DIST,PITCH,UNLOCK,process_noglow})=>{ const T=window.__T, G=T.GEAR; T.openShop(); T.openGear(); T.setRender(true);
-  if(UNLOCK&&T.skillUnlock){ T.CREDIT.n+=100; T.skillUnlock(PART,1); }   // 82: 스킬은 크레딧으로
+  if(UNLOCK&&T.skillUnlock){ T.SP.n+=1; T.skillUnlock(PART,1); }   // 83: 스킬은 스킬 포인트로
   T.gearSelect(PART); document.getElementById('gearPanel').style.visibility='hidden'; const out=[];
   for(const y of YAWS){ G.yaw=y; if(DIST) G.distT=DIST; G.offT=0; for(let i=0;i<90;i++) T.frame(1/60); if(PITCH){ const c=G.cam; c.position.y+=PITCH; c.lookAt(G.look); } if(process_noglow){ for(const id in G.mats){ const m=G.mats[id]; m.emissive.copy(m.userData.e0); m.emissiveIntensity=m.userData.ei0; } } T.renderGear(); out.push(T.renderer.domElement.toDataURL('image/jpeg',0.88)); }
   return out; },{PART,YAWS,DIST,PITCH,UNLOCK:!!process.env.UNLOCK,process_noglow:!process.env.GLOW});

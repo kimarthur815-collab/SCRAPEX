@@ -1,6 +1,6 @@
 // 82 크레딧: 실제 화면 흐름 (시험 모드 아님) — 저장된 크레딧을 불러와 상점·정비 화면 오른쪽 위에 보이나 · 3D가 그려지나
 import { chromium } from 'playwright'; import fs from 'fs'; import path from 'path';
-const FILE=process.env.FILE||'/home/claude/robot/robot.html', SAVE=process.env.SAVE||'{"credit":150,"skill":{"head":1}}';
+const FILE=process.env.FILE||'/home/claude/robot/robot.html', SAVE=process.env.SAVE||'{"credit":150}';   // 83부터 스킬은 저장 안 함 (경기마다 처음부터)
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
 const VW=+(process.env.VW||800), VH=+(process.env.VH||450), TAG=process.env.TAG||'';
 const page=await browser.newPage({ viewport:{width:VW,height:VH} }); const errs=[]; page.on('pageerror', e => errs.push(e.message));

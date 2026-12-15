@@ -52,7 +52,7 @@
    - 정해지지 않은 건 만들기 전에 물어보기 (고를 수 있는 보기 + 추천 표시).
    - 예외: 사용자가 "나중 질문은 걍 니가 임의로 하고"라고 한 **예약 작업**에서만 스스로 정하고, 정한 것을 설명에 짧게 적음. 평소에는 꼭 물어보기.
 2. **"하나 할 때마다 간단하게 설명만 하고 보여줘"**
-   - 하나 끝날 때마다: 짧은 한국어 설명 + 아티팩트에 새 버전 올리기. 번호는 **83부터**.
+   - 하나 끝날 때마다: 짧은 한국어 설명 + 아티팩트에 새 버전 올리기. 번호는 **84부터**.
    - **영상(MP4)은 만들지 않기**: "만들고 영상으로 보여주는 거 토큰 많이 들면 하지마" → 지금은 영상 없이 설명 + 아티팩트만. 확인용 그림도 꼭 필요할 때만 조금.
 3. 코딩 지침: 코딩 전에 가정을 밝히고 모르면 질문 · 단순하게(요청하지 않은 기능 추가 금지) · 최소한으로 고치기(요청과 관련된 줄만) · 확인할 수 있는 목표를 세우고 실제로 확인.
 4. 한국어로, 쉬운 말로 답하기.
@@ -107,6 +107,7 @@
 | 80 | 강철 보강 — 왼다리·오른다리(따로 엶): 허벅지 안쪽 판 · 허벅지 뒤 판(위쪽, 뒤 피스톤은 보이게) · 발목 고리. 걷기·달리기에서 다리가 뒤로 가도 골반 뒤 판에 안 닿게 허벅지 판 위 끝을 -0.15로 |
 | 81 | 칼 스킬 1단계 '칼날 강철 보강': 강공격을 그냥 막거나 스테미나가 바닥나 가드가 깨져도 칼을 안 놓침(휘청은 그대로, 알림 "칼날 강철 보강 — 가드는 깨졌지만 칼을 지켰어요"). 판은 안 붙음. → 1단계 7곳 모두 완료 |
 | 82 | 돈 = **크레딧** (노란 동그라미 표). AI 대전에서만 벎: 상대 부위 자름 +10 · 내 부위 잘림 −5 (라운드 끝에 한꺼번에 셈) · 라운드 지면 +80 · 이기면 +30 · 비기면 +50 (사용자: "잘린 부위당, 지면 많이 이기면 적게" — 숫자는 임시). 라운드 끝에 알림 "크레딧 +35 (승리 +30 · 자름 1개 +10 · 잘림 1개 −5)". 1단계 스킬 = 100 크레딧(사용자: 값 "미정" → 임시), 모자라면 버튼 "크레딧이 모자라요 · 100 필요". 크레딧과 연 스킬은 이 기기·브라우저에 저장(`localStorage` 'scrapex.save'). 잔액: 상점 위 가운데(오른쪽 위엔 간판) · 정비 화면 오른쪽 위(부위 창이 열리면 그 왼쪽) |
+| 83 | 스킬은 따로 **스킬 포인트** (파란 마름모 표, 사용자: "스킬은 따로 라운드마다 3개 깔 수 있게 재화"). AI 대전 **라운드 전마다(첫 라운드 포함) +3** → 정비 화면이 저절로 열려 스킬을 열고 '○라운드 시작 →'(오른쪽 아래, 부위 창이 열리면 그 왼쪽). 안 쓴 포인트는 그 경기 안에서 모아 둠. 비기면 같은 라운드를 다시 하는데 그 전에도 +3. **새 경기면 스킬·포인트 처음부터**(정비 화면 로봇의 보강 판도 뗌) — 그래서 스킬은 저장 안 하고 크레딧만 저장. 1단계 스킬 하나 = 1포인트, 라운드 전 정비 화면에서만 열림(경기 밖에선 버튼이 "AI 대전 라운드 전에 열어요"). 라운드 전엔 '← 상점' 숨김, 안내 글은 왼쪽 위. 크레딧은 스킬에 안 쓰고 나중에 상점 부품용. 연습은 마지막 경기 스킬 그대로 |
 
 ---
 
@@ -129,6 +130,7 @@
 - **정비 화면 (74)**: `GEAR`(sel 고른 부위 · tab · yaw 돌림판 · look/dist/off 카메라 따라가기 목표값 · home 전체 보기 · ped 받침대 높이) · `GEAR_NAME`(부위 이름) · `buildGear()`(따로 된 장면: 격자 바닥·벽, 돌림판 `turn` = 받침대+빛 고리+로봇 `new Robot(0,{dummy:true})`, 칼 거치대에 `bot.katana.g`를 옮김. 노드에 `userData.gearPart` 표시 → `gearPartOf(o)` · 부위마다 재질 복사 `GEAR.mats`(원래 빛 `userData.e0/ei0`) · 부위별 메시 `GEAR.parts`) · `gearSelect(k)`(확대·옆 창, null이면 전체) · `gearTab(t)`(스킬 SVG 트리 / 부품 칸) · `gearStep(dt)`(돌림판·카메라 따라가기·고른 부위 숨쉬듯 빛남) · `renderGear()`(옆 창이 열리면 `setViewOffset`으로 화면을 왼쪽으로 밂) · `openGear()`/`closeGear()` · 누르기 `#gearTouch`(끌면 돌림, 8px 안 움직이고 떼면 `gearPick` 레이캐스트) · `#gearOv`/`#gearPanel`/`#gearAll`/`#gearHint`, 상점의 `#shopNext` · CSS `body.gear`가 게임 버튼 숨김 · `frame()`은 `GEAR.on`이면 정비 화면만 그림.
 - **스킬 (75~81)**: 칼 스킬은 `dropSword('guard')`에서 `this.r===PL&&SKILL.sword>=1`이면 안 놓침 · `SKILL`(부위마다 연 단계) · `SKILL_T1`(1단계 이름·설명, `ready`=만든 부위) · `skillUnlock(k)`(정비 로봇·지금 내 로봇에 바로 붙임) · `applySkills(r)`(`resetAll`에서 내 로봇이 만들어질 때) · `Robot.reinforce(k)`(부위별 강철 보강 판을 `plate(loft(...))`로 붙임, `userData.noMass`·`reinforce`, 한 번만 — 머리는 `HEAD==='B'`일 때만) · `massNow`가 `noMass` 판은 안 셈 · 정비 화면 `gearOwn`/`gearAddMeshes`(새 판도 고르기·빛내기에) · 스킬 탭 `.gpSkill`(설명·`#gpOpen`). 판 자리는 `fx/node_scan.mjs`로 겉면을 재서 정함.
 - **크레딧 (82)**: `CREDIT`(n 가진 크레딧 · cut/hurt/lose/win/draw 값 · cuts/hurts 이번 라운드 센 수) · `SKILL_COST`(단계별 값) · `saveProgress()`/`loadProgress()`(try/catch, 시작할 때 불러옴 → `resetAll`의 `applySkills`로 붙음) · `creditAdd(d)` · `creditUI()`(#shopCred·#gearCred). 셈: `sliceAt` 끝에서 `GAME.mode==='ai'&&state==='fight'`면 cuts/hurts++ · `gameTick`의 ko에서 `GAME.paid`로 한 번만 더함 · `startRound`에서 초기화. `skillUnlock`이 값을 빼고 저장.
+- **스킬 포인트 (83)**: `SP`(n · per=3) · `SKILL_COST`(단계별 포인트, 1단계=1) · `skillReset()`(새 경기: SKILL·SP 0, `GEAR.bot`의 `userData.reinforce` 판 떼고 `GEAR.parts`에서도 뺌, `bot.reinf={}`) · `preRound()`(SP+3 → `GAME.state='prep'` → `#gearOv.prep` + `openGear()` + 알림; `GAME.prepAuto`(시험 모드 기본 true)면 바로 `startRound()`) · `gearStart()`('#gearGo' → 정비 닫고 `startRound()`). `startMatch`는 `skillReset(); preRound()`, 라운드 끝(ko 3.6초)도 `preRound()`. 스킬 탭 버튼은 `GAME.mode==='ai'&&GAME.state==='prep'`일 때만. 화면: `.wal`(#gearSP · #gearCred) · `.sp`(마름모) · `body.gear #toast{z-index:30}`(정비 화면에서도 알림 보임).
 - **어깨 장갑 비틀림 (69)**: 어깨 장갑은 위팔(`upperArm`)에 붙어 있어서 팔이 팔 축으로 비틀리면 같이 비틀림. `Motion.pauldFollow(dt)`(매 프레임 `swordIK` 뒤) — 강공격을 모으거나 벨 때만(`padW`로 0.2초에 섞음) 왼쪽 것 `r.pads.L`을 위팔 쉬는 돌림 `ua.userData.q0` 기준 비틀림의 반대로 돌림(어깨 관절을 축으로, 쉬는 자리 `userData.p0`). 장갑이 떨어졌거나 팔이 잘렸으면 안 함. `KPD`(섞는 빠르기) · `_pq`.
 - **화면·입력**: `fitView`(화면 크기 · 세로 폰이면 body를 90° 돌림) · `ROT` · `vwW()/vwH()`(게임 화면 너비·높이) · `pt(e)`(터치 자리 → 돌린 화면 안 자리) · `padAt` · `turnView` · `goFull`/`exitFull`(전체화면 + `screen.orientation.lock('landscape')`, 막히면 `toast`) · 폰 첫 터치 자동 전체화면(`pointerdown` 한 번) · 안전 여백은 CSS 변수 `--sat --sar --sab --sal` (돌렸을 땐 `html.rot`에서 서로 바꿔 넣음).
 - **경기 흐름**: `GAME`(mode, state intro/fight/ko/over, wins, round) · `gameTick` · `startMatch` · `startRound` · `downOf` · `banner()` · 메뉴 `showMenu` · `startPractice` · `openPose` · `openShop`.
@@ -153,11 +155,12 @@
   - 테스트 모드에선 그리기를 꺼 두므로 옮긴 물체는 `updateMatrixWorld(true)`가 필요할 수 있음.
   - `page.evaluate` 안에서는 `process.env`를 못 씀 → 값을 인자로 넘기기.
   - `CLIP.check`의 held 옵션은 함수여야 함.
-  - 82부터 스킬은 크레딧이 있어야 열림 → 테스트에서 `T.skillUnlock()`이나 '열기' 버튼 전에 `T.CREDIT.n+=100` (또는 `T.SKILL.k=1` 직접). 크레딧·스킬은 `localStorage`에 저장되므로 같은 브라우저 컨텍스트에서 다시 열면 남아 있음 (`browser.newPage()`는 매번 새것).
-  - 시험 모드에서 정비 화면을 연 직후 첫 스크린샷의 3D가 가끔 빈 화면으로 찍힘(그려지는 건 정상 — 실제 흐름 `credit_live`에선 잘 보임). 그럴 땐 몇 프레임 더 돌리거나 실제 흐름으로 확인.
+  - 83부터 스킬은 스킬 포인트: `T.SP.n+=1` 뒤 `T.skillUnlock(k,1)` (또는 `T.SKILL.k=1` 직접). '열기' 버튼은 라운드 전 정비 화면에서만 → `T.GAME.prepAuto=false; T.startMatch('easy')`로 실제처럼 (prep_test·skill_test). **`startMatch`가 스킬을 0으로 되돌리므로 스킬은 `startMatch` 뒤에 켜기** (sword_skill).
+  - 시험 모드는 `GAME.prepAuto=true`라 라운드 전 정비 화면 없이 바로 시작 (옛 테스트 그대로 돎). 라운드마다 SP는 +3씩 쌓임.
+  - 크레딧은 `localStorage`에 저장되므로 같은 브라우저 컨텍스트에서 다시 열면 남아 있음 (`browser.newPage()`는 매번 새것).
 
 ### 꼭 기억할 버그 습관
-- **한 줄 중간에 `//` 주석을 넣고 그 뒤에 코드를 이어 쓰면 뒤 코드가 통째로 주석이 됨.** 주석은 줄 맨 끝에만, 고친 뒤엔 항상 `python3 fx/chk.py`.
+- **한 줄 중간에 `//` 주석을 넣고 그 뒤에 코드를 이어 쓰면 뒤 코드가 통째로 주석이 됨.** 주석은 줄 맨 끝에만, 고친 뒤엔 항상 `python3 fx/chk.py`. 테스트 파일도 같음 (82에서 skill_ui의 `await run(60)`이 주석에 먹혀 첫 스크린샷이 빈 화면으로 찍혔음).
 - KMOVE를 스크립트로 만들어 넣을 땐 `path:[…]` 끝의 `],` 쉼표를 빠뜨리지 말 것.
 - 페이지가 읽힐 때 바로 도는 함수(`fitView` 등)에서 **아래쪽에 `const`로 선언된 이름을 쓰면** "Cannot access … before initialization" 오류로 게임이 아예 안 켜짐 — `typeof`로도 못 피함.
 - 장갑 재질 `MAT.armor`는 꼭짓점 색(vertexColors)을 씀 → 새로 만든 도형에 그대로 쓰면 **까맣게** 나옴 (clone 해서 `vertexColors=false`).
@@ -168,7 +171,7 @@
 
 ## 6. 남은 일 (순서대로)
 
-1. **크레딧 숫자 정하기**: 지금 값(자름 +10 · 잘림 −5 · 지면 +80 · 이기면 +30 · 비기면 +50 · 1단계 스킬 100)은 임시 — 사용자에게 물어서 `CREDIT`·`SKILL_COST`만 바꾸면 됨.
+1. **크레딧 숫자 정하기**: 지금 값(자름 +10 · 잘림 −5 · 지면 +80 · 이기면 +30 · 비기면 +50)은 임시 — 사용자에게 물어서 `CREDIT`만 바꾸면 됨. 크레딧은 나중에 상점 부품 살 때 씀 (83부터 스킬엔 안 씀).
 1. **상점·정비 이어서**: 라운드에서 지면 상점이 나오게 연결 · 탁자 위에 부품·증강 진열하고 사기 · 정비 화면의 부위별 스킬트리 내용과 산 부품 끼우기 · 정비 화면에서 다음 라운드로. 부품·증강·스킬 목록, 돈(무엇으로 사는지), 언제 나오는지는 **사용자에게 물어보기**.
 2. **실제 폰에서 확인할 것**: 가로 고정(53) · 아이폰 여백(55) · 상점 화면(65)은 에뮬레이션으로만 확인함.
 3. **오른팔 접힘**: 앉아 걷다가 앉아 내려찍기(CLD)를 하면 오른팔 팔꿈치가 167°까지 접혀 팔끼리 크게 겹침(원래 있던 문제 — 이때 팔 보강 판끼리도 0.5cm 겹침). 팔 IK를 손봐야 함.

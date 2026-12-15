@@ -7,7 +7,7 @@ for(const sk of [0,1]){
   const page=await browser.newPage({ viewport:{width:320,height:240} }); page.on('pageerror', e => { errs.push(e.message); console.log('[pageerror]', e.message); });
   await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { const u=new URL(r.request().url()); await r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join('/home/claude/robot/node_modules/three',u.pathname.split('/three@0.170.0/')[1]))}); });
   await page.goto('file://'+FILE+'?test'); await page.waitForFunction(() => window.__T && window.__T.ready);
-  await page.evaluate(sk=>{ const T=window.__T; T.SKILL.sword=sk; T.setRender(false); T.ctl.hold=true; T.startMatch('hard'); for(let i=0;i<60*3.2;i++) T.frame(1/60);
+  await page.evaluate(sk=>{ const T=window.__T; T.setRender(false); T.ctl.hold=true; T.startMatch('hard'); T.SKILL.sword=sk;   /* 83: 새 경기면 스킬이 처음부터라 시작한 뒤에 켬 */ for(let i=0;i<60*3.2;i++) T.frame(1/60);
     const M=T.motion, D=T.dummy; let t0=T.CLOCK.now;
     D.ai.update=function(){ const c=this.c, fp=T.robot.motion.p, me=this.Rb.motion.p; c.mx=0; c.my=0; c.atkQ=null; c.crouch=false; c.blk=false; c.live=true; c.yaw=Math.atan2(fp.x-me.x,fp.z-me.z);
       const e=T.CLOCK.now-t0; c.chg=e>0.3&&e<1.9; if(e>=1.9&&!this._rel){ c.chgRel=true; this._rel=true; } };

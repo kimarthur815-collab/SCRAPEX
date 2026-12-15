@@ -1,0 +1,20 @@
+// 83 라운드 전 정비 화면: 실제 흐름 (시험 모드 아님) — 메뉴 → AI 대전 → 난이도 → 정비 화면 (+3) → 머리 눌러 열기 → '1라운드 시작' → 싸움 화면
+import { chromium } from 'playwright'; import fs from 'fs'; import path from 'path';
+const FILE=process.env.FILE||'/home/claude/robot/robot.html', VW=+(process.env.VW||800), VH=+(process.env.VH||450), TAG=process.env.TAG||'', HEAD=(process.env.HEAD||'400,62').split(',').map(Number);
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const page=await browser.newPage({ viewport:{width:VW,height:VH} }); const errs=[]; page.on('pageerror', e => errs.push(e.message));
+await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { const u=new URL(r.request().url()); await r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join('/home/claude/robot/node_modules/three',u.pathname.split('/three@0.170.0/')[1]))}); });
+await page.goto('file://'+FILE); await page.waitForTimeout(2500);
+await page.click('#mMain button[data-go="ai"]'); await page.waitForTimeout(400); await page.click('#mDiff button[data-d="easy"]'); await page.waitForTimeout(1800);
+await page.screenshot({path:`/tmp/prep${TAG}_1.jpg`,quality:80});
+const a=await page.evaluate(()=>({sp:document.getElementById('gearSP').textContent, go:document.getElementById('gearGo').textContent, toast:document.getElementById('toast').textContent}));
+await page.mouse.click(HEAD[0],HEAD[1]); await page.waitForTimeout(1600);
+const name=await page.evaluate(()=>document.getElementById('gpName').textContent);
+const btn=await page.evaluate(()=>document.getElementById('gpOpen')?document.getElementById('gpOpen').textContent:'(없음)');
+if(await page.$('#gpOpen:not([disabled])')) await page.click('#gpOpen'); await page.waitForTimeout(900);
+await page.screenshot({path:`/tmp/prep${TAG}_2.jpg`,quality:80});
+const b=await page.evaluate(()=>({sp:document.getElementById('gearSP').textContent, btn:document.getElementById('gpOpen').textContent}));
+await page.click('#gearGo'); await page.waitForTimeout(1500); await page.screenshot({path:`/tmp/prep${TAG}_3.jpg`,quality:80});
+const c=await page.evaluate(()=>({gear:!document.getElementById('gearOv').hidden, body:document.body.className}));
+console.log(`정비 화면: ${a.sp} · "${a.go}" · 알림 "${a.toast}" | 누른 부위 ${name} · 버튼 "${btn}" → "${b.btn}" · ${b.sp} | 시작 뒤 정비 화면 ${c.gear?'열림':'닫힘'} · body "${c.body}" | errors ${errs.length}`, errs.slice(0,2));
+await browser.close();

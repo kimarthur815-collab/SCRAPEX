@@ -6,7 +6,7 @@ const page=await browser.newPage({ viewport:{width:480,height:480} }); const err
 await page.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', async r => { const u=new URL(r.request().url()); await r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join('/home/claude/robot/node_modules/three',u.pathname.split('/three@0.170.0/')[1]))}); });
 await page.goto('file://'+FILE+'?test'); await page.waitForFunction(() => window.__T && window.__T.ready);
 fs.mkdirSync(OUT,{recursive:true});
-const shots=await page.evaluate(({NODE,VIEWS,DIST,LOOKY,UNLOCK})=>{ const T=window.__T, THREE=T.THREE, G=T.GEAR; T.openShop(); T.openGear(); T.setRender(true); for(const k of UNLOCK.split(',')) if(k){ T.CREDIT.n+=100; T.skillUnlock(k,1); }
+const shots=await page.evaluate(({NODE,VIEWS,DIST,LOOKY,UNLOCK})=>{ const T=window.__T, THREE=T.THREE, G=T.GEAR; T.openShop(); T.openGear(); T.setRender(true); for(const k of UNLOCK.split(',')) if(k){ T.SP.n+=1; T.skillUnlock(k,1); }
   for(let i=0;i<10;i++) T.frame(1/60); const bot=G.bot, nd=bot.nodes[NODE]; const keep=new Set(); nd.traverse(o=>keep.add(o)); bot.root.traverse(o=>{ if(o.isMesh&&!keep.has(o)) o.visible=false; });
   G.scene.updateMatrixWorld(true); const c=G.cam, out=[], s=NODE.endsWith('L')?1:-1, look=nd.localToWorld(new THREE.Vector3(0,LOOKY,0));
   const dirs={in:[-s,0,0], out:[s,0,0], front:[0,0,1], back:[0,0,-1], inf:[-s*0.7,0,0.7], inb:[-s*0.7,0,-0.7]};
