@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>A 설계도</title>
+<link rel="stylesheet" href="file:///home/claude/fonts/node_modules/@fontsource/orbit/index.css">
+<style>
+/* A 설계도: 정비 화면의 어두운 설계도를 싸움·상점까지 — 남색 유리 판 · 모서리 깎음 · 반응로 하늘색 선 · Orbit */
+:root{--navy:rgba(6,20,36,.86);--navy2:rgba(10,32,56,.92);--cy:#4cc3ff;--cyd:rgba(76,195,255,.38);--ice:#e6f6ff;--dim:#86b9db;--amb:#f0b232;--ai:#ff8a2a}
+*{box-sizing:border-box;margin:0}
+body{background:#000;font-family:Orbit,sans-serif;color:var(--ice);width:844px}
+.tag{height:40px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#061424;color:var(--ice);font-size:18px;border-bottom:1px solid var(--cyd)}
+.tag b{color:var(--cy);font-weight:400}
+.f{position:relative;width:844px;height:390px;overflow:hidden;background-size:cover}
+/* 모서리 깎은 판: 바깥(선 색) > 안(판 색) */
+.cut{--c:10px;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));background:var(--cyd);padding:1px}
+.cut>.in{clip-path:inherit;background:var(--navy);height:100%}
+.grid{background-image:linear-gradient(rgba(76,195,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(76,195,255,.07) 1px,transparent 1px);background-size:12px 12px}
+/* 위쪽 점수판: 위에 매달린 사다리꼴 */
+.hud{position:absolute;left:50%;top:0;transform:translateX(-50%);width:300px;height:44px;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,20px 100%);background:var(--cy);padding:0 1px 1px}
+.hud .in{height:100%;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,20px 100%);background:var(--navy);display:flex;align-items:center;justify-content:center;gap:14px;font-size:15px}
+.dif{font-size:12px;color:var(--ai);border:1px solid rgba(255,138,42,.6);padding:1px 6px}
+.pips{display:flex;gap:5px}.pips i{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--cy)}
+.pips i.w{background:var(--cy);box-shadow:0 0 8px var(--cy)}.pips.ai i{border-color:var(--ai)}.pips.ai i.w{background:var(--ai);box-shadow:0 0 8px var(--ai)}
+.vs{color:var(--dim);font-size:12px}
+/* 오른쪽 위 고르기 줄 */
+.seg{position:absolute;right:10px;display:flex;height:34px;--c:8px}
+.seg .in{display:flex;align-items:center;padding:0 4px;gap:2px}
+.seg span{font-size:13px;padding:6px 10px;color:var(--dim)}
+.seg span.on{background:var(--cy);color:#04121f;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.seg span.lab{color:#5f8fb0;font-size:12px}
+/* 가운데 글 */
+.ban{position:absolute;left:0;right:0;top:92px;display:flex;align-items:center;justify-content:center;gap:18px;font-size:54px;letter-spacing:.06em;color:#fff;text-shadow:0 0 18px rgba(76,195,255,.9),0 2px 0 #062033}
+.ban::before,.ban::after{content:'';width:120px;height:2px;background:linear-gradient(90deg,transparent,var(--cy))}.ban::after{transform:scaleX(-1)}
+/* 방향 패드: 팔각 받침 + 키 */
+.pad{position:absolute;left:18px;bottom:16px;width:176px;height:176px}
+.pad .base{position:absolute;inset:0;--c:46px}
+.pad .base .in{background:rgba(6,20,36,.55)}
+.key{position:absolute;width:52px;height:52px;--c:9px;display:flex}
+.key .in{display:flex;align-items:center;justify-content:center;width:100%;color:var(--cy);font-size:20px}
+.key.c .in{font-size:13px;color:var(--ice)}
+/* 공격·막기·점프: 칼 날밑 같은 팔각 */
+.oct{position:absolute;display:flex;align-items:center;justify-content:center;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);background:var(--cy);padding:1.5px}
+.oct .in{width:100%;height:100%;clip-path:inherit;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:17px}
+.oct.atk{right:18px;bottom:122px;width:92px;height:92px}.oct.atk .in{background:radial-gradient(circle at 50% 50%,rgba(76,195,255,.35),var(--navy) 70%);font-size:20px;text-shadow:0 0 10px var(--cy)}
+.oct.blk{right:124px;bottom:66px;width:72px;height:72px}.oct.jmp{right:22px;bottom:18px;width:84px;height:84px}
+/* 정비: 지갑 · 옆 창 · 버튼 */
+.btn{position:absolute;display:flex;height:36px;--c:8px}
+.btn .in{display:flex;align-items:center;gap:8px;padding:0 14px;font-size:14px}
+.chev{width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}.chev.l{transform:rotate(-135deg)}
+.wal{position:absolute;top:12px;display:flex;gap:6px}
+.chip{display:flex;height:34px;--c:8px}.chip .in{display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px}
+.dia{width:10px;height:10px;transform:rotate(45deg);border:2.5px solid var(--cy);box-shadow:0 0 6px var(--cy)}
+.ring{width:13px;height:13px;border-radius:50%;border:3px solid var(--amb);box-shadow:0 0 6px rgba(240,178,50,.7)}
+.go{position:absolute;display:flex;height:42px;--c:10px;background:var(--cy)}
+.go .in{background:var(--cy);color:#04121f;display:flex;align-items:center;gap:10px;padding:0 18px;font-size:16px}
+.go{box-shadow:0 0 18px rgba(76,195,255,.5)}
+.panel{position:absolute;top:12px;right:12px;bottom:12px;width:300px;--c:16px}
+.panel .in{padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+.ph{display:flex;align-items:baseline;justify-content:space-between}.ph h2{font-weight:400;font-size:22px;letter-spacing:.04em}.ph small{color:var(--dim);font-size:12px}
+.tabs{display:flex;border-bottom:1px solid var(--cyd)}.tabs span{flex:1;text-align:center;padding:5px 0;font-size:14px;color:var(--dim)}.tabs span.on{color:var(--ice);box-shadow:inset 0 -2px 0 var(--cy)}
+.tree{height:118px}
+.sk{--c:9px}.sk .in{padding:10px 12px;background:rgba(10,32,56,.9);display:flex;flex-direction:column;gap:6px}
+.sk b{font-weight:400;font-size:15px}.sk p{font-size:12.5px;color:var(--dim);line-height:1.45}
+.sk .open{align-self:flex-end;display:flex;height:32px;--c:7px;background:var(--cy)}.sk .open .in{background:var(--cy);color:#04121f;padding:0 12px;flex-direction:row;align-items:center;gap:7px;font-size:13px}
+.note{font-size:11.5px;color:#5f8fb0;text-align:center}
+</style></head><body>
+<div class="tag"><b>A</b> 설계도 — 정비 화면의 남색 유리 판과 하늘색 빛 선을 싸움·상점까지</div>
+
+<!-- 싸움 화면 (폰) -->
+<div class="f" style="background-image:url(/tmp/ui/bg_touch.png)">
+  <div class="hud"><div class="in"><span>2라운드</span><span class="dif">보통</span><span class="pips"><i class="w"></i><i></i><i></i></span><span class="vs">대</span><span class="pips ai"><i></i><i></i><i></i></span></div></div>
+  <div class="seg cut" style="top:10px"><div class="in"><span>전체화면</span><span>메뉴</span><span class="on">조종</span><span>살펴보기</span></div></div>
+  <div class="seg cut" style="top:50px"><div class="in"><span class="lab">카메라</span><span class="on">뒤</span><span>옆</span><span>앞</span></div></div>
+  <div class="ban">2라운드</div>
+  <div class="pad"><div class="base cut"><div class="in grid"></div></div>
+    <div class="key cut" style="left:62px;top:4px"><div class="in"><i class="chev" style="transform:rotate(-45deg)"></i></div></div>
+    <div class="key cut" style="left:4px;top:62px"><div class="in"><i class="chev l"></i></div></div>
+    <div class="key cut c" style="left:62px;top:62px"><div class="in">앉기</div></div>
+    <div class="key cut" style="left:120px;top:62px"><div class="in"><i class="chev"></i></div></div>
+    <div class="key cut" style="left:62px;top:120px"><div class="in"><i class="chev" style="transform:rotate(135deg)"></i></div></div>
+  </div>
+  <div class="oct atk"><div class="in">공격</div></div><div class="oct blk"><div class="in">막기</div></div><div class="oct jmp"><div class="in">점프</div></div>
+</div>
+
+<!-- 스킬트리 -->
+<div class="f" style="background-image:url(/tmp/ui/p_bg_gear.png)">
+  <div class="btn cut" style="left:12px;top:12px"><div class="in"><i class="chev l"></i>상점</div></div>
+  <div class="btn cut" style="left:104px;top:12px"><div class="in">전체 보기</div></div>
+  <div class="wal" style="right:324px"><div class="chip cut"><div class="in"><i class="dia"></i>4 스킬 포인트</div></div><div class="chip cut"><div class="in"><i class="ring"></i>40 크레딧</div></div></div>
+  <div class="go cut" style="right:324px;bottom:14px"><div class="in">2라운드 시작<i class="chev"></i></div></div>
+  <div class="panel cut"><div class="in grid">
+    <div class="ph"><h2>머리</h2><small>1단계 열 수 있음</small></div>
+    <div class="tabs"><span class="on">스킬</span><span>부품</span></div>
+    <svg class="tree" viewBox="0 0 280 120"><g stroke="rgba(76,195,255,.5)" stroke-width="2"><line x1="140" y1="18" x2="80" y2="62"/><line x1="140" y1="18" x2="200" y2="62"/><line x1="80" y1="62" x2="44" y2="104"/><line x1="80" y1="62" x2="140" y2="104"/><line x1="200" y1="62" x2="140" y2="104"/><line x1="200" y1="62" x2="236" y2="104"/></g>
+      <g fill="rgba(6,20,36,.95)" stroke="#4cc3ff" stroke-width="1.5"><polygon points="140,4 154,18 140,32 126,18" fill="rgba(76,195,255,.25)" stroke-width="2.5"/><polygon points="80,50 92,62 80,74 68,62" opacity=".6"/><polygon points="200,50 212,62 200,74 188,62" opacity=".6"/><polygon points="44,92 56,104 44,116 32,104" opacity=".45"/><polygon points="140,92 152,104 140,116 128,104" opacity=".45"/><polygon points="236,92 248,104 236,116 224,104" opacity=".45"/></g></svg>
+    <div class="sk cut"><div class="in"><b>1단계 · 강철 보강</b><p>흰 장갑판이 더 촘촘하게 덮여요</p><div class="open cut"><div class="in"><i class="dia" style="border-color:#04121f;box-shadow:none;width:8px;height:8px;border-width:2px"></i>열기 · 1</div></div></div></div>
+    <div class="note">2·3단계는 나중에 정해요</div>
+  </div></div>
+</div>
+
+<!-- 상점 -->
+<div class="f" style="background-image:url(/tmp/ui/p_bg_shop.png)">
+  <div class="btn cut" style="left:12px;top:12px"><div class="in"><i class="chev l"></i>돌아가기</div></div>
+  <div class="wal" style="left:50%;transform:translateX(-50%)"><div class="chip cut"><div class="in"><i class="ring"></i>40 크레딧</div></div></div>
+  <div class="go cut" style="right:14px;bottom:14px"><div class="in">다음<i class="chev"></i></div></div>
+</div>
+</body></html>
