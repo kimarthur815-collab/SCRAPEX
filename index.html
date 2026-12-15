@@ -89,11 +89,16 @@ body.gear>*:not(canvas):not(#gearOv){display:none!important}   /* 정비 화면:
 #gpName{font-size:20px;font-weight:800}
 .gpTabs{display:flex;gap:6px}
 .gpTabs button{flex:1;appearance:none;border:0;background:none;font:inherit;font-size:15px;font-weight:700;padding:7px 0;cursor:pointer;border-bottom:3px solid transparent}
-#gpBody{flex:1;overflow:auto;min-height:0}
-#gpBody svg{display:block;width:100%;height:auto}
-.gpNote{font-size:12px;text-align:center;margin-top:4px}
+#gpBody{flex:1;overflow:auto;min-height:0;display:flex;flex-direction:column}
+#gpBody svg{display:block;width:100%;flex:1 1 0;min-height:110px}   /* 남는 높이에 맞춰 트리가 줄어듦 (폰에서도 설명 칸이 보이게) */
+.gpNote{flex:none;font-size:12px;text-align:center;margin-top:4px}
 .gpGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
 .gpGrid div{aspect-ratio:1;border-radius:10px;border:2px dashed}
+.gpSkill{flex:none;display:flex;flex-direction:column;gap:4px;margin-top:6px;padding:10px 12px;border-radius:12px;border:1px solid rgba(90,190,255,.45);background:rgba(20,60,100,.25)}
+.gpSkill b{font-size:15px;color:#e6f6ff}
+.gpSkill span{font-size:13px;color:#9fd2f5}
+.gpSkill button{margin-top:4px;align-self:flex-end;appearance:none;border:1px solid #4cc3ff;background:#1f6fa3;color:#fff;font:inherit;font-size:14px;font-weight:700;padding:6px 16px;border-radius:9px;cursor:pointer}
+.gpSkill button:disabled{background:none;color:#7fb4d8;border-color:rgba(90,190,255,.35);cursor:default}
 #gearX,#gearAll{border:1px solid rgba(90,190,255,.5);background:rgba(8,24,44,.75);color:#cfe9ff}   /* 정비 화면: 어두운 설계도 느낌 */
 #gearOv #gearHint{color:#7fc4f0}
 #gearOv #gearPanel{background:rgba(6,20,38,.84);border:1px solid rgba(90,190,255,.45);box-shadow:inset 0 0 24px rgba(60,170,255,.18);color:#d6efff}
@@ -702,6 +707,25 @@ class Robot{
   node(name,parent,pos,rot){ const g=new THREE.Group(); g.name=name; if(pos) g.position.copy(pos); if(rot) g.rotation.set(rot[0],rot[1],rot[2]); parent.add(g); this.nodes[name]=g; return g; }
   st(node,geo,mat,pos,quat){ const m=new THREE.Mesh(geo,mat); if(pos) m.position.copy(pos); if(quat) m.quaternion.copy(quat); m.updateMatrix(); if(!this.statics.has(node)) this.statics.set(node,[]); this.statics.get(node).push(m); return m; }
   addPlate(node,pl){ finalizePlate(pl); node.add(pl); this.plates.push(pl); return pl; }
+  reinforce(k){ // 스킬 1단계 '강철 보강': 그 부위 흰 장갑판을 더 촘촘하게 — 드러난 검은 곳에 판을 더 붙임 (무게는 안 셈, 부위마다 한 번만) · 붙인 판을 돌려줌
+    const R=this.reinf||(this.reinf={}); if(R[k]) return []; R[k]=true; const N=this.nodes, out=[], circle=(r,n=18)=>Array.from({length:n},(_,i)=>[Math.cos(i/n*Math.PI*2)*r, Math.sin(i/n*Math.PI*2)*r]);
+    const add=(node,pl)=>{ pl.userData.noMass=true; pl.userData.reinforce=k; this.addPlate(node,pl); out.push(pl); };
+    if(k==='head'&&HEAD==='B'){   // 75: 머리 — 뒤통수 판 · 턱 판 · 목 고리 (잰 값: 뒤통수 골격 겉면 z=-0.13 (y 0.02~0.12, |x|<0.056) · 턱 앞 z=0.09~0.10 (y 0~0.03) · 목 주름관 반지름 0.036~0.04)
+      const back=plate(loft([
+        {y:0.116,p:[[-0.056,-0.104],[-0.053,-0.137],[-0.032,-0.146],[0,-0.149],[0.032,-0.146],[0.053,-0.137],[0.056,-0.104]]},
+        {y:0.07, p:[[-0.056,-0.104],[-0.053,-0.136],[-0.032,-0.145],[0,-0.148],[0.032,-0.145],[0.053,-0.136],[0.056,-0.104]]},
+        {y:0.018,p:[[-0.046,-0.104],[-0.043,-0.131],[-0.024,-0.139],[0,-0.141],[0.024,-0.139],[0.043,-0.131],[0.046,-0.104]]}],0.006),{name:'뒤통수 보강판'});   // 헬멧 아래 끝과는 틈 0.8cm (이음매처럼)
+      for(const y of [0.094,0.082]) detail(back, V(0,y,-0.5), V(0,0,1), 0.07,0.0034,{depth:0.0015});
+      add(N.head,back);
+      const chin=plate(loft([
+        {y:0.024,p:[[-0.05,0.06],[-0.046,0.094],[-0.022,0.104],[0,0.106],[0.022,0.104],[0.046,0.094],[0.05,0.06]]},
+        {y:-0.004,p:[[-0.042,0.06],[-0.038,0.09],[-0.018,0.099],[0,0.101],[0.018,0.099],[0.038,0.09],[0.042,0.06]]}],0.005),{name:'턱 보강판'});   // 얼굴 유리 바로 아래
+      detail(chin, V(0,0.008,0.5), V(0,0,-1), 0.05,0.003,{depth:0.0012});
+      add(N.head,chin);
+      add(N.neckCut, plate(loft([{y:0.028,p:circle(0.048)},{y:0.005,p:circle(0.048)}],0.004),{name:'목 보강 고리'}));   // 목 주름관 가운데를 감쌈 (위아래로 검은 주름이 조금 보임)
+    }
+    return out;
+  }
   soft(node,geo,o){ const m=new THREE.Mesh(geo,MAT.soft); m.castShadow=m.receiveShadow=true; m.userData={kind:'soft', name:o.name, tears:0, radius:o.r, axisP:o.axisP||V(), axisD:o.axisD||YA}; node.add(m); this.softs.push(m); return m; }
   cutNode(name,parent,pos,axis,radius,sz,label,enabled=true){
     const n=this.node(name,parent,pos); n.userData.cut=name;
@@ -1215,7 +1239,7 @@ class Robot{
   }
   hittables(){ const out=[]; this.root.traverse(o=>{ if(o.isMesh && o.userData.kind) out.push(o); }); return out; }
   massNow(core=false){ // 지금 붙어 있는 부품의 무게 (core: 몸통 뼈대만 = 떨어질 수 없는 최소 무게)
-    let M=0; this.root.traverse(o=>{ if(!o.isMesh||!MASS_K[o.userData.kind]||o.userData.detached) return;
+    let M=0; this.root.traverse(o=>{ if(!o.isMesh||!MASS_K[o.userData.kind]||o.userData.detached||o.userData.noMass) return;   // noMass: 강철 보강 판 (무게 안 셈, 75)
       if(core){ if(o.userData.kind==='plate') return; const n=nodeOf(o); if(!n||!['hips','spine','chest'].includes(n.name)) return; }
       M+=meshMass(o); }); return M; }
   updateWeight(){ const W=this.wt, M=this.massNow(); W.M=M; W.ratio=M/W.full;
@@ -4753,6 +4777,13 @@ function renderShop(){ const rp=composer.passes[0], a=vwW()/vwH(), bs=bloom.stre
 function openShop(){ if(!SHOP.scene) buildShop(); menuEl.hidden=true; PAUSED=true; SHOP.on=true; shopOv.hidden=false; document.body.classList.add('shop'); }
 const shopOv=document.getElementById('shopOv');
 document.getElementById('shopX').onclick=()=>{ SHOP.on=false; shopOv.hidden=true; document.body.classList.remove('shop'); showMenu(); };
+// ── 스킬 (75~): 부위마다 연 단계 — 1단계는 '강철 보강'(흰 장갑판이 더 촘촘하게 덮임), 칼은 '칼날 강철 보강'. 여는 방법(점수·돈)은 나중에 — 지금은 정비 화면에서 누르면 열림
+const SKILL={head:0, body:0, armL:0, armR:0, legL:0, legR:0, sword:0};
+const SKILL_T1={name:{sword:'칼날 강철 보강'}, desc:{sword:'강공격을 그냥 막아도 칼을 안 놓쳐요'}, ready:{head:true}};   // 이름·설명 (없으면 '강철 보강'·'흰 장갑판이 더 촘촘하게 덮여요') · 만든 부위부터 열 수 있음
+function applySkills(r){ for(const k in SKILL) if(SKILL[k]>=1&&SKILL_T1.ready[k]&&k!=='sword') r.reinforce(k); }   // 내 로봇이 새로 만들어질 때마다
+function skillUnlock(k,lv=1){ if(SKILL[k]>=lv||!SKILL_T1.ready[k]) return false; SKILL[k]=lv;
+  if(k!=='sword'){ if(GEAR.bot) gearAddMeshes(k,GEAR.bot.reinforce(k)); if(robot) robot.reinforce(k); }   // 정비 화면 로봇 · 지금 내 로봇에 바로
+  return true; }
 // ── 정비 화면 (74): 상점 '다음' → 어두운 설계도 느낌(빛나는 격자) 받침대 위 내 로봇 + 칼 거치대. 부위(머리·몸통·왼팔·오른팔·왼다리·오른다리·칼)를 누르면 그 부위가 확대되고 파랗게 빛나며 옆 창에 '스킬'·'부품' 탭 (내용은 나중에)
 const GEAR={on:false, scene:null, cam:null, bot:null, sel:null, tab:'skill', yaw:0, t:0, turn:null, parts:null, mats:null, acc:null,
   look:new THREE.Vector3(), lookT:new THREE.Vector3(), dist:3.9, distT:3.9, off:0, offT:0, home:{look:[0,1.08,0], dist:3.9}, ped:0.1};
@@ -4784,14 +4815,17 @@ function buildGear(){
   const tag=(n,k)=>{ if(n) n.userData.gearPart=k; };
   tag(N.hips,'body'); tag(N.spine,'body'); tag(N.chest,'body'); tag(N.neck,'head'); tag(N.head,'head'); K.userData.gearPart='sword';
   for(const k of ['L','R']){ tag(N['shoulder'+k]||bot.root.getObjectByName('shoulder'+k),'arm'+k); tag(N['upperArm'+k],'arm'+k); tag(N['thigh'+k],'leg'+k); }
-  const parts={}, mats={}; for(const k in GEAR_NAME) parts[k]=[];
-  const grab=o=>{ if(!o.isMesh||!o.visible) return; const k=gearPartOf(o); if(!k) return; parts[k].push(o);
-    const one=m=>{ if(!m||!('emissive' in m)) return m; const id=k+'|'+m.uuid; if(!mats[id]){ const c=m.clone(); c.userData.e0=c.emissive.clone(); c.userData.ei0=c.emissiveIntensity; mats[id]=c; } return mats[id]; };
-    o.material=Array.isArray(o.material)?o.material.map(one):one(o.material); };
+  const parts={}, mats={}; for(const k in GEAR_NAME) parts[k]=[]; GEAR.parts=parts; GEAR.mats=mats;
+  const grab=o=>{ if(!o.isMesh||!o.visible) return; const k=gearPartOf(o); if(k) gearOwn(k,o); };
   bot.root.traverse(grab); K.traverse(grab);
+  for(const k in SKILL) if(SKILL[k]>=1&&SKILL_T1.ready[k]&&k!=='sword') gearAddMeshes(k,bot.reinforce(k));   // 이미 연 강철 보강
   Object.assign(GEAR,{scene:S, bot, turn, parts, mats, acc, cam:new THREE.PerspectiveCamera(34,vwW()/vwH(),0.05,40), yaw:0, sel:null, off:0, offT:0, dist:GEAR.home.dist, distT:GEAR.home.dist});
   GEAR.look.set(...GEAR.home.look); GEAR.lookT.copy(GEAR.look);
 }
+function gearOwn(k,o){ // 메시를 부위 k에 넣고, 고를 때 빛낼 재질은 부위마다 따로 복사 (원래 빛 기억)
+  GEAR.parts[k].push(o); const M=GEAR.mats, one=m=>{ if(!m||!('emissive' in m)) return m; const id=k+'|'+m.uuid; if(!M[id]){ const c=m.clone(); c.userData.e0=c.emissive.clone(); c.userData.ei0=c.emissiveIntensity; M[id]=c; } return M[id]; };
+  o.material=Array.isArray(o.material)?o.material.map(one):one(o.material); }
+function gearAddMeshes(k,list){ for(const pl of list) pl.traverse(o=>{ if(o.isMesh) gearOwn(k,o); }); }   // 새로 붙인 강철 보강 판도 고르기·빛내기에 넣음
 function gearSelect(k){ // 부위 고르기: 그 부위로 확대 + 옆 창 (k=null이면 전체 보기)
   GEAR.sel=k||null; const P=document.getElementById('gearPanel');
   if(!k){ GEAR.lookT.set(...GEAR.home.look); GEAR.distT=GEAR.home.dist; GEAR.offT=0; P.hidden=true; gearAll.hidden=true; gearHint.hidden=false; return; }
@@ -4803,12 +4837,16 @@ function gearTab(t){ // 옆 창 내용: 스킬(자리만 있는 트리, 다 잠�
   GEAR.tab=t; for(const b of document.querySelectorAll('.gpTabs button')) b.classList.toggle('on',b.dataset.t===t);
   const B=document.getElementById('gpBody'), nm=GEAR_NAME[GEAR.sel]||'';
   if(t==='skill'){ const line='rgba(76,195,255,.55)', fill='rgba(10,34,58,.9)', edge='#4cc3ff', lock='#6fb6e6', top='#9ee0ff';
-    const P=[[140,50],[80,148],[200,148],[44,246],[140,246],[236,246]], E=[[0,1],[0,2],[1,3],[1,4],[2,4],[2,5]];
-    let v='<svg viewBox="0 0 280 290">'; for(const [a,b] of E) v+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${line}" stroke-width="3"/>`;
-    P.forEach(([x,y],i)=>{ v+=`<circle cx="${x}" cy="${y}" r="26" fill="${fill}" stroke="${i?edge:top}" stroke-width="${i?2.5:3.5}" style="filter:drop-shadow(0 0 6px rgba(76,195,255,.6))"/>`
-      +`<rect x="${x-8}" y="${y-2}" width="16" height="13" rx="2.5" fill="${lock}"/><path d="M${x-5} ${y-2}v-4a5 5 0 0 1 10 0v4" fill="none" stroke="${lock}" stroke-width="2.5"/>`; });
-    [50,148,246].forEach((y,i)=>{ v+=`<text x="2" y="${y-32}" font-size="11" fill="${lock}">${i+1}단계</text>`; });
-    B.innerHTML=v+`</svg><div class="gpNote">${nm} 스킬은 나중에 정해요 (지금은 잠김)</div>`; }
+    const P=[[140,44],[80,124],[200,124],[44,204],[140,204],[236,204]], E=[[0,1],[0,2],[1,3],[1,4],[2,4],[2,5]];
+    let v='<svg viewBox="0 0 280 236">'; for(const [a,b] of E) v+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${line}" stroke-width="3"/>`;
+    const k=GEAR.sel, got=SKILL[k]>=1, can=!!SKILL_T1.ready[k];
+    P.forEach(([x,y],i)=>{ const on=i===0&&got; v+=`<circle cx="${x}" cy="${y}" r="26" fill="${on?'#1f6fa3':fill}" stroke="${i?edge:top}" stroke-width="${i?2.5:3.5}" style="filter:drop-shadow(0 0 ${on?12:6}px rgba(76,195,255,${on?0.9:0.6}))"/>`;
+      if(on) v+=`<path d="M${x} ${y-13}l11 4v6c0 8-5 12-11 15c-6-3-11-7-11-15v-6z" fill="#cfefff"/>`;   // 연 칸: 방패
+      else v+=`<rect x="${x-8}" y="${y-2}" width="16" height="13" rx="2.5" fill="${lock}"/><path d="M${x-5} ${y-2}v-4a5 5 0 0 1 10 0v4" fill="none" stroke="${lock}" stroke-width="2.5"/>`; });
+    [44,124,204].forEach((y,i)=>{ v+=`<text x="2" y="${y-30}" font-size="11" fill="${lock}">${i+1}단계</text>`; });
+    const sn=SKILL_T1.name[k]||'강철 보강', sd=SKILL_T1.desc[k]||'흰 장갑판이 더 촘촘하게 덮여요';
+    B.innerHTML=v+`</svg><div class="gpSkill"><b>1단계 · ${sn}</b><span>${sd}</span><button id="gpOpen"${got||!can?' disabled':''}>${got?'열림':can?'열기':'곧 만들어요'}</button></div><div class="gpNote">2·3단계는 나중에 정해요</div>`;
+    const ob=document.getElementById('gpOpen'); if(ob&&!got&&can) ob.onclick=()=>{ if(skillUnlock(k,1)) gearTab('skill'); }; }
   else B.innerHTML=`<div class="gpGrid">${'<div></div>'.repeat(6)}</div><div class="gpNote">상점에서 산 ${nm} 부품이 여기에 나와요</div>`;
 }
 function gearStep(dt){ // 돌림판 · 카메라 따라가기(고른 부위 가운데로) · 고른 부위 숨쉬듯 빛남 · 가볍게 숨쉬기
@@ -5187,7 +5225,7 @@ function resetAll(){
   for(const b of physics.bodies){ scene.remove(b.obj); disposeTree(b.obj); }
   physics.clear(); wires.clear(); sparks.clear(); debris.clear(); smoke.clear(); heat.clear(); queue.length=0;
   if(robot){ scene.remove(robot.root); disposeTree(robot.root); robot.disposeMats(); }
-  robot=new Robot(view==='play'?CTL.yaw:0); scene.add(robot.root); PL=robot;
+  robot=new Robot(view==='play'?CTL.yaw:0); applySkills(robot); scene.add(robot.root); PL=robot;   // 연 스킬(강철 보강) 붙이기
   spawnDummy();
   if(PLAI_D) PLAI=new Brain(robot,PLAI_D,()=>dummy);   // 시험: 내 로봇도 AI가 조종
 }
@@ -5245,7 +5283,7 @@ window.__T={ ready:true, THREE, frame, BF, bfBuild, bfLive, bfDeep, bodyContact,
   setCam(p,t){ camera.position.set(...p); controls.target.set(...t); controls.update(); },
   ctl:CTL, sparks, smoke, sparkLight, heat, bloom, composer, renderer, setRender(b){ RENDER=b; }, render(){ composer.render(); }, setView, get motion(){ return robot.motion; }, get core(){ return robot.core; }, STAM, KATK, KMOVE, CLOCK, get dummy(){ return dummy; }, spawnDummy, setDummy(b){ DUMMY_ON=b; if(!b) removeDummy(); },
   cutDummy(name,ly,d){ if(!dummy) return 'none'; const n=dummy.nodes[name]; dummy.root.updateMatrixWorld(true); const p=n.localToWorld(new THREE.Vector3(0,ly,0)), dir=new THREE.Vector3(...d).normalize(); const rc=new THREE.Raycaster(p.clone().addScaledVector(dir,-0.7),dir); const h=rc.intersectObjects(dummy.hittables(),false)[0]; if(!h) return 'miss'; hitDummy(()=>sliceAt(h.object,h.point,dir)); return h.object.userData.kind; }, WEIGHT, makeKatana, KAT, KBACK, KHOLD, KDRAW, KRISE, setCamIdx(i){ camIdx=i; }, rig,
-  SHOP, openShop, renderShop, shopStep, GEAR, openGear, closeGear, gearSelect, gearTab, gearPick, renderGear, gearStep,
+  SHOP, openShop, renderShop, shopStep, GEAR, openGear, closeGear, gearSelect, SKILL, skillUnlock, applySkills, gearTab, gearPick, renderGear, gearStep,
   setMode(m){ mode=m; }, gash, GAME, AI_DIFF, startMatch, startPractice, startRound, showMenu, showDiff(){ mMain.hidden=true; mDiff.hidden=false; }, get PLAI(){ return PLAI; }, aiPlayer(d){ PLAI_D=d; PLAI=d?new Brain(robot,d,()=>dummy):null; }, swordHits, setHead(h){ HEAD=h; document.querySelectorAll('#heads button').forEach(x=>x.classList.toggle('on',x.dataset.h===h)); resetAll(); } };
 </script>
 </body>

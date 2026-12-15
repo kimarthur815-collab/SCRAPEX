@@ -1,4 +1,4 @@
-# 로봇 칼싸움 (SCRAPEX) — 인수인계 (2026-12-15, 74까지)
+# 로봇 칼싸움 (SCRAPEX) — 인수인계 (2026-12-15, 75까지)
 
 ## 0. 새 대화에서 처음 보낼 말 (복사해서 붙여넣기)
 
@@ -41,7 +41,7 @@
 - 머리 디자인은 B(날렵형). **얼굴은 빛나는 동그라미 고리 (64)** — 눈 색 그대로(나 파랑 · 상대는 장갑 색 따라).
 - **상점 (65~70)**: 메뉴 '상점' → 흰 미래풍 탁자 뒤에 상점 로봇 · '← 돌아가기'로 메뉴. 탁자는 허리띠·주머니까지 보이는 높이(67), 로봇은 탁자 가운데와 왼쪽 끝 사이에 섬(67, 뒤 벽 빛 판도 따라감). 로봇 오른쪽 뒤 벽에 흰 선반장(3단 + 위판)과 상자들(71), 그 위에 빛나는 간판(72). **탁자 위는 아직 비어 있음.** 라운드에서 지면 상점이 나오게 하는 것과 부품·증강 팔기는 나중에.
 - **상점 로봇 생김새 (사진 기준, 66~68)**: 세로로 긴 네모 머리(너비 18 · 높이 25.5cm, 위 모서리를 깎은 흰 껍데기, 앞으로 숙임) · 아래 모서리를 깎은 큰 검은 얼굴 · 얼굴 **아래쪽**에 노란 세로 눈 2개 · 옆 뒤쪽 위에 둥근 귀 장치(아래·뒤쪽 노란 빛 반 테) · 머리 위 뒤쪽 노란 빛 틈 · 긴 검은 목 · 목 둘레 흰 깃 장갑(U자) · 등 위 흰 장치(오른쪽 아래 노란 빛줄) · **가슴부터 무릎까지 오는 검은 앞치마**(카트 그림 가슴판 · 어깨 넘어 등으로 가는 어깨끈 · 은색 네모 고리 버클 · 허리띠와 버클 · 오른쪽 덮개 주머니 · 왼쪽 카트 그림 가격표(노란 빛줄) · 오른쪽이 길고 왼쪽으로 비스듬히 올라가는 치마 · 왼쪽 겹친 천 · 노란 꺾인 줄 · 뒤 치마). 몸은 싸우는 로봇 몸을 그대로 씀. 두 손은 탁자를 짚고, 고개는 조금 들어 손님 쪽을 봄(70). 숨쉬기 · 6초마다 고개 갸웃 · 가끔 눈 깜박.
-- **정비 화면 (74)**: 상점 '다음 →'으로 들어감. 어두운 설계도 느낌. 받침대 위 내 로봇(끌면 돌아감) + 칼 거치대. 부위 7곳(머리·몸통·왼팔·오른팔·왼다리·오른다리·칼)을 누르면 그 부위로 확대되고 파랗게 빛나며, 옆 창에 '스킬'·'부품' 탭. **스킬 내용과 상점 부품은 아직 없음** — 스킬은 자리만 있는 3단계 트리(다 잠김), 부품은 빈 칸 6개. 빈 곳을 누르거나 '전체 보기'로 돌아감, '← 상점'으로 상점.
+- **정비 화면 (74)**: 상점 '다음 →'으로 들어감. 어두운 설계도 느낌. 받침대 위 내 로봇(끌면 돌아감) + 칼 거치대. 부위 7곳(머리·몸통·왼팔·오른팔·왼다리·오른다리·칼)을 누르면 그 부위로 확대되고 파랗게 빛나며, 옆 창에 '스킬'·'부품' 탭. **상점 부품은 아직 없음**(부품 탭은 빈 칸 6개). 스킬은 3단계 트리 중 **1단계만 정함**: 몸 부위 6곳은 '강철 보강'(흰 장갑판이 더 촘촘하게 덮임 — 판을 더 붙이기만, 다른 능력 변화 없음), 칼은 '칼날 강철 보강'(강공격을 그냥 막아도 칼을 안 놓침). 부위마다 하나씩 만드는 중 — 75 머리 완료, 다음 몸통 → 팔 → 다리 → 칼. 2·3단계와 여는 방법(점수·돈)은 나중에 사용자와 정하기. 지금은 '열기'를 누르면 바로 열리고, 새로고침하면 다시 잠김(저장 안 함). 빈 곳을 누르거나 '전체 보기'로 돌아감, '← 상점'으로 상점.
 - **강공격 때 왼쪽 어깨 장갑 (69)**: 가득 모으면 왼 위팔이 팔 축으로 약 150° 비틀려서 어깨 장갑이 뒤틀려 보였음 → 강공격을 모으거나 벨 때만 왼쪽 어깨 장갑은 팔을 따라 들리되 비틀린 만큼 되돌림.
 
 ---
@@ -52,7 +52,7 @@
    - 정해지지 않은 건 만들기 전에 물어보기 (고를 수 있는 보기 + 추천 표시).
    - 예외: 사용자가 "나중 질문은 걍 니가 임의로 하고"라고 한 **예약 작업**에서만 스스로 정하고, 정한 것을 설명에 짧게 적음. 평소에는 꼭 물어보기.
 2. **"하나 할 때마다 간단하게 설명만 하고 보여줘"**
-   - 하나 끝날 때마다: 짧은 한국어 설명 + 아티팩트에 새 버전 올리기. 번호는 **75부터**.
+   - 하나 끝날 때마다: 짧은 한국어 설명 + 아티팩트에 새 버전 올리기. 번호는 **76부터**.
    - **영상(MP4)은 만들지 않기**: "만들고 영상으로 보여주는 거 토큰 많이 들면 하지마" → 지금은 영상 없이 설명 + 아티팩트만. 확인용 그림도 꼭 필요할 때만 조금.
 3. 코딩 지침: 코딩 전에 가정을 밝히고 모르면 질문 · 단순하게(요청하지 않은 기능 추가 금지) · 최소한으로 고치기(요청과 관련된 줄만) · 확인할 수 있는 목표를 세우고 실제로 확인.
 4. 한국어로, 쉬운 말로 답하기.
@@ -99,6 +99,7 @@
 | 72 | 상점 빛나는 간판: 선반 위 검은 판 + 흰 테두리 + 노랗게 빛나는 카트 그림과 '상점' 글자 |
 | 73 | 상점 화면 위 '상점' 제목 글자 뺌 (간판이 대신함) |
 | 74 | 정비 화면(스킬트리): 상점 '다음 →' → 어두운 설계도 느낌(빛나는 격자) · 받침대 위 내 로봇(끌면 돌아감) + 칼 거치대 · 부위 7곳(머리·몸통·왼팔·오른팔·왼다리·오른다리·칼)을 누르면 그 부위로 확대되고 파랗게 빛남 · 옆 창 '스킬'(자리만 있는 3단계 트리, 다 잠김)·'부품'(빈 칸 6개) 탭 · '전체 보기' · '← 상점' (느낌은 흰 미래풍과 예시 그림 비교 후 사용자가 고름) |
+| 75 | 스킬 1단계 '강철 보강' 시작 — 머리: 뒤통수 판 · 턱 판 · 목 고리. 정비 화면 스킬 탭 1단계 칸 + 설명 + '열기'(지금은 누르면 바로 열림, 다른 부위는 '곧 만들어요'). 연 스킬은 내 로봇이 새로 만들어질 때마다 붙음. 보강 판은 무게 안 셈 |
 
 ---
 
@@ -119,6 +120,7 @@
 - **얼굴 (64)**: `headVisor(hd,o)` — 머리 앞면에 레이캐스트해서 빛나는 고리(Torus)를 붙임. 머리마다 `ringR` · `ringV`.
 - **상점 (65~70)**: `SHOP`(top 탁자 높이 1.21 · x 로봇 자리 −0.55 · hands 손 짚는 자리(로봇 기준) · head 머리 크기·숙임 · apron 앞치마 윗판 · belt 허리띠 · skirt 치마 반지름 · pose0 몸 숙임·고개) · `buildShop()`(따로 된 `SHOP.scene` · `SHOP.cam` · 빛 · 탁자 · 상점 로봇 = `new Robot(0,{dummy:true})`에서 칼·칼 이펙트를 게임 장면에서 빼고 옮김) · `dressShopBot()`(원래 머리·가슴 코어 숨기고 아래 셋을 부름) · `shopHead()`(66: 머리·목, 모양은 `shopShape`/`shopSlab` = 모서리 깎은 팔각형 판) · `shopApron()`(67: 앞판 `shopTrap` · 버클 `shopFrame` · 어깨끈은 잰 가슴 겉면 길 `SP`를 따라 판자 이어 붙임 · 허리띠 타원 · 주머니·가격표 `onBelt` · 치마 `shopSheet` = 허리띠 아래로 퍼지는 곡면) · `shopBody()`(68: 깃 장갑 · 등 장치) · `shopShelf(S)`(71: 뒤 벽 선반장 + 상자 `crate` · 공구 가방 `kase` · 부품 통 `bin`, 표 그림 `shopCartTex`/`shopGearTex`, 자리는 `SHOP.shelf`) · `shopSign(S)`(72: 간판 — 캔버스에 흰색으로 그린 카트·'상점'을 재질 색(노랑 ×2.6)으로 빛나게, 자리 `SHOP.sign`) · `shopStep(dt)`(숨쉬기·갸웃·깜박 + `shopHandIK`로 손바닥을 탁자에) · `renderShop()`(RenderPass의 scene/camera를 잠깐 바꿔 그림, 번짐 약하게) · `openShop()` · `#shopOv`(돌아가기 버튼 `#shopX`만 — 73에서 제목 글자 뺌) · CSS `body.shop`이 게임 버튼들을 숨김 · `frame()`은 `SHOP.on`이면 상점만 그리고 게임은 멈춤.
 - **정비 화면 (74)**: `GEAR`(sel 고른 부위 · tab · yaw 돌림판 · look/dist/off 카메라 따라가기 목표값 · home 전체 보기 · ped 받침대 높이) · `GEAR_NAME`(부위 이름) · `buildGear()`(따로 된 장면: 격자 바닥·벽, 돌림판 `turn` = 받침대+빛 고리+로봇 `new Robot(0,{dummy:true})`, 칼 거치대에 `bot.katana.g`를 옮김. 노드에 `userData.gearPart` 표시 → `gearPartOf(o)` · 부위마다 재질 복사 `GEAR.mats`(원래 빛 `userData.e0/ei0`) · 부위별 메시 `GEAR.parts`) · `gearSelect(k)`(확대·옆 창, null이면 전체) · `gearTab(t)`(스킬 SVG 트리 / 부품 칸) · `gearStep(dt)`(돌림판·카메라 따라가기·고른 부위 숨쉬듯 빛남) · `renderGear()`(옆 창이 열리면 `setViewOffset`으로 화면을 왼쪽으로 밂) · `openGear()`/`closeGear()` · 누르기 `#gearTouch`(끌면 돌림, 8px 안 움직이고 떼면 `gearPick` 레이캐스트) · `#gearOv`/`#gearPanel`/`#gearAll`/`#gearHint`, 상점의 `#shopNext` · CSS `body.gear`가 게임 버튼 숨김 · `frame()`은 `GEAR.on`이면 정비 화면만 그림.
+- **스킬 (75~)**: `SKILL`(부위마다 연 단계) · `SKILL_T1`(1단계 이름·설명, `ready`=만든 부위) · `skillUnlock(k)`(정비 로봇·지금 내 로봇에 바로 붙임) · `applySkills(r)`(`resetAll`에서 내 로봇이 만들어질 때) · `Robot.reinforce(k)`(부위별 강철 보강 판을 `plate(loft(...))`로 붙임, `userData.noMass`·`reinforce`, 한 번만 — 머리는 `HEAD==='B'`일 때만) · `massNow`가 `noMass` 판은 안 셈 · 정비 화면 `gearOwn`/`gearAddMeshes`(새 판도 고르기·빛내기에) · 스킬 탭 `.gpSkill`(설명·`#gpOpen`). 판 자리는 `fx/node_scan.mjs`로 겉면을 재서 정함.
 - **어깨 장갑 비틀림 (69)**: 어깨 장갑은 위팔(`upperArm`)에 붙어 있어서 팔이 팔 축으로 비틀리면 같이 비틀림. `Motion.pauldFollow(dt)`(매 프레임 `swordIK` 뒤) — 강공격을 모으거나 벨 때만(`padW`로 0.2초에 섞음) 왼쪽 것 `r.pads.L`을 위팔 쉬는 돌림 `ua.userData.q0` 기준 비틀림의 반대로 돌림(어깨 관절을 축으로, 쉬는 자리 `userData.p0`). 장갑이 떨어졌거나 팔이 잘렸으면 안 함. `KPD`(섞는 빠르기) · `_pq`.
 - **화면·입력**: `fitView`(화면 크기 · 세로 폰이면 body를 90° 돌림) · `ROT` · `vwW()/vwH()`(게임 화면 너비·높이) · `pt(e)`(터치 자리 → 돌린 화면 안 자리) · `padAt` · `turnView` · `goFull`/`exitFull`(전체화면 + `screen.orientation.lock('landscape')`, 막히면 `toast`) · 폰 첫 터치 자동 전체화면(`pointerdown` 한 번) · 안전 여백은 CSS 변수 `--sat --sar --sab --sal` (돌렸을 땐 `html.rot`에서 서로 바꿔 넣음).
 - **경기 흐름**: `GAME`(mode, state intro/fight/ko/over, wins, round) · `gameTick` · `startMatch` · `startRound` · `downOf` · `banner()` · 메뉴 `showMenu` · `startPractice` · `openPose` · `openShop`.
@@ -130,9 +132,9 @@
 - **준비**: Node + `npm i three@0.170.0 playwright`, 크롬(`/usr/bin/google-chrome`). 테스트들은 게임을 `/home/claude/robot/robot.html`로, three를 `/home/claude/robot/node_modules/three`에서 읽게 되어 있음 → `mkdir -p /home/claude/robot && cp index.html /home/claude/robot/robot.html && cp pose.html /home/claude/robot/ && cp -r tests/fx tests/dbg_reset.mjs /home/claude/robot/` 후 거기서 `npm i` (`FILE=파일명` 환경변수로 다른 파일도 됨 — **절대 경로로**).
 - **테스트 모드**: 주소 뒤에 `?test` → `window.__T`. `T.frame(dt)`로 한 프레임씩 돌리고 `T.setRender(false)` 뒤 필요할 때만 `T.render()`. 주요 것: startMatch(난이도) · startPractice · showMenu · setDummy · slashNode · cutDummy · motion/robot/dummy · ctl(입력) · CLOCK · GAME · KMOVE · KRISE · physics · aiPlayer · SHOP · openShop · renderShop · shopStep.
 - **크롬 옵션**: `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`, three CDN 요청은 page.route로 로컬 파일을 돌려줌 (경로는 `u.pathname.split('/three@0.170.0/')[1]`).
-- **회귀 테스트 묶음**: `fx/live_atk.mjs` · `dbg_reset.mjs` · `fx/menu_check.mjs` · `fx/real_input2.mjs` · `fx/pad_input.mjs` · `fx/strong_test.mjs` · `fx/strong_parry.mjs` · `fx/contact_test.mjs` · `fx/ai_match.mjs 난이도1 난이도2 초` · `fx/air_test.mjs` · `fx/down_test.mjs` · `fx/shop_shot.mjs` · `fx/gear_shot.mjs`. 문법은 `python3 fx/chk.py` (모듈 스크립트를 뽑아 `node --check`).
+- **회귀 테스트 묶음**: `fx/live_atk.mjs` · `dbg_reset.mjs` · `fx/menu_check.mjs` · `fx/real_input2.mjs` · `fx/pad_input.mjs` · `fx/strong_test.mjs` · `fx/strong_parry.mjs` · `fx/contact_test.mjs` · `fx/ai_match.mjs 난이도1 난이도2 초` · `fx/air_test.mjs` · `fx/down_test.mjs` · `fx/shop_shot.mjs` · `fx/gear_shot.mjs` · `fx/skill_test.mjs`. 문법은 `python3 fx/chk.py` (모듈 스크립트를 뽑아 `node --check`).
 - **겹침 검사**: `fx/clip_tour.mjs [장면이름]` (`SPLIT=1`이면 동작별, 장면 '강공격' 있음). 한 동작 프레임별: `fx/cr_clipf.mjs`(다리 없이 · `DIR` `CRAWL` `MOVES`), `fx/crouch_atk.mjs`·`fx/crouch_str.mjs`(앉아서 · `DIR=0,-1`이면 CLD), `fx/draw_clip.mjs`(칼 뽑기), `fx/ai_pen.mjs`(AI끼리 칼이 상대 몸에 박힌 순간), `fx/chg_move_clip.mjs`(강공격 모으며 서기·걷기·돌기·앉기 · `SCEN`), `fx/guard_clip.mjs`(머리 위 가드), `fx/var_eval.sh`·`var_eval2.sh`(변형 json 비교).
-- **시험 스크립트 (이번에 새로)**: `fx/ai_cld.mjs`(AI가 CLD 쓰나 · `MELEG` `SEED`) · `fx/strong_parry.mjs`(막기 누르는 때마다 가드 깨짐/패링/맞음 표 · `DLYS` `HOLD` `NORMAL`) · `fx/ai_parry.mjs`(AI 난이도별 패링 · `DIFFS` `N`) · `fx/dbg_guard.mjs`·`fx/dbg_sl.mjs`(가드 자리·예측 선 살펴보기) · `fx/strong_shot.mjs`(강공격 자세 그림 · `HOLD` `AT` `CAMS`) · `fx/strong_path.mjs`(강공격 칼 길) · `fx/air_strong.mjs`(공중 강공격 · `CASES` `DIST`) · `fx/pick_test.mjs`(칼 줍기 · `SHOT`) · `fx/ai_pick.mjs`(AI 칼 줍기 · 서서 / 다리 없이 / 다리 없는 나) · `fx/face_shot.mjs`(얼굴 고리 그림) · `fx/head_cut.mjs`(머리 여러 번 자르기) · `fx/shop_shot.mjs`(메뉴 '상점' 누르기 → 그림 → 돌아가기 → 연습 · `CAMS=main,close,side,high,face,q,prof,apron,neck,neckb,skirt,skirtq,back` — skirt·back은 탁자를 숨기고 봄 · `W` `H` `OUT`) · `fx/shop_measure.mjs`(상점 로봇 관절 높이) · `fx/shop_body.mjs`·`fx/shop_strap.mjs`·`fx/shop_collar.mjs`(몸통 겉면을 레이캐스트로 재기 — 앞치마·어깨끈·깃 장갑 자리 잡을 때) · `fx/lsh_shot.mjs`(강공격 때 왼쪽 어깨 가까이 그림 · `VIEWS=rig,rig2`(게임 뒤 카메라) `,lf,f,lb,b,top,l` · `HOLD` · `REL`=놓은 뒤 초) · `fx/pad_clip.mjs`(어깨 장갑이 위팔·아래팔·머리에 들어가나, cm) · `fx/pad_edge.mjs`(모으다가 왼팔 잘림 · 장갑 다 떼고 모으기) · `fx/twist_probe.mjs`(위팔 비틀림 각도) · `fx/gear_shot.mjs`(상점 '다음' → 정비 화면 · 부위를 실제로 눌러 고르기 · 탭 · 끌어서 돌리기 · '← 상점', `PICKS=head,armL:part,sword` `OUT`).
+- **시험 스크립트 (이번에 새로)**: `fx/ai_cld.mjs`(AI가 CLD 쓰나 · `MELEG` `SEED`) · `fx/strong_parry.mjs`(막기 누르는 때마다 가드 깨짐/패링/맞음 표 · `DLYS` `HOLD` `NORMAL`) · `fx/ai_parry.mjs`(AI 난이도별 패링 · `DIFFS` `N`) · `fx/dbg_guard.mjs`·`fx/dbg_sl.mjs`(가드 자리·예측 선 살펴보기) · `fx/strong_shot.mjs`(강공격 자세 그림 · `HOLD` `AT` `CAMS`) · `fx/strong_path.mjs`(강공격 칼 길) · `fx/air_strong.mjs`(공중 강공격 · `CASES` `DIST`) · `fx/pick_test.mjs`(칼 줍기 · `SHOT`) · `fx/ai_pick.mjs`(AI 칼 줍기 · 서서 / 다리 없이 / 다리 없는 나) · `fx/face_shot.mjs`(얼굴 고리 그림) · `fx/head_cut.mjs`(머리 여러 번 자르기) · `fx/shop_shot.mjs`(메뉴 '상점' 누르기 → 그림 → 돌아가기 → 연습 · `CAMS=main,close,side,high,face,q,prof,apron,neck,neckb,skirt,skirtq,back` — skirt·back은 탁자를 숨기고 봄 · `W` `H` `OUT`) · `fx/shop_measure.mjs`(상점 로봇 관절 높이) · `fx/shop_body.mjs`·`fx/shop_strap.mjs`·`fx/shop_collar.mjs`(몸통 겉면을 레이캐스트로 재기 — 앞치마·어깨끈·깃 장갑 자리 잡을 때) · `fx/lsh_shot.mjs`(강공격 때 왼쪽 어깨 가까이 그림 · `VIEWS=rig,rig2`(게임 뒤 카메라) `,lf,f,lb,b,top,l` · `HOLD` · `REL`=놓은 뒤 초) · `fx/pad_clip.mjs`(어깨 장갑이 위팔·아래팔·머리에 들어가나, cm) · `fx/pad_edge.mjs`(모으다가 왼팔 잘림 · 장갑 다 떼고 모으기) · `fx/twist_probe.mjs`(위팔 비틀림 각도) · `fx/node_scan.mjs`(노드 기준 한쪽에서 레이를 쏴 장갑판 P / 검은 몸 # 지도 + 깊이 — `NODE` `DIR` `U` `V` `DEPTH=1`) · `fx/gear_part.mjs`(정비 화면에서 한 부위를 돌려 가며 그림 — `PART` `YAWS` `DIST` `UNLOCK=1`) · `fx/skill_test.mjs`(정비 화면 '열기' → 정비 로봇·연습 로봇에 판이 붙나 · 무게 그대로 · 목 자르기 — `PARTS` `OTHER`) · `fx/skill_ui.mjs`(스킬 탭 열기 전·후 화면) · `fx/gear_shot.mjs`(상점 '다음' → 정비 화면 · 부위를 실제로 눌러 고르기 · 탭 · 끌어서 돌리기 · '← 상점', `PICKS=head,armL:part,sword` `OUT`).
 - **예전 시험**: `fx/crpk.mjs`(다리 없이 벤 동작 그림 · `MOVES=json`으로 KMOVE를 파일 고치지 않고 바꿔 끼움 · `CROUCH=1`이면 앉아서) · `fx/crhit.mjs` · `fx/ai_legless_dir.mjs`·`ai_legless_hit.mjs` · `fx/ai_dist.mjs` · `fx/deb_test.mjs` · `fx/reach_floor.mjs` · `fx/rot_test.mjs` · `fx/full_test.mjs` · `fx/deb_perf.mjs` · `fx/deb_crouch.mjs` · `fx/m_cld.json`.
 - **테스트 함정**
   - `T.motion`·`T.robot`은 `startPractice()`/`startMatch()` **뒤에** 다시 받아야 함 (새 로봇이 만들어짐) — 같은 evaluate 안에서도.
@@ -169,7 +171,7 @@
 
 ## 7. 저장소 안
 
-- `index.html` — 게임 최신판 (74)
+- `index.html` — 게임 최신판 (75)
 - `pose.html` — 자세 만들기 도구
 - `manifest.json` — 홈 화면 앱 설정 (전체화면 · 가로)
 - `tests/` — 테스트 스크립트 (`fx/` 폴더 + `dbg_reset.mjs`)
