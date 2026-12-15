@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>로봇 칼싸움</title>
-<meta name="claude:search" content="폰과 PC에서 하는 3D 로봇 칼싸움 격투 게임. 메뉴에서 AI 대전(난이도 고르기), 주황 연습 로봇과 연습, 자세 만들기를 고른다. W A S D와 마우스(폰은 방향 버튼과 화면 드래그)로 움직이며 공격·막기·점프·앉기·강공격을 쓰고, 칼에 맞은 흰 장갑판은 떨어져 나가고 검은 부분은 잘려서 다리가 잘리면 외다리로 뛰거나 팔로 기어서 싸운다. 가슴의 코어를 두동강 내면 이기는 3판 2선승 검술 대전.">
+<meta name="claude:search" content="폰과 PC에서 하는 3D 로봇 칼싸움 격투 게임. 메뉴에서 AI 대전(난이도 고르기), 주황 연습 로봇과 연습, 자세 만들기를 고른다. W A S D와 마우스(폰은 방향 버튼과 화면 드래그)로 움직이며 공격·막기·점프·앉기·강공격을 쓰고, 칼에 맞은 흰 장갑판은 떨어져 나가고 검은 부분은 잘려서 다리가 잘리면 외다리로 뛰거나 팔로 기어서 싸운다. 가슴의 코어를 두동강 내면 이기는 5판 3선승 검술 대전.">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="로봇 칼싸움">
 <link rel="manifest" href="manifest.json">
 <style>
@@ -65,6 +65,7 @@ body.touch #keys{display:none}
 .mbox [hidden]{display:none !important}
 body.ai #dumSw,body.ai #top{display:none}
 #hud{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + var(--sat));display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;pointer-events:none;z-index:5}
+.narrow #hud{left:calc(12px + var(--sal));transform:none}   /* 85: 작은 폰에선 오른쪽 위 버튼과 안 겹치게 왼쪽 위 */
 #hud[hidden]{display:none}
 #hud .pips{display:flex;gap:5px} #hud .pips b{width:11px;height:11px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
 #hud .pips b.w{border-color:transparent}
@@ -146,7 +147,7 @@ body.gear #toast{z-index:30}
 <div id="menu" hidden><div class="mbox">
  <div class="ttl">로봇 칼싸움</div>
  <div id="mMain" style="display:flex;flex-direction:column;gap:10px"><button data-go="ai">AI 대전</button><button data-go="practice">연습</button><button data-go="pose">자세 만들기</button><button data-go="shop">상점</button></div>
- <div id="mDiff" hidden style="display:flex;flex-direction:column;gap:10px"><div class="lab">AI 난이도 · 3판 2선승 · 코어가 두동강 나면 짐</div>
+ <div id="mDiff" hidden style="display:flex;flex-direction:column;gap:10px"><div class="lab">AI 난이도 · 5판 3선승 · 코어가 두동강 나면 짐</div>
   <button data-d="easy"><i style="background:#3fbf5f"></i>쉬움</button><button data-d="normal"><i style="background:#ff8a2a"></i>보통</button><button data-d="hard"><i style="background:#e0342e"></i>어려움</button><button class="back">뒤로</button></div>
 </div></div>
 <div id="shopOv" hidden><button id="shopX">← 돌아가기</button><div class="cred" id="shopCred"></div><button id="shopNext">다음 →</button></div>
@@ -4486,7 +4487,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 if(MOBILE) document.body.classList.add('touch');
 
 function fitView(){ // 화면 크기 맞춤 · 폰을 세로로 들면 화면 전체를 시계 방향으로 90° 돌려 가로로 보여 줌 (가로로 들고 하게, PC는 그대로)
-  ROT=TOUCHDEV&&innerHeight>innerWidth; document.documentElement.classList.toggle('rot',ROT); const b=document.body.style;
+  ROT=TOUCHDEV&&innerHeight>innerWidth; document.documentElement.classList.toggle('rot',ROT); document.documentElement.classList.toggle('narrow',(ROT?innerHeight:innerWidth)<760); const b=document.body.style;   // narrow: 작은 폰 (위쪽 점수판을 왼쪽으로)
   if(ROT){ b.position='fixed'; b.top='0'; b.left='0'; b.width=innerHeight+'px'; b.height=innerWidth+'px'; b.transformOrigin='0 0'; b.transform=`translateX(${innerWidth}px) rotate(90deg)`; }
   else { b.position=b.top=b.left=b.width=b.height=b.transformOrigin=b.transform=''; }
   camera.aspect=vwW()/vwH(); camera.updateProjectionMatrix(); renderer.setSize(vwW(),vwH()); composer.setSize(vwW(),vwH()); bloom.setSize(vwW(),vwH()); }
@@ -4524,7 +4525,8 @@ function tapAt(x,y){
   else if(mode==='cut'){ sliceAt(o,hit.point,dir); }
 }
 
-/* ---------- 게임: 연습 / AI 대전 (3판 2선승, 코어가 두동강 나면 짐) ---------- */
+/* ---------- 게임: 연습 / AI 대전 (5판 3선승, 코어가 두동강 나면 짐) ---------- */
+const WIN_N=3;   // 85: 라운드를 3번 먼저 이기면 경기 승리 (전엔 2번)
 const GAME={mode:'practice', diff:'normal', round:0, wins:[0,0], state:'idle', t:0, slow:1, res:null, prepAuto:TEST};   // prepAuto: 시험 모드는 라운드 전 정비 화면 없이 바로 (false면 실제처럼)
 const AI_DIFF={ // 난이도: 장갑 색 · 반응 시간 · 공격 빈도 · 이어 베기 · 옆걸음 · 지키는 거리(near~far, 어려울수록 바짝 — 어려움은 몸이 닿을 만큼) · 베기 시작하는 거리(reach) · 지쳤을 때 물러나는 거리(back) · 피하기 · 조준 빠르기 · 지쳐서 물러나는 스테미나
   easy:  {col:0x3fbf5f, name:'쉬움',   react:0.6,  rate:0.9, combo:1, strafe:0.25, near:1.05, far:1.32, reach:1.44, back:1.9, evade:0,    aimK:3.5, rest:0,  block:0.15, bReact:0.2,  duck:0,    low:0,    strong:0.08, chgK:0.4, pErr:0.14},
@@ -4580,12 +4582,12 @@ const hudEl=document.getElementById('hud'), bannerEl=document.getElementById('ba
 let PAUSED=false, UI_T=0, bannerEnd=0;
 function banner(t,sub='',dur=1.4,col='#fff'){ bannerEl.innerHTML=t+(sub?`<small>${sub}</small>`:''); bannerEl.style.color=col; bannerEl.classList.add('show'); bannerEnd=UI_T+dur; }   // 게임 시간으로 사라짐 (느리게 갈 때도 맞게)
 function hud(){ const on=GAME.mode==='ai'; hudEl.hidden=!on; document.body.classList.toggle('ai',on); updateHint(); if(!on) return;
-  const col='#'+AI_DIFF[GAME.diff].col.toString(16).padStart(6,'0'), pip=(n,c)=>[0,1].map(i=>`<b class="${i<n?'w':''}" style="${i<n?'background:'+c:''}"></b>`).join('');
+  const col='#'+AI_DIFF[GAME.diff].col.toString(16).padStart(6,'0'), pip=(n,c)=>[...Array(WIN_N).keys()].map(i=>`<b class="${i<n?'w':''}" style="${i<n?'background:'+c:''}"></b>`).join('');
   document.getElementById('hRound').textContent=`${GAME.round}라운드 · ${AI_DIFF[GAME.diff].name}`;
   document.getElementById('hMe').innerHTML=pip(GAME.wins[0],'#6aa8ff'); document.getElementById('hAi').innerHTML=pip(GAME.wins[1],col); }
 function showMenu(){ menuEl.hidden=false; mMain.hidden=false; mDiff.hidden=true; overEl.hidden=true; PAUSED=true; if(locked()) document.exitPointerLock(); keys.clear(); padSet(0,0); }
 function startPractice(){ menuEl.hidden=true; overEl.hidden=true; PAUSED=false; GAME.mode='practice'; GAME.state='idle'; GAME.slow=1; CTL.yaw=0; CTL.pitch=CAM_P0; resetAll(); setView('play'); hud(); }
-function startMatch(diff){ menuEl.hidden=true; overEl.hidden=true; PAUSED=false; GAME.mode='ai'; GAME.diff=diff; GAME.round=0; GAME.wins=[0,0]; skillReset(); preRound(); }
+function startMatch(diff){ menuEl.hidden=true; overEl.hidden=true; PAUSED=false; GAME.mode='ai'; GAME.diff=diff; GAME.round=0; GAME.wins=[0,0]; CREDIT.n=0; skillReset(); preRound(); }   // 85: 크레딧도 새 경기면 0부터
 function startRound(){ CREDIT.cuts=CREDIT.hurts=0; GAME.paid=false; GAME.dn=[0,0]; GAME.round++; GAME.state='intro'; GAME.t=0; GAME.slow=1; GAME.res=null; CTL.yaw=0; CTL.pitch=CAM_P0; resetAll(); setView('play'); hud(); banner(`${GAME.round}라운드`,'',1.5); }
 function downOf(Rb){ // 재기불능인가 (이유를 돌려줌): 칼을 놓침 · 칼을 쥘 팔이 없음 (팔다리가 다 없으면 이것도)
   if(!Rb) return '로봇 없음'; if(!Rb.motion.armsLive().length) return Rb.motion.legMode()==='none'?'팔다리가 다 없어요':'칼을 쥘 팔이 없어요';
@@ -4607,7 +4609,7 @@ function gameTick(rdt){ // 라운드 진행: 소개(칼 뽑기) → 싸움 → �
   if(G.state==='ko'){ G.slow=G.t<1.1?0.3:Math.min(1,0.3+(G.t-1.1)*1.4);   // 두동강 나는 순간은 느리게
     if(!G.paid){ G.paid=true; const C=CREDIT, base=G.res==='lose'?C.lose:G.res==='win'?C.win:C.draw, d=base+C.cuts*C.cut-C.hurts*C.hurt; creditAdd(d);   // 82: 라운드가 끝나면 크레딧 셈 (지면 많이, 이기면 적게)
       toast(`크레딧 ${d>=0?'+':'−'}${Math.abs(d)} (${G.res==='lose'?'패배':G.res==='win'?'승리':'무승부'} +${base}${C.cuts?` · 자름 ${C.cuts}개 +${C.cuts*C.cut}`:''}${C.hurts?` · 잘림 ${C.hurts}개 −${C.hurts*C.hurt}`:''})`,3200); }
-    if(G.t>=3.6){ G.slow=1; if(G.wins[0]>=2||G.wins[1]>=2){ G.state='over'; const w=G.wins[0]>=2;
+    if(G.t>=3.6){ G.slow=1; if(G.wins[0]>=WIN_N||G.wins[1]>=WIN_N){ G.state='over'; const w=G.wins[0]>=WIN_N;
         document.getElementById('oT').textContent=w?'최종 승리!':'최종 패배'; document.getElementById('oS').textContent=`${G.wins[0]} : ${G.wins[1]} · ${AI_DIFF[G.diff].name}`; overEl.hidden=false; if(locked()) document.exitPointerLock(); }
       else { if(G.res==='draw') G.round--; preRound(); } } }
 }
@@ -4861,11 +4863,8 @@ const SKILL={head:0, body:0, armL:0, armR:0, legL:0, legR:0, sword:0};
 const SKILL_T1={name:{sword:'칼날 강철 보강'}, desc:{sword:'칼등에 강철을 덧대요 · 강공격을 그냥 막아도 칼을 안 놓쳐요'}, ready:{head:true, body:true, armL:true, armR:true, legL:true, legR:true, sword:true}};   // 이름·설명 (없으면 '강철 보강'·'흰 장갑판이 더 촘촘하게 덮여요') · 만든 부위부터 열 수 있음
 const CREDIT={n:0, cut:10, hurt:5, lose:80, win:30, draw:50, cuts:0, hurts:0}, SP={n:0, per:3}, SKILL_COST={1:1};   // 82 크레딧 (임시 값 — 바꾸기 쉽게): 상대 부위 자름 +10 · 내 부위 잘림 −5 · 라운드 지면 +80 · 이기면 +30 · 비기면 +50 (나중에 상점 부품용)
 // 83 스킬 포인트: 스킬은 따로 — AI 대전 라운드 전마다 3개 (그 경기 안에서 모아 둠) · 1단계 스킬 하나 = 1개 · 새 경기면 스킬·포인트 처음부터
-function saveProgress(){ try{ localStorage.setItem('scrapex.save',JSON.stringify({credit:CREDIT.n})); }catch(_){} }   // 이 기기·브라우저에 저장 (스킬은 경기마다 처음부터라 저장 안 함)
-function loadProgress(){ try{ const d=JSON.parse(localStorage.getItem('scrapex.save')||'null'); if(!d) return; CREDIT.n=Math.max(0,d.credit|0); }catch(_){} }
-function creditAdd(d){ CREDIT.n=Math.max(0,CREDIT.n+d); saveProgress(); creditUI(); }
+function creditAdd(d){ CREDIT.n=Math.max(0,CREDIT.n+d); creditUI(); }   // 85: 크레딧도 경기마다 처음부터라 저장 안 함
 function creditUI(){ for(const id of ['shopCred','gearCred']){ const e=document.getElementById(id); if(e) e.textContent=CREDIT.n+' 크레딧'; } const s=document.getElementById('gearSP'); if(s) s.textContent=SP.n+' 스킬 포인트'; }
-loadProgress();
 function skillReset(){ for(const k in SKILL) SKILL[k]=0; SP.n=0; const b=GEAR.bot; if(!b) return;   // 83: 새 경기 — 스킬·포인트 처음부터 (정비 화면 로봇에 붙은 보강 판도 뗌)
   for(let i=b.plates.length-1;i>=0;i--){ const pl=b.plates[i]; if(!pl.userData.reinforce) continue; b.plates.splice(i,1); if(pl.parent) pl.parent.remove(pl);
     const gone=new Set(); pl.traverse(o=>{ if(o.isMesh){ gone.add(o); o.geometry.dispose(); } }); for(const q in GEAR.parts) GEAR.parts[q]=GEAR.parts[q].filter(o=>!gone.has(o)); }
