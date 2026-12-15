@@ -10,6 +10,7 @@ const r=await page.evaluate((process_sk)=>{ const T=window.__T, THREE=T.THREE, C
   const FA=fc(A), FB=fc(B); let best={d:0};
   const test=(tag,i)=>{ R.root.updateMatrixWorld(true); for(const [P,Q,FQ,dir] of [[B,A,FA,'아래팔점→위팔판'],[A,B,FB,'위팔점→아래팔판']]){ const inv=new THREE.Matrix4().copy(Q.matrixWorld).invert();
     for(const h of P.userData.hull){ const w=h.clone().applyMatrix4(P.matrixWorld), q=w.clone().applyMatrix4(inv); let mx=-1e9; for(const [n,d] of FQ){ mx=Math.max(mx,n.dot(q)-d); } if(mx<0&&-mx>best.d){ best.dir=dir; const ul=N.upperArmR.worldToLocal(w.clone()); best={d:-mx, tag, i, ua:ul.toArray().map(v=>+v.toFixed(3)), fa:N.forearmR.rotation.toArray().slice(0,3).map(v=>+v.toFixed(2)), ec:N.elbowR.rotation.toArray().slice(0,3).map(v=>+v.toFixed(2)), dir:best.dir}; } } } };
-  for(let i=0;i<60;i++){ T.frame(1/60); test('서기',i); } C.my=1; for(let i=0;i<60;i++){ T.frame(1/60); test('걷기',i); } C.my=0; C.crouch=true; for(let i=0;i<60;i++){ T.frame(1/60); test('앉기',i); } C.atkQ={x:0,y:-1}; for(let i=0;i<50;i++){ T.frame(1/60); test('CLD',i); }
+  const st=(n,tag)=>{ for(let i=0;i<n;i++){ T.frame(1/60); test(tag,i); } };
+  st(60,'서기'); C.my=1; st(60,'걷기'); C.run=true; st(90,'달리기'); C.run=false; C.my=-1; st(60,'뒤로'); C.my=0; C.mx=1; st(50,'옆'); C.mx=-1; st(50,'옆'); C.mx=0; C.crouch=true; C.my=1; st(60,'앉아 걷기'); C.my=0; st(60,'앉기'); C.atkQ={x:0,y:-1}; st(50,'CLD');
   return best; }, (process.env.SKILLS||'armR').split(','));
 console.log(JSON.stringify(r)); await browser.close();
