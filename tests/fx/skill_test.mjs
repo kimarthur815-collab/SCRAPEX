@@ -8,12 +8,13 @@ await page.goto('file://'+FILE+'?test'); await page.waitForFunction(() => window
 const run=n=>page.evaluate(n=>{ const T=window.__T; T.setRender(true); for(let i=0;i<n;i++) T.frame(1/60); },n);
 // 무게 기준: 스킬 없는 내 로봇
 const w0=await page.evaluate(()=>{ const T=window.__T; T.setRender(false); T.startPractice(); return {full:T.robot.wt.full, M:T.robot.wt.M, plates:T.robot.plates.length}; });
+await page.evaluate(n=>{ window.__T.CREDIT.n=n; },100*PARTS.length);   // 82: 스킬은 크레딧으로 — 고를 부위 값만큼만 줌 (마지막 다른 부위는 모자라야 함)
 await page.evaluate(()=>window.__T.showMenu()); await page.click('#mMain button[data-go="shop"]'); await run(3); await page.click('#shopNext'); await run(3);
 for(const k of [...PARTS, OTHER]){ await page.evaluate(k=>window.__T.gearSelect(k),k); await run(30); await page.click('.gpTabs button[data-t="skill"]');
   const before=await page.evaluate(()=>({txt:document.getElementById('gpOpen').textContent, dis:document.getElementById('gpOpen').disabled, n:window.__T.GEAR.bot.plates.length}));
   if(!before.dis) await page.click('#gpOpen'); await run(10);
-  const after=await page.evaluate(k=>({txt:document.getElementById('gpOpen').textContent, lv:window.__T.SKILL[k], n:window.__T.GEAR.bot.plates.length, parts:window.__T.GEAR.parts[k].length}),k);
-  console.log(k, 'button', before.txt, '→', after.txt, '| level', after.lv, '| gear plates', before.n, '→', after.n, '| part meshes', after.parts); }
+  const after=await page.evaluate(k=>({txt:document.getElementById('gpOpen').textContent, lv:window.__T.SKILL[k], n:window.__T.GEAR.bot.plates.length, parts:window.__T.GEAR.parts[k].length, cr:window.__T.CREDIT.n, badge:document.getElementById('gearCred').textContent}),k);
+  console.log(k, 'button', before.txt, '→', after.txt, '| level', after.lv, '| gear plates', before.n, '→', after.n, '| part meshes', after.parts, '| credit', after.cr, after.badge); }
 // 연습 시작: 내 로봇에 붙었나 · 무게 그대로
 const r=await page.evaluate(()=>{ const T=window.__T; T.setRender(false); document.getElementById('gearX').click(); document.getElementById('shopX').click(); T.startPractice(); for(let i=0;i<240;i++) T.frame(1/60);
   const R=T.robot, ex=R.plates.filter(p=>p.userData.reinforce).map(p=>p.userData.name); return {plates:R.plates.length, extra:ex, full:R.wt.full, M:R.wt.M, reinf:Object.keys(R.reinf||{})}; });
