@@ -87,9 +87,12 @@ body.gear #toast{z-index:30}
 #gearPanel:not([hidden])~.wal,#gearPanel:not([hidden])~#gearGo{right:calc(26px + var(--sar) + min(38%,340px))}   /* 부위 창이 열리면 그 왼쪽 */
 #gearGo{display:none;position:absolute;right:calc(14px + var(--sar));bottom:calc(16px + var(--sab));appearance:none;font:inherit;font-size:15px;font-weight:750;padding:10px 18px;border-radius:12px;cursor:pointer;border:1px solid rgba(120,210,255,.8);background:rgba(20,90,150,.92);color:#fff;box-shadow:0 0 14px rgba(76,195,255,.45)}   /* 83: 라운드 전 정비 → 시작 */
 #gearOv.prep #gearGo{display:block}
-#gearOv.prep #gearX{display:none}
-#gearOv.prep #gearAll{left:calc(12px + var(--sal))}
-#gearOv.prep #gearHint{right:auto;bottom:auto;left:calc(16px + var(--sal));top:calc(24px + var(--sat));text-align:left}   /* 라운드 전엔 '← 상점'이 없어서 그 자리 (아래 왼쪽은 칼 거치대) */
+#gearOv.prep #gearHint{right:auto;bottom:auto;left:calc(108px + var(--sal));top:calc(24px + var(--sat));text-align:left}   /* 라운드 사이: '← 상점' 옆 (아래 오른쪽은 시작 버튼 · 아래 왼쪽은 칼 거치대) */
+#gearOv.prep.first #gearX{display:none}   /* 86: 첫 라운드 전엔 스킬트리만 (상점 없음) */
+#gearOv.prep.first #gearAll{left:calc(12px + var(--sal))}
+#gearOv.prep.first #gearHint{left:calc(16px + var(--sal))}
+#shopOv.prep #shopX{display:none}   /* 86: 경기 중 상점에선 메뉴로 못 나감 */
+.narrow #gearOv.prep:not(.first) #gearHint{left:calc(16px + var(--sal));top:calc(104px + var(--sat))}   /* 작은 폰: '← 상점' 아래 · 알림보다 아래 (옆에 두면 로봇 머리에 닿음) */
 #gearOv{position:fixed;inset:0;z-index:25}
 #gearOv[hidden]{display:none}
 #gearTouch{position:absolute;inset:0;touch-action:none}
@@ -4587,7 +4590,7 @@ function hud(){ const on=GAME.mode==='ai'; hudEl.hidden=!on; document.body.class
   document.getElementById('hMe').innerHTML=pip(GAME.wins[0],'#6aa8ff'); document.getElementById('hAi').innerHTML=pip(GAME.wins[1],col); }
 function showMenu(){ menuEl.hidden=false; mMain.hidden=false; mDiff.hidden=true; overEl.hidden=true; PAUSED=true; if(locked()) document.exitPointerLock(); keys.clear(); padSet(0,0); }
 function startPractice(){ menuEl.hidden=true; overEl.hidden=true; PAUSED=false; GAME.mode='practice'; GAME.state='idle'; GAME.slow=1; CTL.yaw=0; CTL.pitch=CAM_P0; resetAll(); setView('play'); hud(); }
-function startMatch(diff){ menuEl.hidden=true; overEl.hidden=true; PAUSED=false; GAME.mode='ai'; GAME.diff=diff; GAME.round=0; GAME.wins=[0,0]; CREDIT.n=0; skillReset(); preRound(); }   // 85: 크레딧도 새 경기면 0부터
+function startMatch(diff){ menuEl.hidden=true; overEl.hidden=true; PAUSED=false; GAME.mode='ai'; GAME.diff=diff; GAME.round=0; GAME.wins=[0,0]; CREDIT.n=0; skillReset(); preRound(true); }   // 85: 크레딧도 새 경기면 0부터
 function startRound(){ CREDIT.cuts=CREDIT.hurts=0; GAME.paid=false; GAME.dn=[0,0]; GAME.round++; GAME.state='intro'; GAME.t=0; GAME.slow=1; GAME.res=null; CTL.yaw=0; CTL.pitch=CAM_P0; resetAll(); setView('play'); hud(); banner(`${GAME.round}라운드`,'',1.5); }
 function downOf(Rb){ // 재기불능인가 (이유를 돌려줌): 칼을 놓침 · 칼을 쥘 팔이 없음 (팔다리가 다 없으면 이것도)
   if(!Rb) return '로봇 없음'; if(!Rb.motion.armsLive().length) return Rb.motion.legMode()==='none'?'팔다리가 다 없어요':'칼을 쥘 팔이 없어요';
@@ -4965,12 +4968,14 @@ gearTouch.addEventListener('pointerup',e=>{ if(!GDRAG||e.pointerId!==GDRAG.id) r
 gearTouch.addEventListener('pointercancel',()=>{ GDRAG=null; });
 function gearPick(x,y){ const rc=new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x/vwW()*2-1,-(y/vwH()*2-1)),GEAR.cam);
   const all=[]; for(const k in GEAR.parts) all.push(...GEAR.parts[k]); const h=rc.intersectObjects(all,false)[0]; gearSelect(h?gearPartOf(h.object):null); }
-document.getElementById('shopNext').onclick=openGear;
+document.getElementById('shopNext').onclick=()=>prepGear();
 document.getElementById('gearX').onclick=closeGear;
-function preRound(){ SP.n+=SP.per; GAME.state='prep'; GAME.t=0; if(locked()) document.exitPointerLock();   // 83: 라운드 전마다 스킬 포인트 3개 → 정비 화면에서 열고 시작
+function preRound(first=false){ SP.n+=SP.per; GAME.state='prep'; GAME.t=0; GAME.spNew=true; if(locked()) document.exitPointerLock();   // 83: 라운드 전마다 스킬 포인트 3개 · 86: 라운드가 끝나면 상점 → 스킬트리 (첫 라운드 전엔 스킬트리만)
   if(GAME.prepAuto){ startRound(); return; }
-  gearOv.classList.add('prep'); document.getElementById('gearGo').textContent=`${GAME.round+1}라운드 시작 →`; GEAR.tab='skill'; openGear(); toast(`스킬 포인트 +${SP.per} · 부위를 눌러 스킬을 열어요`,2600); }
-function gearStart(){ gearOv.classList.remove('prep'); GEAR.on=false; gearOv.hidden=true; document.body.classList.remove('gear'); startRound(); }   // '○라운드 시작'
+  gearOv.classList.add('prep'); gearOv.classList.toggle('first',first); shopOv.classList.add('prep'); document.getElementById('gearGo').textContent=`${GAME.round+1}라운드 시작 →`; GEAR.tab='skill';
+  if(first) prepGear(); else openShop(); }
+function prepGear(){ openGear(); if(GAME.state==='prep'&&GAME.spNew){ GAME.spNew=false; toast(`스킬 포인트 +${SP.per} · 부위를 눌러 스킬을 열어요`,2600); } }   // 상점 '다음 →' · 첫 라운드 전 (스킬 포인트 알림은 한 번만)
+function gearStart(){ gearOv.classList.remove('prep','first'); shopOv.classList.remove('prep'); GEAR.on=false; gearOv.hidden=true; document.body.classList.remove('gear'); PAUSED=false; startRound(); }   // '○라운드 시작' (상점이 멈춰 둔 것도 풂)
 document.getElementById('gearGo').onclick=gearStart;
 gearAll.onclick=()=>gearSelect(null);
 for(const b of document.querySelectorAll('.gpTabs button')) b.onclick=()=>gearTab(b.dataset.t);
