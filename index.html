@@ -74,6 +74,33 @@ body.ai #dumSw,body.ai #top{display:none}
 #poseOv[hidden]{display:none}
 #poseOv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.shop>*:not(canvas):not(#shopOv){display:none!important}   /* 상점: 게임 버튼들은 숨김 */
+body.gear>*:not(canvas):not(#gearOv){display:none!important}   /* 정비 화면: 게임 버튼들은 숨김 */
+#shopNext{position:absolute;right:calc(14px + var(--sar));bottom:calc(16px + var(--sab));pointer-events:auto;appearance:none;border:0;background:#2b2f36;color:#fff;font:inherit;font-size:15px;font-weight:700;padding:10px 18px;border-radius:12px;cursor:pointer}
+#gearOv{position:fixed;inset:0;z-index:25}
+#gearOv[hidden]{display:none}
+#gearTouch{position:absolute;inset:0;touch-action:none}
+#gearX,#gearAll{position:absolute;top:calc(16px + var(--sat));appearance:none;font:inherit;font-size:14px;font-weight:650;padding:8px 14px;border-radius:10px;cursor:pointer}
+#gearX{left:calc(12px + var(--sal))}
+#gearAll{left:calc(104px + var(--sal))}
+#gearAll[hidden]{display:none}
+#gearHint{position:absolute;right:calc(16px + var(--sar));bottom:calc(16px + var(--sab));text-align:right;font-size:14px;pointer-events:none}   /* 오른쪽 아래: 로봇·받침대와 안 겹침 */
+#gearPanel{position:absolute;top:calc(14px + var(--sat));right:calc(14px + var(--sar));bottom:calc(14px + var(--sab));width:min(38%,340px);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+#gearPanel[hidden]{display:none}
+#gpName{font-size:20px;font-weight:800}
+.gpTabs{display:flex;gap:6px}
+.gpTabs button{flex:1;appearance:none;border:0;background:none;font:inherit;font-size:15px;font-weight:700;padding:7px 0;cursor:pointer;border-bottom:3px solid transparent}
+#gpBody{flex:1;overflow:auto;min-height:0}
+#gpBody svg{display:block;width:100%;height:auto}
+.gpNote{font-size:12px;text-align:center;margin-top:4px}
+.gpGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.gpGrid div{aspect-ratio:1;border-radius:10px;border:2px dashed}
+#gearX,#gearAll{border:1px solid rgba(90,190,255,.5);background:rgba(8,24,44,.75);color:#cfe9ff}   /* 정비 화면: 어두운 설계도 느낌 */
+#gearOv #gearHint{color:#7fc4f0}
+#gearOv #gearPanel{background:rgba(6,20,38,.84);border:1px solid rgba(90,190,255,.45);box-shadow:inset 0 0 24px rgba(60,170,255,.18);color:#d6efff}
+.gpTabs button{color:#5f8fb3}
+.gpTabs button.on{color:#e6f6ff;border-bottom-color:#4cc3ff}
+.gpNote{color:#5f8fb3}
+.gpGrid div{border-color:rgba(90,190,255,.4);background:rgba(20,60,100,.25)}
 #shopOv{position:fixed;inset:0;z-index:25;pointer-events:none}
 #shopOv[hidden]{display:none}
 #shopX{position:absolute;left:calc(12px + var(--sal));top:calc(16px + var(--sat));pointer-events:auto;appearance:none;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.85);color:#2b2f36;font:inherit;font-size:14px;font-weight:650;padding:8px 14px;border-radius:10px;cursor:pointer}
@@ -104,7 +131,8 @@ body.shop>*:not(canvas):not(#shopOv){display:none!important}   /* 상점: 게임
  <div id="mDiff" hidden style="display:flex;flex-direction:column;gap:10px"><div class="lab">AI 난이도 · 3판 2선승 · 코어가 두동강 나면 짐</div>
   <button data-d="easy"><i style="background:#3fbf5f"></i>쉬움</button><button data-d="normal"><i style="background:#ff8a2a"></i>보통</button><button data-d="hard"><i style="background:#e0342e"></i>어려움</button><button class="back">뒤로</button></div>
 </div></div>
-<div id="shopOv" hidden><button id="shopX">← 돌아가기</button></div>
+<div id="shopOv" hidden><button id="shopX">← 돌아가기</button><button id="shopNext">다음 →</button></div>
+<div id="gearOv" hidden><div id="gearTouch"></div><button id="gearX">← 상점</button><button id="gearAll" hidden>전체 보기</button><div id="gearHint">부위를 눌러 보세요 · 끌면 돌아가요</div><div id="gearPanel" hidden><div id="gpName"></div><div class="gpTabs"><button data-t="skill" class="on">스킬</button><button data-t="part">부품</button></div><div id="gpBody"></div></div></div>
 <div id="poseOv" hidden><iframe id="poseFr" title="자세 만들기"></iframe><button id="poseX">← 게임으로</button></div>
 <div id="over" hidden><div class="mbox"><div class="ttl" id="oT"></div><div class="lab" id="oS"></div><button id="oAgain">다시 하기</button><button id="oMenu">메뉴로</button></div></div>
 <div id="ui">
@@ -4725,6 +4753,90 @@ function renderShop(){ const rp=composer.passes[0], a=vwW()/vwH(), bs=bloom.stre
 function openShop(){ if(!SHOP.scene) buildShop(); menuEl.hidden=true; PAUSED=true; SHOP.on=true; shopOv.hidden=false; document.body.classList.add('shop'); }
 const shopOv=document.getElementById('shopOv');
 document.getElementById('shopX').onclick=()=>{ SHOP.on=false; shopOv.hidden=true; document.body.classList.remove('shop'); showMenu(); };
+// ── 정비 화면 (74): 상점 '다음' → 어두운 설계도 느낌(빛나는 격자) 받침대 위 내 로봇 + 칼 거치대. 부위(머리·몸통·왼팔·오른팔·왼다리·오른다리·칼)를 누르면 그 부위가 확대되고 파랗게 빛나며 옆 창에 '스킬'·'부품' 탭 (내용은 나중에)
+const GEAR={on:false, scene:null, cam:null, bot:null, sel:null, tab:'skill', yaw:0, t:0, turn:null, parts:null, mats:null, acc:null,
+  look:new THREE.Vector3(), lookT:new THREE.Vector3(), dist:3.9, distT:3.9, off:0, offT:0, home:{look:[0,1.08,0], dist:3.9}, ped:0.1};
+const GEAR_NAME={head:'머리', body:'몸통', armL:'왼팔', armR:'오른팔', legL:'왼다리', legR:'오른다리', sword:'칼'}, _gb=new THREE.Box3(), _gc=new THREE.Color();
+function gearPartOf(o){ for(let n=o;n;n=n.parent) if(n.userData.gearPart) return n.userData.gearPart; return null; }
+function buildGear(){
+  const S=new THREE.Scene(), acc=new THREE.Color(0x4cc3ff);
+  S.background=new THREE.Color(0x07131f); S.environment=scene.environment; S.environmentIntensity=0.15; S.fog=new THREE.Fog(0x07131f,6,14);
+  S.add(new THREE.HemisphereLight(0x9fd2ff,0x08121c,0.4));
+  const key=new THREE.DirectionalLight(0xd2e8ff,1.0); key.position.set(-1.6,3.4,2.6); key.castShadow=true; key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-2,right:2,top:2.6,bottom:-0.6,near:0.5,far:10}); key.shadow.bias=-0.0006; S.add(key);
+  for(const [x,y,z,i] of [[1.8,2.4,-2.6,2.4],[-2.2,1.6,-2.2,1.1]]){ const rim=new THREE.DirectionalLight(0x4cc3ff,i); rim.position.set(x,y,z); S.add(rim); }   // 파란 뒤쪽 빛 둘
+  const mk=(geo,mat,x,y,z,par=S)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; par.add(m); return m; };
+  const glow=new THREE.MeshBasicMaterial({color:acc.clone().multiplyScalar(2.2)}), stone=new THREE.MeshStandardMaterial({color:0x101e2c, roughness:0.45, metalness:0.3});
+  // 바닥 + 바닥·뒤 벽에 빛나는 격자
+  const floor=mk(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x0a1724, roughness:0.7}),0,0,0); floor.rotation.x=-Math.PI/2; floor.castShadow=false;
+  for(const [rx,y,z,op] of [[0,0.002,0,0.55],[Math.PI/2,4,-3,0.35]]){ const gr=new THREE.GridHelper(16,64,0x2f8fd0,0x15466d); gr.rotation.x=rx; gr.position.set(0,y,z); gr.material.transparent=true; gr.material.opacity=op; S.add(gr); }
+  // 돌림판: 받침대 + 빛 고리 두 줄 + 로봇 (끌면 돌아감)
+  const turn=new THREE.Group(); S.add(turn);
+  mk(new THREE.CylinderGeometry(0.62,0.66,GEAR.ped,48),stone,0,GEAR.ped/2,0,turn);
+  for(const [r,w] of [[0.625,0.008],[0.45,0.004]]) mk(new THREE.TorusGeometry(r,w,8,96),glow,0,GEAR.ped+0.002,0,turn).rotation.x=Math.PI/2;
+  const bot=new Robot(0,{dummy:true}); scene.remove(bot.katana.g); scene.remove(bot.katana.fx.g); bot.root.position.y=GEAR.ped; turn.add(bot.root);
+  const N=bot.nodes; for(const [k,s] of [['L',1],['R',-1]]){ N['upperArm'+k].rotation.z+=s*0.2; N['forearm'+k].rotation.x=-0.18; }   // 팔을 조금 벌림 (부위 누르기 쉽게)
+  // 칼 거치대 (로봇 오른쪽 = 화면 왼쪽): 받침 + 기둥 + 컵, 칼날이 위로
+  const sw=new THREE.Group(); sw.position.set(-1.0,0,0.15); S.add(sw);
+  mk(new THREE.CylinderGeometry(0.17,0.19,0.05,32),stone,0,0.025,0,sw); mk(new THREE.CylinderGeometry(0.018,0.022,0.35,12),stone,0,0.225,0,sw); mk(new THREE.CylinderGeometry(0.032,0.028,0.06,16),stone,0,0.43,0,sw);
+  mk(new THREE.TorusGeometry(0.17,0.005,8,64),glow,0,0.051,0,sw).rotation.x=Math.PI/2;
+  const K=bot.katana.g; K.position.set(0,0,0); K.rotation.set(0,0,0); K.updateMatrixWorld(true); _gb.setFromObject(K); K.position.set(0,0.46-_gb.min.y-0.035,0); K.rotation.y=Math.PI/2; sw.add(K);   // 칼자루 끝이 컵에 꽂힘
+  // 부위 표시: 노드에 부위 이름 · 고를 때 빛낼 재질은 부위마다 따로 복사
+  const tag=(n,k)=>{ if(n) n.userData.gearPart=k; };
+  tag(N.hips,'body'); tag(N.spine,'body'); tag(N.chest,'body'); tag(N.neck,'head'); tag(N.head,'head'); K.userData.gearPart='sword';
+  for(const k of ['L','R']){ tag(N['shoulder'+k]||bot.root.getObjectByName('shoulder'+k),'arm'+k); tag(N['upperArm'+k],'arm'+k); tag(N['thigh'+k],'leg'+k); }
+  const parts={}, mats={}; for(const k in GEAR_NAME) parts[k]=[];
+  const grab=o=>{ if(!o.isMesh||!o.visible) return; const k=gearPartOf(o); if(!k) return; parts[k].push(o);
+    const one=m=>{ if(!m||!('emissive' in m)) return m; const id=k+'|'+m.uuid; if(!mats[id]){ const c=m.clone(); c.userData.e0=c.emissive.clone(); c.userData.ei0=c.emissiveIntensity; mats[id]=c; } return mats[id]; };
+    o.material=Array.isArray(o.material)?o.material.map(one):one(o.material); };
+  bot.root.traverse(grab); K.traverse(grab);
+  Object.assign(GEAR,{scene:S, bot, turn, parts, mats, acc, cam:new THREE.PerspectiveCamera(34,vwW()/vwH(),0.05,40), yaw:0, sel:null, off:0, offT:0, dist:GEAR.home.dist, distT:GEAR.home.dist});
+  GEAR.look.set(...GEAR.home.look); GEAR.lookT.copy(GEAR.look);
+}
+function gearSelect(k){ // 부위 고르기: 그 부위로 확대 + 옆 창 (k=null이면 전체 보기)
+  GEAR.sel=k||null; const P=document.getElementById('gearPanel');
+  if(!k){ GEAR.lookT.set(...GEAR.home.look); GEAR.distT=GEAR.home.dist; GEAR.offT=0; P.hidden=true; gearAll.hidden=true; gearHint.hidden=false; return; }
+  _gb.makeEmpty(); for(const m of GEAR.parts[k]) _gb.expandByObject(m); const sz=_gb.getSize(_mv[0]), r=Math.max(sz.x,sz.y,sz.z);
+  GEAR.distT=clamp(r*2.3+0.35,0.85,3.9); GEAR.offT=0.19;
+  document.getElementById('gpName').textContent=GEAR_NAME[k]; P.hidden=false; gearAll.hidden=false; gearHint.hidden=true; gearTab(GEAR.tab);
+}
+function gearTab(t){ // 옆 창 내용: 스킬(자리만 있는 트리, 다 잠김) / 부품(상점에서 산 부품 칸, 지금은 빔)
+  GEAR.tab=t; for(const b of document.querySelectorAll('.gpTabs button')) b.classList.toggle('on',b.dataset.t===t);
+  const B=document.getElementById('gpBody'), nm=GEAR_NAME[GEAR.sel]||'';
+  if(t==='skill'){ const line='rgba(76,195,255,.55)', fill='rgba(10,34,58,.9)', edge='#4cc3ff', lock='#6fb6e6', top='#9ee0ff';
+    const P=[[140,50],[80,148],[200,148],[44,246],[140,246],[236,246]], E=[[0,1],[0,2],[1,3],[1,4],[2,4],[2,5]];
+    let v='<svg viewBox="0 0 280 290">'; for(const [a,b] of E) v+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${line}" stroke-width="3"/>`;
+    P.forEach(([x,y],i)=>{ v+=`<circle cx="${x}" cy="${y}" r="26" fill="${fill}" stroke="${i?edge:top}" stroke-width="${i?2.5:3.5}" style="filter:drop-shadow(0 0 6px rgba(76,195,255,.6))"/>`
+      +`<rect x="${x-8}" y="${y-2}" width="16" height="13" rx="2.5" fill="${lock}"/><path d="M${x-5} ${y-2}v-4a5 5 0 0 1 10 0v4" fill="none" stroke="${lock}" stroke-width="2.5"/>`; });
+    [50,148,246].forEach((y,i)=>{ v+=`<text x="2" y="${y-32}" font-size="11" fill="${lock}">${i+1}단계</text>`; });
+    B.innerHTML=v+`</svg><div class="gpNote">${nm} 스킬은 나중에 정해요 (지금은 잠김)</div>`; }
+  else B.innerHTML=`<div class="gpGrid">${'<div></div>'.repeat(6)}</div><div class="gpNote">상점에서 산 ${nm} 부품이 여기에 나와요</div>`;
+}
+function gearStep(dt){ // 돌림판 · 카메라 따라가기(고른 부위 가운데로) · 고른 부위 숨쉬듯 빛남 · 가볍게 숨쉬기
+  const G=GEAR, t=(G.t+=dt), k=Math.min(1,dt*6); G.turn.rotation.y=G.yaw;
+  if(G.sel){ _gb.makeEmpty(); for(const m of G.parts[G.sel]) _gb.expandByObject(m); _gb.getCenter(G.lookT); }
+  G.look.lerp(G.lookT,k); G.dist+=(G.distT-G.dist)*k; G.off+=(G.offT-G.off)*k;
+  G.cam.position.set(G.look.x, G.look.y+G.dist*0.1, G.look.z+G.dist); G.cam.lookAt(G.look);
+  const e=0.25+0.12*Math.sin(t*4);
+  for(const id in G.mats){ const m=G.mats[id], on=G.sel&&id.startsWith(G.sel+'|'); if(on){ m.emissive.copy(G.acc); m.emissiveIntensity=e; } else { m.emissive.copy(m.userData.e0); m.emissiveIntensity=m.userData.ei0; } }
+  G.bot.nodes.chest.rotation.x=0.015*Math.sin(t*1.6);
+}
+function renderGear(){ const rp=composer.passes[0], c=GEAR.cam, W=vwW(), H=vwH(), bs=bloom.strength; c.aspect=W/H;
+  c.setViewOffset(W,H,W*GEAR.off,0,W,H);   // 옆 창이 열리면 화면을 왼쪽으로 밀어 부위가 창에 안 가리게
+  rp.scene=GEAR.scene; rp.camera=c; bloom.strength=0.55; composer.render(); rp.scene=scene; rp.camera=camera; bloom.strength=bs; }
+const gearOv=document.getElementById('gearOv'), gearTouch=document.getElementById('gearTouch'), gearAll=document.getElementById('gearAll'), gearHint=document.getElementById('gearHint');
+function openGear(){ if(!GEAR.scene) buildGear(); SHOP.on=false; shopOv.hidden=true; document.body.classList.remove('shop'); GEAR.on=true; gearOv.hidden=false; document.body.classList.add('gear'); gearSelect(null); }
+function closeGear(){ GEAR.on=false; gearOv.hidden=true; document.body.classList.remove('gear'); openShop(); }
+let GDRAG=null;   // 끌면 돌림판이 돌고, 거의 안 움직이고 떼면 그 자리 부위를 고름
+gearTouch.addEventListener('pointerdown',e=>{ const p=pt(e); GDRAG={id:e.pointerId, x:p.x, y:p.y, x0:p.x, y0:p.y, mv:0}; try{ gearTouch.setPointerCapture(e.pointerId); }catch(_){} });
+gearTouch.addEventListener('pointermove',e=>{ if(!GDRAG||e.pointerId!==GDRAG.id) return; const p=pt(e); GEAR.yaw+=(p.x-GDRAG.x)*0.009; GDRAG.x=p.x; GDRAG.y=p.y; GDRAG.mv=Math.max(GDRAG.mv,Math.hypot(p.x-GDRAG.x0,p.y-GDRAG.y0)); });
+gearTouch.addEventListener('pointerup',e=>{ if(!GDRAG||e.pointerId!==GDRAG.id) return; const g=GDRAG; GDRAG=null; if(g.mv<8) gearPick(g.x,g.y); });
+gearTouch.addEventListener('pointercancel',()=>{ GDRAG=null; });
+function gearPick(x,y){ const rc=new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x/vwW()*2-1,-(y/vwH()*2-1)),GEAR.cam);
+  const all=[]; for(const k in GEAR.parts) all.push(...GEAR.parts[k]); const h=rc.intersectObjects(all,false)[0]; gearSelect(h?gearPartOf(h.object):null); }
+document.getElementById('shopNext').onclick=openGear;
+document.getElementById('gearX').onclick=closeGear;
+gearAll.onclick=()=>gearSelect(null);
+for(const b of document.querySelectorAll('.gpTabs button')) b.onclick=()=>gearTab(b.dataset.t);
 document.getElementById('poseX').onclick=()=>{ poseE()?.setRender(false); poseOv.hidden=true; showMenu(); };   // 닫으면 자세 창은 그리기를 멈춤 (만든 자세는 그대로 남음)
 mMain.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.dataset.go==='ai'){ mMain.hidden=true; mDiff.hidden=false; } else if(b.dataset.go==='pose') openPose(); else if(b.dataset.go==='shop') openShop(); else startPractice(); });
 mDiff.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.classList.contains('back')){ mDiff.hidden=true; mMain.hidden=false; } else startMatch(b.dataset.d); });
@@ -5097,7 +5209,8 @@ BF.parts=bfBuild(robot);   // 몸 모양 칸 (모든 로봇 공용)
   tmp.position.set(0,-5,0); scene.add(tmp); renderer.compile(scene,camera); scene.remove(tmp);
 }
 function frame(dt){
-  dt=Math.min(dt,1/30); if(SHOP.on){ shopStep(dt); if(RENDER) renderShop(); return; }   // 상점: 게임은 멈추고 상점만 그림
+  dt=Math.min(dt,1/30); if(GEAR.on){ gearStep(dt); if(RENDER) renderGear(); return; }   // 정비 화면 (74)
+  if(SHOP.on){ shopStep(dt); if(RENDER) renderShop(); return; }   // 상점: 게임은 멈추고 상점만 그림
   if(PAUSED){ if(RENDER&&poseOv.hidden) composer.render(); return; }   // 자세 만들기 창이 덮고 있을 땐 게임 화면을 그리지 않음 (폰이 버벅이지 않게)
   const rdt=dt; dt*=GAME.slow; if(HSTOP>0){ HSTOP-=rdt; dt*=0.06; } CLOCK.now+=dt; UI_T+=rdt; if(bannerEnd&&UI_T>bannerEnd){ bannerEl.classList.remove('show'); bannerEnd=0; }   // HSTOP: 강공격 맞은 순간 멈칫
   readInput();
@@ -5132,7 +5245,7 @@ window.__T={ ready:true, THREE, frame, BF, bfBuild, bfLive, bfDeep, bodyContact,
   setCam(p,t){ camera.position.set(...p); controls.target.set(...t); controls.update(); },
   ctl:CTL, sparks, smoke, sparkLight, heat, bloom, composer, renderer, setRender(b){ RENDER=b; }, render(){ composer.render(); }, setView, get motion(){ return robot.motion; }, get core(){ return robot.core; }, STAM, KATK, KMOVE, CLOCK, get dummy(){ return dummy; }, spawnDummy, setDummy(b){ DUMMY_ON=b; if(!b) removeDummy(); },
   cutDummy(name,ly,d){ if(!dummy) return 'none'; const n=dummy.nodes[name]; dummy.root.updateMatrixWorld(true); const p=n.localToWorld(new THREE.Vector3(0,ly,0)), dir=new THREE.Vector3(...d).normalize(); const rc=new THREE.Raycaster(p.clone().addScaledVector(dir,-0.7),dir); const h=rc.intersectObjects(dummy.hittables(),false)[0]; if(!h) return 'miss'; hitDummy(()=>sliceAt(h.object,h.point,dir)); return h.object.userData.kind; }, WEIGHT, makeKatana, KAT, KBACK, KHOLD, KDRAW, KRISE, setCamIdx(i){ camIdx=i; }, rig,
-  SHOP, openShop, renderShop, shopStep,
+  SHOP, openShop, renderShop, shopStep, GEAR, openGear, closeGear, gearSelect, gearTab, gearPick, renderGear, gearStep,
   setMode(m){ mode=m; }, gash, GAME, AI_DIFF, startMatch, startPractice, startRound, showMenu, showDiff(){ mMain.hidden=true; mDiff.hidden=false; }, get PLAI(){ return PLAI; }, aiPlayer(d){ PLAI_D=d; PLAI=d?new Brain(robot,d,()=>dummy):null; }, swordHits, setHead(h){ HEAD=h; document.querySelectorAll('#heads button').forEach(x=>x.classList.toggle('on',x.dataset.h===h)); resetAll(); } };
 </script>
 </body>
