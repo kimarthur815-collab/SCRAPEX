@@ -4463,7 +4463,7 @@ function readInput(){
   if(view==='play'){ if(keys.has('KeyD')) x+=1; if(keys.has('KeyA')) x-=1; if(keys.has('KeyW')) y+=1; if(keys.has('KeyS')) y-=1; x+=PAD.x; y+=PAD.y; }
   x=clamp(x,-1,1); y=clamp(y,-1,1); const l=Math.hypot(x,y); if(l>1){ x/=l; y/=l; }
   if(!x&&!y) RUN.on=false;   // 방향을 다 놓으면 달리기 끝
-  CTL.mx=x; CTL.my=y; CTL.live=view==='play'&&(GAME.mode!=='ai'||GAME.state==='fight'); CTL.run=RUN.on; CTL.blk=view==='play'&&(keys.has('KeyK')||BLK_BTN);   // K·막기 버튼: 누르고 있는 동안 막기
+  CTL.mx=x; CTL.my=y; CTL.live=view==='play'&&(GAME.mode!=='ai'||GAME.state==='fight'); CTL.run=RUN.on; CTL.blk=view==='play'&&(keys.has('KeyK')||BLK_BTN||MBLK);   // K·막기 버튼·우클릭: 누르고 있는 동안 막기
   CTL.chg=!!ATKH&&CLOCK.now-ATKH.t>=KSTR.tap;   // 0.22초 넘게 누르고 있으면 강공격 모으기
   CTL.crouch=view==='play'&&(keys.has('ControlLeft')||keys.has('ControlRight')||keys.has('KeyC')||CROUCH_T);   // 앉기: Ctrl(또는 C) 누르고 있는 동안 · 폰은 방향 버튼 가운데를 누를 때마다 앉기/일어서기   // AI 대전: 라운드 사이엔 조종 안 됨
 }
@@ -4488,18 +4488,26 @@ function atkDown(){ if(!ATKH) ATKH={t:CLOCK.now, D:atkDir()}; }   // H · 공격
 function atkUp(){ if(!ATKH) return; const h=ATKH; ATKH=null; if(CTL.chg){ CTL.chg=false; CTL.chgRel=true; } else CTL.atkQ=h.D; }
 addEventListener('keyup',e=>{ keys.delete(e.code); if(e.code==='KeyH') atkUp(); });
 addEventListener('beforeunload',e=>{ if(!TEST&&view==='play'&&menuEl.hidden&&(keys.has('ControlLeft')||keys.has('ControlRight'))){ e.preventDefault(); e.returnValue=''; } });   // 앉아서(Ctrl) 앞으로 걷다 Ctrl+W로 탭이 닫히지 않게 확인창
-addEventListener('blur',()=>{ keys.clear(); padSet(0,0); BLK_BTN=false; ATKH=null; });
+addEventListener('blur',()=>{ keys.clear(); padSet(0,0); BLK_BTN=false; ATKH=null; MBLK=false; MATK=null; });
+// 88: 좌클릭 공격 (짧게: 약한 공격 · 꾹: 강공격 모으기 → 떼면 벰) · 우클릭 막기 (누르고 있는 동안) — 마우스가 잠겼을 때. 첫 클릭은 잠금만.
+// 잠금이 안 되는 곳(끌어서 시점 돌리기)에선 끌지 않고 누른 왼쪽만 공격, 8px 넘게 끌면 그 공격은 취소. mousedown을 쓰는 건 한 버튼을 누른 채 다른 버튼을 눌러도 오게 하려고.
+let MBLK=false, MATK=null;
+cv.addEventListener('mousedown',e=>{ if(view!=='play') return;
+  if(e.button===0){ if(!locked()&&!lockFail&&!TEST) return; atkDown(); MATK={mv:0}; }
+  else if(e.button===2) MBLK=true; });
+document.addEventListener('mouseup',e=>{ if(e.button===0&&MATK){ const m=MATK; MATK=null; if(!m.cancel) atkUp(); } else if(e.button===2) MBLK=false; });
 cv.addEventListener('pointerdown',e=>{
   if(view!=='play') return;
   if(e.pointerType==='mouse'){ if(!locked()&&!lockFail&&!TEST){ try{ const pr=cv.requestPointerLock(); if(pr&&pr.catch) pr.catch(()=>{ lockFail=true; updateHint(); }); }catch(err){ lockFail=true; updateHint(); } } }
   else if(!document.body.classList.contains('touch')){ document.body.classList.add('touch'); updateHint(); }
   drags.set(e.pointerId,pt(e));
 });
-addEventListener('pointermove',e=>{ const d=drags.get(e.pointerId); if(!d) return; const p=pt(e), dx=p.x-d.x, dy=p.y-d.y; d.x=p.x; d.y=p.y; if(view!=='play'||locked()) return; const k=e.pointerType==='mouse'?0.0045:0.0062; turnView(dx*k,dy*k); });
+addEventListener('pointermove',e=>{ const d=drags.get(e.pointerId); if(!d) return; const p=pt(e), dx=p.x-d.x, dy=p.y-d.y; d.x=p.x; d.y=p.y; if(view!=='play'||locked()) return; if(MATK&&!MATK.cancel&&e.pointerType==='mouse'&&(MATK.mv+=Math.abs(dx)+Math.abs(dy))>8){ MATK.cancel=true; ATKH=null; }   // 끌면 시점 돌리기 → 그 좌클릭 공격은 취소
+  const k=e.pointerType==='mouse'?0.0045:0.0062; turnView(dx*k,dy*k); });
 const endDrag=e=>drags.delete(e.pointerId);
 addEventListener('pointerup',endDrag); addEventListener('pointercancel',endDrag);
 document.addEventListener('mousemove',e=>{ if(view==='play'&&locked()) turnView(e.movementX*0.0022,e.movementY*0.0022); });
-document.addEventListener('pointerlockchange',()=>updateHint());
+document.addEventListener('pointerlockchange',()=>{ if(!locked()){ MBLK=false; if(MATK){ MATK=null; ATKH=null; } } updateHint(); });   // 잠금이 풀리면 누르던 것 놓기
 document.addEventListener('pointerlockerror',()=>{ lockFail=true; updateHint(); });
 addEventListener('contextmenu',e=>{ if(view==='play') e.preventDefault(); });
 const pad=document.getElementById('pad'), padI={u:pad.querySelector('.u'),d:pad.querySelector('.d'),l:pad.querySelector('.l'),r:pad.querySelector('.r')}, padC=pad.querySelector('.c');
@@ -4531,9 +4539,9 @@ const subEl=document.getElementById('sub'), keysEl=document.getElementById('keys
 function updateHint(){
   const touch=document.body.classList.contains('touch');
   if(view==='play'){
-    subEl.textContent=touch?'방향 버튼: 이동 (두 번 꾹: 달리기) · 빈 곳 드래그: 시점 · 점프 · 공격: 누른 방향 쪽으로 벰 · 막기: 누르고 있기 · 방향 버튼 가운데: 앉기':'W A S D: 이동 (두 번 꾹: 달리기) · 마우스: 시점 · Space: 점프 · H: 공격 (누른 방향 쪽으로 벰) · K: 막기 · Ctrl(C): 앉기 · R: 연습 로봇 새로';
+    subEl.textContent=touch?'방향 버튼: 이동 (두 번 꾹: 달리기) · 빈 곳 드래그: 시점 · 점프 · 공격: 누른 방향 쪽으로 벰 · 막기: 누르고 있기 · 방향 버튼 가운데: 앉기':'W A S D: 이동 (두 번 꾹: 달리기) · 마우스: 시점 · Space: 점프 · 좌클릭(H): 공격 (누른 방향 쪽으로 벰, 꾹: 강공격) · 우클릭(K): 막기 · Ctrl(C): 앉기 · R: 연습 로봇 새로';
     const tail=GAME.mode==='ai'?' · <b>Esc</b> 메뉴':' · <b>R</b> 연습 로봇 새로';   // AI 대전에선 연습 로봇 대신 메뉴
-    keysEl.style.display=locked()?'none':''; keysEl.innerHTML=(lockFail?'드래그로 시점을 돌려요 · <b>W A S D</b> 이동 · <b>Space</b> 점프 · <b>H</b> 공격 · <b>K</b> 막기 · <b>Ctrl</b> 앉기':'화면을 <b>클릭</b>하면 마우스로 시점을 돌려요 · <b>W A S D</b> 이동 (두 번 꾹 누르면 달리기) · <b>Space</b> 점프 · <b>H</b> 공격 · <b>K</b> 막기 · <b>Ctrl</b>(또는 <b>C</b>) 앉기 (누르고 있기)')+tail;
+    keysEl.style.display=locked()?'none':''; keysEl.innerHTML=(lockFail?'드래그로 시점을 돌려요 · <b>W A S D</b> 이동 · <b>Space</b> 점프 · 끌지 않고 <b>좌클릭</b> 공격 · <b>우클릭</b> 막기 · <b>Ctrl</b> 앉기':'화면을 <b>클릭</b>하면 마우스로 시점을 돌려요 · <b>W A S D</b> 이동 (두 번 꾹 누르면 달리기) · <b>Space</b> 점프 · <b>좌클릭</b> 공격 (꾹: 강공격) · <b>우클릭</b> 막기 · <b>Ctrl</b>(또는 <b>C</b>) 앉기 (누르고 있기)')+tail;
   } else subEl.textContent='드래그: 돌려보기 · 휠/두 손가락: 확대·이동';
 }
 function setView(v){

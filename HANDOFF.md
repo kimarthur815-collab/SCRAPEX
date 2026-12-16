@@ -1,11 +1,11 @@
-# 로봇 칼싸움 (SCRAPEX) — 인수인계 (2026-12-15, 87까지)
+# 로봇 칼싸움 (SCRAPEX) — 인수인계 (2026-12-16, 88까지)
 
 ## 0. 새 대화에서 처음 보낼 말 (복사해서 붙여넣기)
 
 > 첨부한 scrapex_handoff.zip은 내가 만들고 있는 폰·PC용 HTML 3D 로봇 칼싸움 게임이야 (GitHub 저장소 kimarthur815-collab/SCRAPEX 와 같은 내용). 압축을 풀고 HANDOFF.md를 먼저 끝까지 읽어 줘. 거기 적힌 내 작업 규칙대로 이어서 해 줘. 게임은 index.html(+ 같은 폴더의 pose.html · manifest.json)이야. 이 계정엔 예전 아티팩트가 없으니까 「로봇 칼싸움」 아티팩트를 새로 만들어서 세 파일을 다 올려 줘. 저장소를 연결할 수 있으면 저장소에도 올려 주고, 안 되면 바뀐 파일을 나한테 줘. 다음 할 일은 HANDOFF.md '6. 남은 일' 1번 효과음이야. 소리 파일은 내가 보낼게.
 
 - 다른 계정이라 Claude 기억(메모리)이 없음 → 이 문서의 '2. 사용자 작업 규칙'이 전부.
-- 예전 아티팩트(claude.ai의 「로봇 칼싸움」)는 옛 계정 것이라 새 계정은 고칠 수 없음 → 새로 만들고 번호는 이어서(88부터).
+- 예전 아티팩트(claude.ai의 「로봇 칼싸움」)는 옛 계정 것이라 새 계정은 고칠 수 없음 → 새로 만들고 번호는 이어서(89부터).
 
 ---
 
@@ -19,7 +19,7 @@
 - **메뉴**: AI 대전(난이도 고르기) · 연습(주황 연습 로봇) · 자세 만들기 · 상점(65) → 상점 '다음 →' → 정비 화면(74).
 - **AI 대전 흐름 (83~86)**: 첫 라운드 전엔 스킬트리(정비 화면)만 → '1라운드 시작'. 라운드가 끝나면(이김·짐·비김) 상점 → '다음' → 스킬트리 → '○라운드 시작'. 경기 중 상점엔 '← 돌아가기'(메뉴) 없음, 스킬트리 '← 상점'으로는 돌아감.
 - **돈 두 가지 (82~85)**: **크레딧**(노란 동그라미) — AI 대전에서만, 상대 부위 자름 +10 · 내 부위 잘림 −5 · 라운드 지면 +80 · 이기면 +30 · 비기면 +50 (숫자는 임시, 라운드 끝에 한꺼번에), 나중에 상점 부품용. **스킬 포인트**(파란 마름모) — 라운드 전마다 +3, 1단계 스킬 하나 = 1, 안 쓰면 그 경기 안에서 모아 둠. **둘 다 경기마다 0부터, 저장 안 함.** 연 스킬도 새 경기면 처음부터(연습은 마지막 경기 스킬 그대로).
-- **조작 (PC)**: W A S D 이동(두 번 꾹 누르면 달리기) · 마우스 시점 · Space 점프 · H 공격(누른 방향 쪽으로 벰, 꾹 누르면 강공격 모으기 → 놓으면 벰) · K 막기 · Ctrl(또는 C) 앉기(놓친 칼 위에서 앉으면 주움) · R 연습 로봇 새로 · Esc 메뉴(AI 대전).
+- **조작 (PC)**: W A S D 이동(두 번 꾹 누르면 달리기) · 마우스 시점(첫 클릭으로 마우스 잠금) · Space 점프 · **좌클릭**(또는 H) 공격(누른 방향 쪽으로 벰, 꾹 누르면 강공격 모으기 → 놓으면 벰) · **우클릭**(또는 K) 막기(누르고 있는 동안, 88) — 마우스 잠금이 안 되는 곳에선 끌어서 시점, 끌지 않고 누른 좌클릭만 공격 · Ctrl(또는 C) 앉기(놓친 칼 위에서 앉으면 주움) · R 연습 로봇 새로 · Esc 메뉴(AI 대전).
 - **조작 (폰)**: 방향 버튼 이동(두 번 꾹: 달리기) · 빈 곳 드래그로 시점 · 점프/공격/막기 버튼 · 방향 버튼 가운데로 앉기.
 - **폰 가로 (52)**: 폰을 세로로 들면 화면 전체(메뉴·버튼 포함)를 시계 방향으로 90° 돌려 보여 줌 → 폰 윗부분을 왼쪽으로 돌려 가로로 들면 똑바로 보임 (자동 회전을 꺼 둬도 됨). PC·가로 폰은 그대로.
 - **전체화면 (53)**: 위쪽 '전체화면' 버튼으로 켜고 끔. 폰은 처음 화면을 누를 때 저절로 전체화면 + 가로 고정(되는 기기만). 아이폰 Safari는 전체화면 기능이 없어서 버튼을 누르면 "공유 → 홈 화면에 추가" 안내가 뜸 (홈 화면에서 열면 주소창 없이 전체화면, 버튼은 숨김). claude.ai 아티팩트 안에서는 전체화면이 막혀 있어서 안내만 뜸.
@@ -57,7 +57,7 @@
    - 정해지지 않은 건 만들기 전에 물어보기 (고를 수 있는 보기 + 추천 표시).
    - 예외: 사용자가 "나중 질문은 걍 니가 임의로 하고"라고 한 **예약 작업**에서만 스스로 정하고, 정한 것을 설명에 짧게 적음. 평소에는 꼭 물어보기.
 2. **"하나 할 때마다 간단하게 설명만 하고 보여줘"**
-   - 하나 끝날 때마다: 짧은 한국어 설명 + 아티팩트에 새 버전 올리기. 번호는 **88부터**.
+   - 하나 끝날 때마다: 짧은 한국어 설명 + 아티팩트에 새 버전 올리기. 번호는 **89부터**.
    - **영상(MP4)은 만들지 않기**: "만들고 영상으로 보여주는 거 토큰 많이 들면 하지마" → 지금은 영상 없이 설명 + 아티팩트만. 확인용 그림도 꼭 필요할 때만 조금.
 3. 코딩 지침: 코딩 전에 가정을 밝히고 모르면 질문 · 단순하게(요청하지 않은 기능 추가 금지) · 최소한으로 고치기(요청과 관련된 줄만) · 확인할 수 있는 목표를 세우고 실제로 확인.
 4. 한국어로, 쉬운 말로 답하기.
@@ -120,6 +120,7 @@
 | 85 | **5판 3선승** (사용자: "3라운드 이겨야 하게"): `WIN_N=3`, 위쪽 점 3개, 메뉴 글 '5판 3선승'. **크레딧도 경기마다 0부터** (사용자: "크레딧도 판마다 초기화") → 저장(`localStorage`) 없앰. 작은 폰(게임 화면 폭 760 미만, `html.narrow`)에선 위쪽 점수판을 왼쪽 위로 (원래도 667 폭에서 오른쪽 위 버튼과 겹쳤음) |
 | 86 | **라운드 사이 흐름** (사용자: "라운드 끝나고 상점 나오고 그 다음에 스킬트리"): 첫 라운드 전엔 스킬트리만('← 상점' 없음). 라운드가 끝나면(이김·짐·비김) 상점 → '다음 →' → 스킬트리 → '○라운드 시작 →'. 경기 중 상점엔 '← 돌아가기'(메뉴) 없음, 스킬트리의 '← 상점'으로는 돌아갈 수 있음(스킬 포인트 +3과 알림은 한 번만). 상점이 게임을 멈춰 두므로 시작할 때 `PAUSED=false`. 안내 글은 '← 상점' 옆(작은 폰은 그 아래, 알림보다 아래) |
 | 87 | **인게임 UI 디자인** (사용자: "UI 심심한 거 디자인 잘 해봐" → 예시 A·B·C 중 "A가 제일 나아서 다듬어줘", 메뉴 등 다른 건 그대로, 싸움 화면 → 스킬트리 → 상점 순서): 남색 유리 판 · 마주 보는 두 모서리 45° 깎음 · 깎인 쪽이 밝은 하늘색 테 · 켜진 것은 반응로 빛(하늘색 채움+빛) · 글꼴 Orbit(jsdelivr @fontsource, 페이지 안 막게 나중에 붙임). 위쪽 점수판은 화면 위에 매달린 판(아래 테 빛남), 점은 마름모(왼쪽 하늘색 = 나, 오른쪽 난이도 색 = AI), 난이도는 작은 표. 가운데 글은 양옆으로 빛 줄이 뻗음. 폰 방향 버튼은 바깥 모서리 깎은 십자 + 팔각 받침, 공격·막기·점프는 칼 날밑 같은 팔각 + 그림(칼·방패·위 화살). PC 키 안내는 키 모양 + 길면 두 줄. 알림은 점수판 바로 아래 |
+| 88 | **좌클릭 공격 · 우클릭 막기** (사용자 요청): 마우스가 잠겼을 때 좌클릭 = H와 같음(짧게 약한 공격 · 꾹 강공격 모으기 → 떼면 벰), 우클릭 = 누르는 동안 막기(패링도 됨). 첫 클릭은 잠금만. 잠금이 안 되는 곳(끌어서 시점)에선 끌지 않고 누른 좌클릭만 공격, 8px 넘게 끌면 그 공격 취소. `mousedown`/`mouseup`(한 버튼을 누른 채 다른 버튼도 옴) · `MBLK` · `MATK`. H·K 키도 그대로. 안내 글 바꿈 |
 
 ---
 
@@ -157,7 +158,7 @@
 - **준비**: Node + `npm i three@0.170.0 playwright`, 크롬(`/usr/bin/google-chrome`). 87부터 글꼴(Orbit)도: `mkdir -p /home/claude/fonts && cd /home/claude/fonts && npm i @fontsource/orbit@5.3.1` (테스트가 `https://cdn.jsdelivr.net/npm/@fontsource/**`를 여기로 route — 안 하면 글꼴만 대신 글꼴로 나오고 콘솔에 불러오기 실패가 찍힘). 테스트들은 게임을 `/home/claude/robot/robot.html`로, three를 `/home/claude/robot/node_modules/three`에서 읽게 되어 있음 → `mkdir -p /home/claude/robot && cp index.html /home/claude/robot/robot.html && cp pose.html /home/claude/robot/ && cp -r tests/fx tests/dbg_reset.mjs /home/claude/robot/` 후 거기서 `npm i` (`FILE=파일명` 환경변수로 다른 파일도 됨 — **절대 경로로**).
 - **테스트 모드**: 주소 뒤에 `?test` → `window.__T`. `T.frame(dt)`로 한 프레임씩 돌리고 `T.setRender(false)` 뒤 필요할 때만 `T.render()`. 주요 것: startMatch(난이도) · startPractice · showMenu · setDummy · slashNode · cutDummy · motion/robot/dummy · ctl(입력) · CLOCK · GAME · KMOVE · KRISE · physics · aiPlayer · SHOP · openShop · renderShop · shopStep.
 - **크롬 옵션**: `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`, three CDN 요청은 page.route로 로컬 파일을 돌려줌 (경로는 `u.pathname.split('/three@0.170.0/')[1]`).
-- **회귀 테스트 묶음**: `fx/live_atk.mjs` · `dbg_reset.mjs` · `fx/menu_check.mjs` · `fx/real_input2.mjs` · `fx/pad_input.mjs` · `fx/strong_test.mjs` · `fx/strong_parry.mjs` · `fx/contact_test.mjs` · `fx/ai_match.mjs 난이도1 난이도2 초` · `fx/air_test.mjs` · `fx/down_test.mjs` · `fx/shop_shot.mjs` · `fx/gear_shot.mjs` · `fx/skill_test.mjs` · `fx/prep_test.mjs`(라운드 사이 흐름) · `fx/credit_test.mjs` · `fx/match3_test.mjs`(5판 3선승) · `fx/sword_skill.mjs` · `fx/sword_spin.mjs`. 그림 확인: `fx/ui_fight.mjs`(싸움 화면 UI · `TOUCH=1` 폰 · `VW` `VH`) · `fx/between_shot.mjs`(라운드 사이 상점·스킬트리) · `fx/prep_live.mjs`(실제 흐름) · `fx/sword_rf.mjs`(칼 덧대). 문법은 `python3 fx/chk.py` (모듈 스크립트를 뽑아 `node --check`).
+- **회귀 테스트 묶음**: `fx/live_atk.mjs` · `dbg_reset.mjs` · `fx/menu_check.mjs` · `fx/real_input2.mjs` · `fx/pad_input.mjs` · `fx/strong_test.mjs` · `fx/strong_parry.mjs` · `fx/contact_test.mjs` · `fx/ai_match.mjs 난이도1 난이도2 초` · `fx/air_test.mjs` · `fx/down_test.mjs` · `fx/shop_shot.mjs` · `fx/gear_shot.mjs` · `fx/skill_test.mjs` · `fx/prep_test.mjs`(라운드 사이 흐름) · `fx/credit_test.mjs` · `fx/match3_test.mjs`(5판 3선승) · `fx/sword_skill.mjs` · `fx/sword_spin.mjs` · `fx/mouse_test.mjs`(좌클릭·우클릭). 그림 확인: `fx/ui_fight.mjs`(싸움 화면 UI · `TOUCH=1` 폰 · `VW` `VH`) · `fx/between_shot.mjs`(라운드 사이 상점·스킬트리) · `fx/prep_live.mjs`(실제 흐름) · `fx/sword_rf.mjs`(칼 덧대). 문법은 `python3 fx/chk.py` (모듈 스크립트를 뽑아 `node --check`).
 - **겹침 검사**: `fx/clip_tour.mjs [장면이름]` (`SPLIT=1`이면 동작별, 장면 '강공격' 있음). 한 동작 프레임별: `fx/cr_clipf.mjs`(다리 없이 · `DIR` `CRAWL` `MOVES`), `fx/crouch_atk.mjs`·`fx/crouch_str.mjs`(앉아서 · `DIR=0,-1`이면 CLD), `fx/draw_clip.mjs`(칼 뽑기), `fx/ai_pen.mjs`(AI끼리 칼이 상대 몸에 박힌 순간), `fx/chg_move_clip.mjs`(강공격 모으며 서기·걷기·돌기·앉기 · `SCEN`), `fx/guard_clip.mjs`(머리 위 가드), `fx/var_eval.sh`·`var_eval2.sh`(변형 json 비교).
 - **시험 스크립트 (이번에 새로)**: `fx/ai_cld.mjs`(AI가 CLD 쓰나 · `MELEG` `SEED`) · `fx/strong_parry.mjs`(막기 누르는 때마다 가드 깨짐/패링/맞음 표 · `DLYS` `HOLD` `NORMAL`) · `fx/ai_parry.mjs`(AI 난이도별 패링 · `DIFFS` `N`) · `fx/dbg_guard.mjs`·`fx/dbg_sl.mjs`(가드 자리·예측 선 살펴보기) · `fx/strong_shot.mjs`(강공격 자세 그림 · `HOLD` `AT` `CAMS`) · `fx/strong_path.mjs`(강공격 칼 길) · `fx/air_strong.mjs`(공중 강공격 · `CASES` `DIST`) · `fx/pick_test.mjs`(칼 줍기 · `SHOT`) · `fx/ai_pick.mjs`(AI 칼 줍기 · 서서 / 다리 없이 / 다리 없는 나) · `fx/face_shot.mjs`(얼굴 고리 그림) · `fx/head_cut.mjs`(머리 여러 번 자르기) · `fx/shop_shot.mjs`(메뉴 '상점' 누르기 → 그림 → 돌아가기 → 연습 · `CAMS=main,close,side,high,face,q,prof,apron,neck,neckb,skirt,skirtq,back` — skirt·back은 탁자를 숨기고 봄 · `W` `H` `OUT`) · `fx/shop_measure.mjs`(상점 로봇 관절 높이) · `fx/shop_body.mjs`·`fx/shop_strap.mjs`·`fx/shop_collar.mjs`(몸통 겉면을 레이캐스트로 재기 — 앞치마·어깨끈·깃 장갑 자리 잡을 때) · `fx/lsh_shot.mjs`(강공격 때 왼쪽 어깨 가까이 그림 · `VIEWS=rig,rig2`(게임 뒤 카메라) `,lf,f,lb,b,top,l` · `HOLD` · `REL`=놓은 뒤 초) · `fx/pad_clip.mjs`(어깨 장갑이 위팔·아래팔·머리에 들어가나, cm) · `fx/pad_edge.mjs`(모으다가 왼팔 잘림 · 장갑 다 떼고 모으기) · `fx/twist_probe.mjs`(위팔 비틀림 각도) · `fx/node_scan.mjs`(노드 기준 한쪽에서 레이를 쏴 장갑판 P / 검은 몸 # 지도 + 깊이 — `NODE` `DIR` `U` `V` `DEPTH=1`) · `fx/gear_part.mjs`(정비 화면에서 한 부위를 돌려 가며 그림 — `PART` `YAWS` `DIST` `UNLOCK=1`) · `fx/skill_test.mjs`(정비 화면 '열기' → 정비 로봇·연습 로봇에 판이 붙나 · 무게 그대로 · 목 자르기 — `PARTS` `OTHER`) · `fx/skill_ui.mjs`(스킬 탭 열기 전·후 화면) · `fx/arm_shot.mjs`(한 부위만 보이게 하고 노드 기준 안·앞·뒤·바깥에서 그림 — `NODE` `VIEWS=in,inf,front,back,out` `UNLOCK` `DIST` `LOOKY`) · `fx/arm_dbg.mjs`(오른팔 안쪽 판 둘이 겹치는 순간·자리 찾기) · `fx/sword_skill.mjs`(AI 강공격을 그냥 막기 · 스테미나 바닥 막기 — 칼 스킬 없으면 놓치고 있으면 안 놓치나) · `fx/plate_clip.mjs`(보강 판이 다른 장갑판 속으로 들어가나 — 볼록 판끼리, 서기·걷기·앉기·앉아 공격·방향별 공격·강공격·점프 공격 내내, `SKILLS=head,body`) · `fx/gear_shot.mjs`(상점 '다음' → 정비 화면 · 부위를 실제로 눌러 고르기 · 탭 · 끌어서 돌리기 · '← 상점', `PICKS=head,armL:part,sword` `OUT`).
 - **예전 시험**: `fx/crpk.mjs`(다리 없이 벤 동작 그림 · `MOVES=json`으로 KMOVE를 파일 고치지 않고 바꿔 끼움 · `CROUCH=1`이면 앉아서) · `fx/crhit.mjs` · `fx/ai_legless_dir.mjs`·`ai_legless_hit.mjs` · `fx/ai_dist.mjs` · `fx/deb_test.mjs` · `fx/reach_floor.mjs` · `fx/rot_test.mjs` · `fx/full_test.mjs` · `fx/deb_perf.mjs` · `fx/deb_crouch.mjs` · `fx/m_cld.json`.
@@ -211,7 +212,7 @@
 
 ## 7. 저장소 안
 
-- `index.html` — 게임 최신판 (87)
+- `index.html` — 게임 최신판 (88)
 - `pose.html` — 자세 만들기 도구
 - `manifest.json` — 홈 화면 앱 설정 (전체화면 · 가로)
 - `tests/` — 테스트 스크립트 (`fx/` 폴더 + `dbg_reset.mjs`)
