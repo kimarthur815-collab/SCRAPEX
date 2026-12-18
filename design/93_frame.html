@@ -1,10 +1,10 @@
 <!doctype html><html><head><meta charset="utf-8"><title>93 정비 화면 확인용</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/orbit@5.3.1/index.css">
-<style>html,body{margin:0;width:844px;height:390px;overflow:hidden;--sat:0px;--sar:0px;--sab:0px;--sal:0px}#bg{position:fixed;inset:0;background:#06121f center/cover no-repeat}</style></head>
+<style>html,body{margin:0;width:844px;height:390px;overflow:hidden;--sat:0px;--sar:0px;--sab:0px;--sal:0px}#bg{position:fixed;left:0;top:0;width:844px!important;height:390px!important;background:#06121f center/cover no-repeat}</style></head>
 <body class="gear"><canvas id="bg"></canvas><div id="host"></div>
 <script>
 // 확인용 페이지: index.html의 스타일 · 정비 화면 HTML · gearTab 코드를 그대로 가져와서 그림 (3D 장면 자리는 미리 그린 그림)
-(async()=>{
+window.onerror=(m)=>{document.title='ERR '+m;}; (async()=>{ try{
   const q=new URLSearchParams(location.search), v=q.get('v')||'head';
   const src=await (await fetch('../index.html?'+Date.now())).text();
   for(const m of src.matchAll(/<style>([\s\S]*?)<\/style>/g)){ const st=document.createElement('style'); st.textContent=m[1]; document.head.appendChild(st); }
@@ -19,6 +19,6 @@
   document.querySelector('#gearGo span').textContent='2라운드 시작';
   document.getElementById('gearSP').textContent=SP.n+' 스킬 포인트'; document.getElementById('gearCred').textContent='40 크레딧';
   if(GEAR.sel){ document.getElementById('gpName').textContent='머리'; document.getElementById('gearPanel').hidden=false; document.getElementById('gearAll').hidden=false; document.getElementById('gearHint').hidden=true; gearTab(GEAR.tab); }
-  document.body.dataset.ready=1;
-})();
+  document.body.dataset.ready=1; document.title='OK';
+}catch(e){ document.title='ERR '+e.message; } })();
 </script></body></html>
