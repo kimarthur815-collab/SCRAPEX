@@ -252,6 +252,8 @@ body #banner small{width:max-content;margin:8px auto 0;padding:4px 12px 5px;font
 /* 안내 글 */
 #gearOv #gearHint{font-family:var(--uif);font-size:13px;color:var(--dimc);letter-spacing:.01em;text-shadow:0 1px 0 rgba(2,10,20,.9)}
 #gearHint i{display:inline-block;width:6px;height:6px;margin:0 7px 1px 0;transform:rotate(45deg);background:var(--cy);box-shadow:0 0 6px var(--cy)}
+/* 작은 폰에서 옆 창이 열리면 지갑은 왼쪽 위 버튼 아래로 ('전체 보기'와 겹치지 않게) */
+.narrow #gearPanel:not([hidden])~.wal{right:auto;left:calc(12px + var(--sal));top:calc(60px + var(--sat))}
 #gpBody{scrollbar-width:thin;scrollbar-color:rgba(98,210,255,.35) transparent}
 @media (max-height:440px){   /* 가로 폰 (높이 375~430): 옆 창이 스크롤 없이 들어가게 */
   #gearOv #gearPanel{padding:12px 14px 10px;gap:6px}
