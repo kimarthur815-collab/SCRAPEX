@@ -194,6 +194,64 @@ body #banner small{width:max-content;margin:8px auto 0;padding:4px 12px 5px;font
 #bAtk.on,#bJump.on,#bBlk.on{background:none;color:#04121f;filter:drop-shadow(0 0 12px rgba(98,210,255,.8))}
 #bAtk.on::after,#bJump.on::after,#bBlk.on::after{background:var(--lit)} #bAtk.on svg,#bJump.on svg,#bBlk.on svg{stroke:#04121f}
 @media (prefers-reduced-motion:reduce){#banner,#banner::before,#banner::after,#toast{transition:none!important}}
+/* ── 93 정비(스킬트리) 화면 UI: 87과 같은 A 설계도 판 — 남색 유리 · 깎인 모서리 쪽 밝은 테 · 켜진 것은 반응로 빛 ── */
+#gearX,#gearAll,#gearOv .cred,#gearOv .sp,#gearPanel,.gpSkill,#gpOpen,#gearGo,.gpGrid div{isolation:isolate;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;font-family:var(--uif);font-weight:400;clip-path:var(--ch)}
+#gearX::before,#gearAll::before,#gearOv .wal>div>i,#gearPanel::before,.gpSkill::before,#gpOpen::before,#gearGo::before,.gpGrid div::before{content:'';position:absolute;inset:0;z-index:-2;background:var(--rim)}
+#gearX::after,#gearAll::after,#gearPanel::after,.gpSkill::after,#gpOpen::after,#gearGo::after,.gpGrid div::after{content:'';position:absolute;inset:1px;z-index:-1;clip-path:var(--ch);background:var(--glass)}
+#gearX,#gearAll{--c:8px;display:flex;align-items:center;gap:6px;padding:8px 15px 8px 11px;font-size:14px;color:var(--ice);letter-spacing:.01em}
+#gearAll{padding-left:15px}
+#gearX svg{width:15px;height:15px;fill:none;stroke:var(--cyh);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#gearX:active,#gearAll:active{filter:drop-shadow(0 0 7px rgba(98,210,255,.7))}
+/* 지갑: 스킬 포인트(마름모) · 크레딧(동그라미) */
+#gearOv .cred,#gearOv .sp{position:relative;--c:7px;padding:7px 14px 7px 11px;font-size:14px;color:var(--ice);letter-spacing:.01em}
+#gearOv .cred::after,#gearOv .sp::after{content:'';position:absolute;inset:1px;z-index:-1;clip-path:var(--ch);background:var(--glass)}
+#gearOv .cred{background:var(--rim)!important}
+#gearOv .sp{background:var(--rim)!important}
+#gearOv .sp::before{border-color:var(--cy);box-shadow:0 0 7px rgba(98,210,255,.85)}
+/* 옆 창 */
+#gearOv #gearPanel{--c:18px;padding:16px 18px 14px;gap:10px;color:var(--ice)}
+#gearPanel::after{background:linear-gradient(180deg,rgba(98,210,255,.1),rgba(98,210,255,0) 30%),repeating-linear-gradient(0deg,rgba(98,210,255,.035) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,rgba(98,210,255,.035) 0 1px,transparent 1px 22px),var(--gl)}   /* 옅은 설계도 격자 */
+.gpHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:9px;box-shadow:inset 0 -1px 0 rgba(98,210,255,.22)}
+#gpName{font-size:21px;font-weight:400;letter-spacing:.04em;color:var(--ice)}
+#gpSub{font-size:12px;color:var(--dimc);white-space:nowrap}
+#gpSub.ok{color:var(--cy);text-shadow:0 0 8px rgba(98,210,255,.6)}
+.gpTabs{gap:0;box-shadow:inset 0 -1px 0 rgba(98,210,255,.18)}
+.gpTabs button{position:relative;font-family:var(--uif);font-weight:400;font-size:14.5px;letter-spacing:.06em;padding:6px 0 8px;border:0;color:var(--mute)}
+.gpTabs button.on{color:var(--ice)}
+.gpTabs button::after{content:'';position:absolute;left:18%;right:18%;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--cy),transparent);opacity:0;transition:opacity .15s}
+.gpTabs button.on::after{opacity:1;box-shadow:0 0 8px rgba(98,210,255,.8)}
+#gpBody svg{min-height:120px}
+#gpBody svg .av{animation:gpPulse 1.6s ease-in-out infinite}
+@keyframes gpPulse{50%{opacity:.45}}
+/* 스킬 설명 칸 */
+.gpSkill{position:relative;--c:12px;margin-top:8px;padding:11px 13px 12px;gap:5px}
+.gpSkill b{font-weight:400;font-size:15px;color:var(--ice);letter-spacing:.02em}
+.gpSkill b em{font-style:normal;font-size:11.5px;color:var(--cy);margin-right:8px;padding:1px 6px 2px;vertical-align:1px;box-shadow:inset 0 0 0 1px rgba(98,210,255,.6);--c:4px;clip-path:var(--ch)}
+.gpSkill span{font-size:12.5px;line-height:1.5;color:var(--dimc)}
+#gpOpen{position:relative;--c:8px;margin-top:6px;align-self:flex-end;display:flex;align-items:center;gap:7px;padding:7px 16px 7px 13px;font-size:14px;color:#04121f;letter-spacing:.02em;filter:drop-shadow(0 0 8px rgba(98,210,255,.55))}
+#gpOpen::after{background:var(--lit)}
+#gpOpen i{width:9px;height:9px;transform:rotate(45deg);box-shadow:inset 0 0 0 2px #04121f}
+#gpOpen:active{filter:drop-shadow(0 0 14px rgba(98,210,255,.9))}
+#gpOpen:disabled{color:var(--dimc);filter:none;cursor:default}
+#gpOpen:disabled::before{background:var(--ln)} #gpOpen:disabled::after{background:var(--gl)} #gpOpen:disabled i{box-shadow:inset 0 0 0 2px var(--mute)}
+#gpOpen.got{color:var(--cy)} #gpOpen.got::before{background:linear-gradient(135deg,var(--cyh),var(--cy))} #gpOpen.got i{background:var(--cy);box-shadow:0 0 6px var(--cy)}
+.gpNote{font-size:11.5px;color:var(--mute);letter-spacing:.02em;margin-top:6px}
+/* 부품 칸 */
+.gpGrid{gap:9px;margin-top:8px}
+.gpGrid div{position:relative;--c:9px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mute)}
+.gpGrid div::before{background:linear-gradient(135deg,rgba(98,210,255,.55),rgba(98,210,255,.18) 30%,rgba(98,210,255,.18) 70%,rgba(98,210,255,.55))}
+.gpGrid div::after{background:repeating-linear-gradient(135deg,rgba(98,210,255,.05) 0 6px,transparent 6px 12px),var(--gl)}
+.gpGrid div i{width:14px;height:14px;opacity:.55;background:linear-gradient(var(--dimc),var(--dimc)) center/14px 1.6px no-repeat,linear-gradient(var(--dimc),var(--dimc)) center/1.6px 14px no-repeat}
+/* 라운드 시작 */
+#gearGo{--c:10px;align-items:center;gap:8px;padding:11px 16px 11px 20px;font-size:15.5px;color:#04121f;letter-spacing:.03em;filter:drop-shadow(0 0 12px rgba(98,210,255,.6))}
+#gearOv.prep #gearGo{display:flex}
+#gearGo::after{background:var(--lit)}
+#gearGo svg{width:16px;height:16px;fill:none;stroke:#04121f;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#gearGo:active{filter:drop-shadow(0 0 18px rgba(98,210,255,.95))}
+/* 안내 글 */
+#gearOv #gearHint{font-family:var(--uif);font-size:13px;color:var(--dimc);letter-spacing:.01em;text-shadow:0 1px 0 rgba(2,10,20,.9)}
+#gearHint i{display:inline-block;width:6px;height:6px;margin:0 7px 1px 0;transform:rotate(45deg);background:var(--cy);box-shadow:0 0 6px var(--cy)}
+@media (prefers-reduced-motion:reduce){#gpBody svg .av{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -220,7 +278,7 @@ body #banner small{width:max-content;margin:8px auto 0;padding:4px 12px 5px;font
   <button data-d="easy"><i style="background:#3fbf5f"></i>쉬움</button><button data-d="normal"><i style="background:#ff8a2a"></i>보통</button><button data-d="hard"><i style="background:#e0342e"></i>어려움</button><button class="back">뒤로</button></div>
 </div></div>
 <div id="shopOv" hidden><button id="shopX">← 돌아가기</button><div class="cred" id="shopCred"></div><button id="shopNext">다음 →</button></div>
-<div id="gearOv" hidden><div id="gearTouch"></div><button id="gearX">← 상점</button><button id="gearAll" hidden>전체 보기</button><div id="gearHint">부위를 눌러 보세요 · 끌면 돌아가요</div><div id="gearPanel" hidden><div id="gpName"></div><div class="gpTabs"><button data-t="skill" class="on">스킬</button><button data-t="part">부품</button></div><div id="gpBody"></div></div><div class="wal"><div class="sp" id="gearSP"></div><div class="cred" id="gearCred"></div></div><button id="gearGo">1라운드 시작 →</button></div>
+<div id="gearOv" hidden><div id="gearTouch"></div><button id="gearX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>상점</button><button id="gearAll" hidden>전체 보기</button><div id="gearHint"><i></i>부위를 눌러 보세요 · 끌면 돌아가요</div><div id="gearPanel" hidden><div class="gpHead"><div id="gpName"></div><div id="gpSub"></div></div><div class="gpTabs"><button data-t="skill" class="on">스킬</button><button data-t="part">부품</button></div><div id="gpBody"></div></div><div class="wal"><div class="sp" id="gearSP"></div><div class="cred" id="gearCred"></div></div><button id="gearGo"><span>1라운드 시작</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
 <div id="poseOv" hidden><iframe id="poseFr" title="자세 만들기"></iframe><button id="poseX">← 게임으로</button></div>
 <div id="over" hidden><div class="mbox"><div class="ttl" id="oT"></div><div class="lab" id="oS"></div><button id="oAgain">다시 하기</button><button id="oMenu">메뉴로</button></div></div>
 <div id="ui">
@@ -5183,19 +5241,25 @@ function gearSelect(k){ // 부위 고르기: 그 부위로 확대 + 옆 창 (k=n
 function gearTab(t){ // 옆 창 내용: 스킬(자리만 있는 트리, 다 잠김) / 부품(상점에서 산 부품 칸, 지금은 빔)
   GEAR.tab=t; for(const b of document.querySelectorAll('.gpTabs button')) b.classList.toggle('on',b.dataset.t===t);
   const B=document.getElementById('gpBody'), nm=GEAR_NAME[GEAR.sel]||'';
-  if(t==='skill'){ const line='rgba(76,195,255,.55)', fill='rgba(10,34,58,.9)', edge='#4cc3ff', lock='#6fb6e6', top='#9ee0ff';
-    const P=[[140,44],[80,124],[200,124],[44,204],[140,204],[236,204]], E=[[0,1],[0,2],[1,3],[1,4],[2,4],[2,5]];
-    let v='<svg viewBox="0 0 280 236">'; for(const [a,b] of E) v+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${line}" stroke-width="3"/>`;
-    const k=GEAR.sel, got=SKILL[k]>=1, can=!!SKILL_T1.ready[k];
-    P.forEach(([x,y],i)=>{ const on=i===0&&got; v+=`<circle cx="${x}" cy="${y}" r="26" fill="${on?'#1f6fa3':fill}" stroke="${i?edge:top}" stroke-width="${i?2.5:3.5}" style="filter:drop-shadow(0 0 ${on?12:6}px rgba(76,195,255,${on?0.9:0.6}))"/>`;
-      if(on) v+=`<path d="M${x} ${y-13}l11 4v6c0 8-5 12-11 15c-6-3-11-7-11-15v-6z" fill="#cfefff"/>`;   // 연 칸: 방패
-      else v+=`<rect x="${x-8}" y="${y-2}" width="16" height="13" rx="2.5" fill="${lock}"/><path d="M${x-5} ${y-2}v-4a5 5 0 0 1 10 0v4" fill="none" stroke="${lock}" stroke-width="2.5"/>`; });
-    [44,124,204].forEach((y,i)=>{ v+=`<text x="2" y="${y-30}" font-size="11" fill="${lock}">${i+1}단계</text>`; });
+  const k=GEAR.sel, got=SKILL[k]>=1, can=!!SKILL_T1.ready[k], cost=SKILL_COST[1], prep=GAME.mode==='ai'&&GAME.state==='prep', rich=SP.n>=cost, av=!got&&can&&prep&&rich;   // 83: 라운드 전 정비 화면에서만 열림
+  const sub=document.getElementById('gpSub'); sub.textContent=got?'1단계 열림':av?'1단계 열 수 있음':!can?'준비 중':''; sub.classList.toggle('ok',got||av);
+  if(t==='skill'){ // 93: 마름모 칸 트리 (설계도 느낌) — 1단계 하나 → 2단계 둘 → 3단계 셋
+    const P=[[150,40],[96,118],[204,118],[56,196],[150,196],[244,196]], E=[[0,1],[0,2],[1,3],[1,4],[2,4],[2,5]], cy='#62d2ff', cyh='#c4f0ff', ln='rgba(98,210,255,.42)', mute='#62879f';
+    const dia=(x,y,r)=>`${x},${y-r} ${x+r},${y} ${x},${y+r} ${x-r},${y}`;
+    let v=`<svg viewBox="0 0 300 228"><defs><linearGradient id="gpLit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b5ebff"/><stop offset="1" stop-color="#4fc0f4"/></linearGradient></defs>`;
+    [40,118,196].forEach((y,i)=>{ v+=`<line x1="30" y1="${y}" x2="292" y2="${y}" stroke="rgba(98,210,255,.09)" stroke-width="1" stroke-dasharray="2 5"/><text x="2" y="${y+4}" font-size="10.5" fill="${i?mute:'#8dbad6'}" font-family="Orbit,system-ui,sans-serif">${i+1}단계</text>`; });
+    for(const [a,b] of E){ const on=a===0&&got; v+=`<line x1="${P[a][0]}" y1="${P[a][1]+22}" x2="${P[b][0]}" y2="${P[b][1]-20}" stroke="${on?cy:ln}" stroke-width="${on?2:1.4}"${on?' style="filter:drop-shadow(0 0 4px rgba(98,210,255,.8))"':''}/>`; }
+    P.forEach(([x,y],i)=>{ const top=i===0, r=top?24:19, on=top&&got, a=top&&av, op=top?1:0.62;
+      if(a) v+=`<polygon class="av" points="${dia(x,y,r+7)}" fill="none" stroke="${cy}" stroke-width="1.2"/>`;
+      v+=`<g opacity="${op}"${on||a?` style="filter:drop-shadow(0 0 ${on?10:6}px rgba(98,210,255,.75))"`:''}><polygon points="${dia(x,y,r)}" fill="${on?'url(#gpLit)':'rgba(6,18,32,.92)'}" stroke="${top?cyh:ln}" stroke-width="${top?2:1.4}"/>`;
+      if(on) v+=`<path d="M${x} ${y-10}l8.5 3v4.5c0 6-3.8 9.2-8.5 11.3c-4.7-2.1-8.5-5.3-8.5-11.3v-4.5z" fill="#04121f"/>`;   // 연 칸: 방패
+      else if(a) v+=`<path d="M${x} ${y-10}l8.5 3v4.5c0 6-3.8 9.2-8.5 11.3c-4.7-2.1-8.5-5.3-8.5-11.3v-4.5z" fill="none" stroke="${cyh}" stroke-width="1.8"/>`;   // 열 수 있음: 빈 방패
+      else { const c=top?'#8dbad6':mute; v+=`<rect x="${x-6}" y="${y-1}" width="12" height="9.5" rx="1.5" fill="${c}"/><path d="M${x-3.8} ${y-1}v-3a3.8 3.8 0 0 1 7.6 0v3" fill="none" stroke="${c}" stroke-width="1.8"/>`; }
+      v+='</g>'; });
     const sn=SKILL_T1.name[k]||'강철 보강', sd=SKILL_T1.desc[k]||'흰 장갑판이 더 촘촘하게 덮여요';
-    const cost=SKILL_COST[1], prep=GAME.mode==='ai'&&GAME.state==='prep', rich=SP.n>=cost;   // 83: 라운드 전 정비 화면에서만 열림
-    B.innerHTML=v+`</svg><div class="gpSkill"><b>1단계 · ${sn}</b><span>${sd}</span><button id="gpOpen"${got||!can||!prep||!rich?' disabled':''}>${got?'열림':!can?'곧 만들어요':!prep?'AI 대전 라운드 전에 열어요':rich?`열기 · 스킬 포인트 ${cost}`:'스킬 포인트가 모자라요'}</button></div><div class="gpNote">2·3단계는 나중에 정해요</div>`;
-    const ob=document.getElementById('gpOpen'); if(ob&&!got&&can&&prep&&rich) ob.onclick=()=>{ if(skillUnlock(k,1)) gearTab('skill'); }; }
-  else B.innerHTML=`<div class="gpGrid">${'<div></div>'.repeat(6)}</div><div class="gpNote">상점에서 산 ${nm} 부품이 여기에 나와요</div>`;
+    B.innerHTML=v+`</svg><div class="gpSkill"><b><em>1단계</em>${sn}</b><span>${sd}</span><button id="gpOpen"${got?' class="got"':''}${!av?' disabled':''}><i></i>${got?'열림':!can?'곧 만들어요':!prep?'AI 대전 라운드 전에 열어요':rich?`열기 · 스킬 포인트 ${cost}`:'스킬 포인트가 모자라요'}</button></div><div class="gpNote">2·3단계는 나중에 정해요</div>`;
+    const ob=document.getElementById('gpOpen'); if(ob&&av) ob.onclick=()=>{ if(skillUnlock(k,1)) gearTab('skill'); }; }
+  else B.innerHTML=`<div class="gpGrid">${'<div><i></i></div>'.repeat(6)}</div><div class="gpNote">상점에서 산 ${nm} 부품이 여기에 나와요</div>`;
 }
 function gearStep(dt){ // 돌림판 · 카메라 따라가기(고른 부위 가운데로) · 고른 부위 숨쉬듯 빛남 · 가볍게 숨쉬기
   const G=GEAR, t=(G.t+=dt), k=Math.min(1,dt*6); G.turn.rotation.y=G.yaw; G.bot.katana.g.rotation.y=Math.PI/2+G.swYaw;   // 84: 칼은 거치대에서 따로 돎 (칼을 골랐을 때 끌면)
@@ -5224,7 +5288,7 @@ document.getElementById('shopNext').onclick=()=>prepGear();
 document.getElementById('gearX').onclick=closeGear;
 function preRound(first=false){ SP.n+=SP.per; GAME.state='prep'; GAME.t=0; GAME.spNew=true; if(locked()) document.exitPointerLock();   // 83: 라운드 전마다 스킬 포인트 3개 · 86: 라운드가 끝나면 상점 → 스킬트리 (첫 라운드 전엔 스킬트리만)
   if(GAME.prepAuto){ startRound(); return; }
-  gearOv.classList.add('prep'); gearOv.classList.toggle('first',first); shopOv.classList.add('prep'); document.getElementById('gearGo').textContent=`${GAME.round+1}라운드 시작 →`; GEAR.tab='skill';
+  gearOv.classList.add('prep'); gearOv.classList.toggle('first',first); shopOv.classList.add('prep'); document.querySelector('#gearGo span').textContent=`${GAME.round+1}라운드 시작`; GEAR.tab='skill';
   if(first) prepGear(); else openShop(); }
 function prepGear(){ openGear(); if(GAME.state==='prep'&&GAME.spNew){ GAME.spNew=false; toast(`스킬 포인트 +${SP.per} · 부위를 눌러 스킬을 열어요`,2600); } }   // 상점 '다음 →' · 첫 라운드 전 (스킬 포인트 알림은 한 번만)
 function gearStart(){ gearOv.classList.remove('prep','first'); shopOv.classList.remove('prep'); GEAR.on=false; gearOv.hidden=true; document.body.classList.remove('gear'); PAUSED=false; startRound(); }   // '○라운드 시작' (상점이 멈춰 둔 것도 풂)
