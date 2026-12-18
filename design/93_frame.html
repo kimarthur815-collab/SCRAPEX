@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>93 정비 화면 확인용</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/orbit@5.3.1/index.css">
+<style>html,body{margin:0;width:var(--w);height:390px;overflow:hidden;--sat:0px;--sar:0px;--sab:0px;--sal:0px}#gearOv{position:absolute!important;inset:auto!important;left:0!important;top:0!important;width:var(--w);height:390px}#bg{position:fixed;left:0;top:0;width:var(--w)!important;height:390px!important;background:#06121f center/cover no-repeat}</style></head>
+<body class="gear"><canvas id="bg"></canvas><div id="host"></div>
+<script>
+// 확인용 페이지: index.html의 스타일 · 정비 화면 HTML · gearTab 코드를 그대로 가져와서 그림 (3D 장면 자리는 미리 그린 그림)
+window.onerror=(m)=>{document.title='ERR '+m;}; (async()=>{ try{
+  const q=new URLSearchParams(location.search), v=q.get('v')||'head', w=+q.get('w')||844; document.documentElement.style.setProperty('--w',w+'px'); if(w<760) document.documentElement.classList.add('narrow');
+  const src=await (await fetch('../index.html?'+Date.now())).text();
+  for(const m of src.matchAll(/<style>([\s\S]*?)<\/style>/g)){ const st=document.createElement('style'); st.textContent=m[1]; document.head.appendChild(st); }
+  const ov=src.match(/<div id="gearOv" hidden>[\s\S]*?<button id="gearGo">[\s\S]*?<\/button><\/div>/)[0];
+  document.getElementById('host').outerHTML=ov;
+  document.getElementById('bg').style.backgroundImage=`url(93_bg_${v==='all'?'all':'head'}.jpg)`;
+  const fsrc=src.slice(src.indexOf('function gearTab(t){'), src.indexOf('\nfunction gearStep'));
+  const T1=src.match(/const SKILL_T1=(\{[^\n]*?\}\});/)[1];
+  const GEAR={tab:v==='part'?'part':'skill', sel:v==='all'?null:'head'}, SKILL={head:v==='got'?1:0}, SP={n:v==='poor'?0:4}, GAME={mode:'ai',state:'prep',round:1};
+  const gearTab=new Function('GEAR','SKILL','SKILL_T1','SKILL_COST','SP','GAME','GEAR_NAME','skillUnlock',fsrc+';return gearTab;')(GEAR,SKILL,eval('('+T1+')'),{1:1},SP,GAME,{head:'머리'},()=>false);
+  const O=document.getElementById('gearOv'); O.hidden=false; O.classList.add('prep');
+  document.querySelector('#gearGo span').textContent='2라운드 시작';
+  document.getElementById('gearSP').textContent=SP.n+' 스킬 포인트'; document.getElementById('gearCred').textContent='40 크레딧';
+  if(GEAR.sel){ document.getElementById('gpName').textContent='머리'; document.getElementById('gearPanel').hidden=false; document.getElementById('gearAll').hidden=false; document.getElementById('gearHint').hidden=true; gearTab(GEAR.tab); }
+  document.body.dataset.ready=1; document.title='OK';
+}catch(e){ document.title='ERR '+e.message; } })();
+</script></body></html>

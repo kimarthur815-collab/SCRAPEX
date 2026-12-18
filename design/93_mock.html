@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><title>93 정비 화면 확인용 (모음)</title>
+<style>body{margin:0;background:#111;color:#ccc;font:13px system-ui}div{padding:6px 8px}iframe{display:block;height:390px;border:0;margin-bottom:4px}</style></head><body>
+<script>
+// 확인용: 가로 폰 크기(높이 390)로 여러 상태를 한 번에. ?w=667 이면 작은 폰
+const w=+new URLSearchParams(location.search).get('w')||844;
+for(const [v,t] of [['all','전체 보기 (라운드 전)'],['head','머리 · 1단계 열 수 있음'],['got','머리 · 1단계 열림'],['poor','머리 · 스킬 포인트 모자람'],['part','머리 · 부품 탭']])
+  document.write(`<div>${t} (${w}×390)</div><iframe style="width:${w}px" src="93_frame.html?v=${v}&w=${w}"></iframe>`);
+</script></body></html>
