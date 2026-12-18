@@ -183,6 +183,7 @@ body #banner small{width:max-content;margin:8px auto 0;padding:4px 12px 5px;font
 #pad b.c::before{content:'';position:absolute;inset:0;z-index:-2;clip-path:var(--oct);background:var(--ln)}
 #pad b.c::after{content:'';position:absolute;inset:1px;z-index:-1;clip-path:var(--oct);background:var(--glass)}
 #pad b.c.on{background:none;color:#04121f;filter:drop-shadow(0 0 8px rgba(98,210,255,.75))} #pad b.c.on::after{background:var(--lit)}
+#pad b.c.pr{color:#fff;filter:drop-shadow(0 0 5px rgba(98,210,255,.45))} #pad b.c.pr::before{background:rgba(98,210,255,.8)}   /* 91: 가운데를 누르고 있을 때 (떼면 앉음) */
 /* 공격·막기·점프: 칼 날밑 같은 팔각 + 그림 + 글 — 공격이 가장 밝음 */
 #bAtk,#bJump,#bBlk{background:none;border:0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:var(--uif);font-weight:400;font-size:13px;color:var(--ice)}
 #bAtk::before,#bJump::before,#bBlk::before{content:'';position:absolute;inset:0;z-index:-2;clip-path:var(--oct);background:conic-gradient(var(--cyh),var(--ln) 12%,var(--ln) 38%,var(--cyh) 50%,var(--ln) 62%,var(--ln) 88%,var(--cyh))}
@@ -1702,7 +1703,7 @@ const KHOLD={ idle:{h:[-0.32,-0.39,0.27],a:[-0.45,-0.3,0.84]},   // 평소: 오�
   low:{h:[-0.26,-0.46,0.14],a:[-0.22,-0.5,0.84]},                // 시동 꺼짐: 칼끝이 축 처짐 (몸이 앞으로 숙여지는 만큼 덜 내림)
   crouch:{h:[-0.31,0.04,0.42],a:[-0.33,0.4,0.85]},                 // 앉았을 때: 숙인 몸 앞에서 칼을 겨눔 (올라온 허벅지에 손·칼이 닿지 않게 조금 높고 앞으로)
   two:{h:[-0.04,-0.17,0.27],a:[0,0.47,0.88]} };                  // 두 손 (강공격 때 쓸 자세, h = 왼손 자리)
-// 한 손 약한 공격 (H): 내 로봇은 89부터 연타 콤보(올려 → 가로 → 내려), AI·시험은 준 방향 쪽으로 칼날이 간다 — 8방향, 방향이 없으면 기본베기(↖ 올려베기). 한 번 약 0.45초 (준비 → 베기 → 되돌림)
+// 한 손 약한 공격 (H): 방향키 쪽으로 칼날이 간다 — 8방향, 방향이 없으면 기본베기(↖ 올려베기). 한 번 약 0.45초 (준비 → 베기 → 되돌림)
 //  쿨타임: 한 번 벨 때마다 0.2초 쉼, 3번 이어 베면 0.6초 쉼 (0.5초 넘게 안 베면 다시 1번부터). 베는 중·쉬는 중에 누르면 기억했다가 쉬는 시간이 끝나자마자 벰
 //  스테미나: 한 번에 코어 링 15%. 모자라면 못 베고 링이 빨갛게 깜빡 (베다 바닥나도 꺼지진 않음 — 꺼지는 건 달리기·점프로 바닥날 때)
 //  칼날은 '베는 방향 D'와 '앞'이 이루는 면 안에서 돈다: -φ0(반대쪽에서 출발) → φ1(베는 쪽으로 지나감). 손은 그 면에서 작은 원(반지름 rho)을 그린다
@@ -3044,7 +3045,6 @@ class Motion{
     const K=this.r.katana; if(!K||K.dropped||this.draw.ph!=='hand'||this.S>0.3||this.blk.on||t<this.stun||this.chg||t<this.airRec) return;   // 다리 없이 기는 중에도 벰 (막는 중·휘청일 때·모으는 중·공중 베기 뒤 착지하며 쉴 땐 못 벰)
     let x=-q.x, y=q.y;   // 가슴 기준: +X = 로봇 왼쪽
     const basic=Math.hypot(x,y)<0.3; if(basic){ x=1; y=1; }   // 방향이 없으면 기본베기 (↖ 올려베기)
-    if(q.combo){ const C0={x:1, y:1, basic:true, combo:true}; const J=this.jump; if((J&&J.ph!=='land')||(!J&&this.ctl.jumpQ)){ if(this.atk&&this.atk.air) return; if(J&&J.ph==='air'&&!this.atk) this.atkTry(C0,t); else this.airQ=C0; return; } if(this.atk||t<this.atkCD) this.atkBuf=C0; else this.atkTry(C0,t); return; }   // 89: 내 공격은 연타 콤보 — 방향키는 이동만, 몇 번째 베기인지는 벨 때 정함
     const an=Math.round(Math.atan2(y,x)/(Math.PI/4))*(Math.PI/4), D=V(Math.cos(an),Math.sin(an),0);   // 8방향
     if(Math.abs(D.x)<1e-6) D.x=0; if(Math.abs(D.y)<1e-6) D.y=0;
     D.basic=basic;
@@ -3059,13 +3059,7 @@ class Motion{
     if(!C.on||C.st<cost){ C.warn(); return false; }
     C.use(cost,'atk');
     this.atkN=t-this.atkEnd>P.gap?1:this.atkN+1;   // 이어 벤 횟수 (0.5초 넘게 쉬었으면 다시 1번부터)
-    if(D.combo) D=this.comboDir(this.atkN);   // 89 연타 콤보: 1번 올려베기 → 2번 가로베기 → 3번 내려베기
     this.atkBegin(D,t,null); return true;
-  }
-  comboDir(n){ // 89 연타 콤보에서 n번째 베기 방향 (서서: ↖ 올려베기 → → 가로베기 → ↓ 내려베기 · 앉아서: 올려베기 → 낮은 가로베기 → 바닥 내려찍기 · 다리 없이: 낮은 가로베기 → 가로베기 → 내려찍기)
-    const k=(n-1)%KATK.combo, low=this.mode!=='none'&&this.crW>0.5;
-    if(k===0) return low?{x:0, y:1}:{x:1, y:1, basic:true};
-    return k===1?{x:-1, y:0}:{x:0, y:-1};
   }
   atkDone(t){ // 한 번 다 벴을 때: 쉬는 시간 (3번째면 길게)
     const P=KATK, third=this.atkN>=P.combo, free=this.atk&&this.atk.free;
@@ -4528,7 +4522,7 @@ function readInput(){
   if(!x&&!y) RUN.on=false;   // 방향을 다 놓으면 달리기 끝
   CTL.mx=x; CTL.my=y; CTL.live=view==='play'&&(GAME.mode!=='ai'||GAME.state==='fight'); CTL.run=RUN.on; CTL.blk=view==='play'&&(keys.has('KeyK')||BLK_BTN||MBLK);   // K·막기 버튼·우클릭: 누르고 있는 동안 막기
   CTL.chg=!!ATKH&&CLOCK.now-ATKH.t>=KSTR.tap;   // 0.22초 넘게 누르고 있으면 강공격 모으기
-  CTL.crouch=view==='play'&&(keys.has('ControlLeft')||keys.has('ControlRight')||keys.has('KeyC')||CROUCH_T);   // 앉기: Ctrl(또는 C) 누르고 있는 동안 · 폰은 방향 버튼 가운데를 누를 때마다 앉기/일어서기   // AI 대전: 라운드 사이엔 조종 안 됨
+  CTL.crouch=view==='play'&&(keys.has('ControlLeft')||keys.has('ControlRight')||keys.has('KeyC')||CROUCH_T);   // 앉기: Ctrl(또는 C) 누르고 있는 동안 · 폰은 방향 버튼 가운데를 눌렀다 뗄 때마다 앉기/일어서기 (91)   // AI 대전: 라운드 사이엔 조종 안 됨
 }
 function turnView(dx,dy){ CTL.yaw-=dx; CTL.pitch=clamp(CTL.pitch-dy,-0.8,0.3); }
 // 달리기: 같은 방향을 0.33초 안에 두 번 누르고 그대로 누르고 있으면
@@ -4545,9 +4539,10 @@ addEventListener('keydown',e=>{   // e.code를 써서 한글 입력 상태에서
   if(e.code==='KeyR'&&!e.repeat&&GAME.mode==='practice') spawnDummy();   // 연습 로봇 새로
   if(e.code==='Escape'&&!e.repeat&&menuEl.hidden&&overEl.hidden&&poseOv.hidden) showMenu();
 });
+function atkDir(){ let x=PAD.x, y=PAD.y; if(keys.has('KeyD')) x+=1; if(keys.has('KeyA')) x-=1; if(keys.has('KeyW')) y+=1; if(keys.has('KeyS')) y-=1; return {x:clamp(x,-1,1), y:clamp(y,-1,1)}; }   // 지금 누르고 있는 방향 (없으면 기본베기)
 let ATKH=null;   // 공격 키를 누른 때 · 그때 방향
-function atkDown(){ if(!ATKH) ATKH={t:CLOCK.now}; }   // H · 공격 버튼을 누름: 짧게 떼면 약한 공격, 꾹 누르면 강공격 모으기
-function atkUp(){ if(!ATKH) return; const h=ATKH; ATKH=null; if(CTL.chg){ CTL.chg=false; CTL.chgRel=true; } else CTL.atkQ={x:0, y:0, combo:true}; }   // 89: 짧게 떼면 연타 콤보 다음 베기 (방향키와 상관없음)
+function atkDown(){ if(!ATKH) ATKH={t:CLOCK.now, D:atkDir()}; }   // H · 공격 버튼을 누름: 짧게 떼면 약한 공격, 꾹 누르면 강공격 모으기
+function atkUp(){ if(!ATKH) return; const h=ATKH; ATKH=null; if(CTL.chg){ CTL.chg=false; CTL.chgRel=true; } else CTL.atkQ=h.D; }
 addEventListener('keyup',e=>{ keys.delete(e.code); if(e.code==='KeyH') atkUp(); });
 addEventListener('beforeunload',e=>{ if(!TEST&&view==='play'&&menuEl.hidden&&(keys.has('ControlLeft')||keys.has('ControlRight'))){ e.preventDefault(); e.returnValue=''; } });   // 앉아서(Ctrl) 앞으로 걷다 Ctrl+W로 탭이 닫히지 않게 확인창
 addEventListener('blur',()=>{ keys.clear(); padSet(0,0); BLK_BTN=false; ATKH=null; MBLK=false; MATK=null; });
@@ -4583,10 +4578,15 @@ function padAt(e){   // 버튼 쪽을 누르면 한 방향, 두 버튼 사이를
   if(Math.abs(angW(a-q))<0.48) padSet(Math.round(Math.cos(q)),Math.round(Math.sin(q)));
   else padSet(Math.sign(Math.cos(a)),Math.sign(Math.sin(a)));
 }
-pad.addEventListener('pointerdown',e=>{ e.preventDefault(); const b=pad.getBoundingClientRect(); if(Math.hypot(e.clientX-(b.left+b.width/2),e.clientY-(b.top+b.height/2))<b.width*0.17){ CROUCH_T=!CROUCH_T; padC.classList.toggle('on',CROUCH_T); return; }   // 가운데: 앉기 ↔ 일어서기
-  padId=e.pointerId; try{ pad.setPointerCapture(e.pointerId); }catch(_){} padAt(e); });
-pad.addEventListener('pointermove',e=>{ if(e.pointerId===padId) padAt(e); });
-for(const ev of ['pointerup','pointercancel','lostpointercapture']) pad.addEventListener(ev,e=>{ if(e.pointerId===padId){ padId=null; padSet(0,0); } });
+let sitId=null;   // 91: 가운데를 누르고 있는 손가락 — 누를 땐 표시만, 가운데에서 뗄 때 앉기 ↔ 일어서기 (밖으로 밀면 앉기 취소하고 그대로 이동)
+const padMid=e=>{ const b=pad.getBoundingClientRect(); return Math.hypot(e.clientX-(b.left+b.width/2),e.clientY-(b.top+b.height/2))/b.width; };
+pad.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ pad.setPointerCapture(e.pointerId); }catch(_){}
+  if(padMid(e)<0.17){ sitId=e.pointerId; padC.classList.add('pr'); return; }   // 가운데: 아직 안 앉음
+  padId=e.pointerId; padAt(e); });
+pad.addEventListener('pointermove',e=>{ if(e.pointerId===sitId&&padMid(e)>=0.22){ sitId=null; padC.classList.remove('pr'); padId=e.pointerId; }   // 가운데에서 밀어 나가면 이동
+  if(e.pointerId===padId) padAt(e); });
+pad.addEventListener('pointerup',e=>{ if(e.pointerId===sitId&&padMid(e)<0.22){ CROUCH_T=!CROUCH_T; padC.classList.toggle('on',CROUCH_T); } });
+for(const ev of ['pointerup','pointercancel','lostpointercapture']) pad.addEventListener(ev,e=>{ if(e.pointerId===sitId){ sitId=null; padC.classList.remove('pr'); } if(e.pointerId===padId){ padId=null; padSet(0,0); } });
 const bJump=document.getElementById('bJump');
 bJump.addEventListener('pointerdown',e=>{ e.preventDefault(); CTL.jumpQ=true; bJump.classList.add('on'); });
 for(const ev of ['pointerup','pointercancel','pointerleave']) bJump.addEventListener(ev,()=>bJump.classList.remove('on'));
@@ -4601,9 +4601,9 @@ const subEl=document.getElementById('sub'), keysEl=document.getElementById('keys
 function updateHint(){
   const touch=document.body.classList.contains('touch');
   if(view==='play'){
-    subEl.textContent=touch?'방향 버튼: 이동 (두 번 꾹: 달리기) · 빈 곳 드래그: 시점 · 점프 · 공격: 연타하면 올려·가로·내려베기 (꾹: 강공격) · 막기: 누르고 있기 · 방향 버튼 가운데: 앉기':'W A S D: 이동 (두 번 꾹: 달리기) · 마우스: 시점 · Space: 점프 · 좌클릭(H): 공격 (연타하면 올려·가로·내려베기, 꾹: 강공격) · 우클릭(K): 막기 · Ctrl(C): 앉기 · R: 연습 로봇 새로';
+    subEl.textContent=touch?'방향 버튼: 이동 (두 번 꾹: 달리기) · 빈 곳 드래그: 시점 · 점프 · 공격: 누른 방향 쪽으로 벰 · 막기: 누르고 있기 · 방향 버튼 가운데: 앉기':'W A S D: 이동 (두 번 꾹: 달리기) · 마우스: 시점 · Space: 점프 · 좌클릭(H): 공격 (누른 방향 쪽으로 벰, 꾹: 강공격) · 우클릭(K): 막기 · Ctrl(C): 앉기 · R: 연습 로봇 새로';
     const tail=GAME.mode==='ai'?' · <b>Esc</b> 메뉴':' · <b>R</b> 연습 로봇 새로';   // AI 대전에선 연습 로봇 대신 메뉴
-    keysEl.style.display=locked()?'none':''; keysEl.innerHTML=(lockFail?'드래그로 시점을 돌려요 · <b>W A S D</b> 이동 · <b>Space</b> 점프 · 끌지 않고 <b>좌클릭</b> 공격 · <b>우클릭</b> 막기 · <b>Ctrl</b> 앉기':'화면을 <b>클릭</b>하면 마우스로 시점을 돌려요 · <b>W A S D</b> 이동 (두 번 꾹 누르면 달리기) · <b>Space</b> 점프 · <b>좌클릭</b> 공격 (연타: 3번 콤보, 꾹: 강공격) · <b>우클릭</b> 막기 · <b>Ctrl</b>(또는 <b>C</b>) 앉기 (누르고 있기)')+tail;
+    keysEl.style.display=locked()?'none':''; keysEl.innerHTML=(lockFail?'드래그로 시점을 돌려요 · <b>W A S D</b> 이동 · <b>Space</b> 점프 · 끌지 않고 <b>좌클릭</b> 공격 · <b>우클릭</b> 막기 · <b>Ctrl</b> 앉기':'화면을 <b>클릭</b>하면 마우스로 시점을 돌려요 · <b>W A S D</b> 이동 (두 번 꾹 누르면 달리기) · <b>Space</b> 점프 · <b>좌클릭</b> 공격 (꾹: 강공격) · <b>우클릭</b> 막기 · <b>Ctrl</b>(또는 <b>C</b>) 앉기 (누르고 있기)')+tail;
   } else subEl.textContent='드래그: 돌려보기 · 휠/두 손가락: 확대·이동';
 }
 function setView(v){
