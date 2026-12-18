@@ -774,7 +774,9 @@ class Robot{
     this.nodes={}; this.plates=[]; this.softs=[]; this.cuts={}; this.capsules=[];
     this.pistons=[]; this.fingers={L:[],R:[]}; this.thumbs={}; this.legs={}; this.statics=new Map();
     this.rx=makeReactorMats(); this.eyeMat=MAT.glowLine.clone(); this.eyeBase=MAT.glowLine.color.clone();   // 로봇마다 따로 켜고 끄는 빛
-    this.build(); this.finalize();
+    this.tripo=!!TRIPO&&!opt.old;   // 90: 새 몸 (상점 로봇만 원래 몸)
+    if(this.tripo){ this.build(); this.finalize(); this.tripoDress(); }
+    else { const zb=RXC.zb; RXC.zb=RXC_ZB0; try{ this.build(); this.finalize(); } finally { RXC.zb=zb; } }   // 원래 몸은 원래 코어 자리로 만듦
     this.root.traverse(o=>{ if(o.isMesh&&o.geometry) fixNormals(o.geometry); });
     this.base=this.nodes.hips; this.baseP0=this.base.position.clone();
     this.wt={full:this.massNow(), core:this.massNow(true), M:0, ratio:1, light:0, spd:1, t:0}; this.updateWeight();
@@ -782,7 +784,8 @@ class Robot{
     this.katana.fx=new SwordFX(); scene.add(this.katana.fx.g);   // 내려벨 때 나오는 칼 이펙트
     this.dummy=!!opt.dummy;
     if(opt.armor!==undefined){ const m=this.armorMat=MAT.armor.clone(); m.color.set(opt.armor);   // 장갑 색만 바꿈 (무늬·패널 선은 그대로)
-      this.root.traverse(o=>{ if(!o.isMesh) return; if(o.material===MAT.armor) o.material=m; else if(Array.isArray(o.material)) o.material=o.material.map(q=>q===MAT.armor?m:q); }); }
+      if(this.tripo){ const t=this.plateMat=TRIPO.mat.plate.clone(); t.color.set(opt.armor); t.onBeforeCompile=TRIPO.mat.plate.onBeforeCompile; t.customProgramCacheKey=TRIPO.mat.plate.customProgramCacheKey; }   // 새 몸: 흰 판 무늬에 색을 곱함
+      this.root.traverse(o=>{ if(!o.isMesh) return; if(o.material===MAT.armor) o.material=m; else if(this.plateMat&&o.material===TRIPO.mat.plate) o.material=this.plateMat; else if(Array.isArray(o.material)) o.material=o.material.map(q=>q===MAT.armor?m:q); }); }
     this.foe=!!opt.foe;   // AI 상대: 따로 조종값 (AI가 누름)
     this.motion=new Motion(this,yaw,opt.dummy?{live:false,yaw,pitch:0,mx:0,my:0,run:false,jumpQ:false,atkQ:null}:opt.foe?{live:true,yaw,pitch:CAM_P0,mx:0,my:0,run:false,jumpQ:false,atkQ:null,blk:false,crouch:false,chg:false,chgRel:false}:null,opt.pos); this.core=new Core(this);
     this.update(0);
@@ -790,8 +793,23 @@ class Robot{
   node(name,parent,pos,rot){ const g=new THREE.Group(); g.name=name; if(pos) g.position.copy(pos); if(rot) g.rotation.set(rot[0],rot[1],rot[2]); parent.add(g); this.nodes[name]=g; return g; }
   st(node,geo,mat,pos,quat){ const m=new THREE.Mesh(geo,mat); if(pos) m.position.copy(pos); if(quat) m.quaternion.copy(quat); m.updateMatrix(); if(!this.statics.has(node)) this.statics.set(node,[]); this.statics.get(node).push(m); return m; }
   addPlate(node,pl){ finalizePlate(pl); node.add(pl); this.plates.push(pl); return pl; }
+  tripoDress(){ // 90: 원래 몸 그림(프레임·장갑판·고무 주름관·피스톤·눈 고리)을 빼고 트리포 조각을 관절마다 붙임 — 관절·자를 자리·코어·물리 캡슐은 그대로
+    const rm=[]; this.root.traverse(o=>{ if(o.isMesh&&(['frame','plate','soft'].includes(o.userData.kind)||o.material===this.eyeMat)) rm.push(o); });
+    for(const p of this.pistons) rm.push(p.a,p.b); this.pistons=[];
+    for(const o of rm){ if(o.parent) o.parent.remove(o); o.traverse(c=>{ if(c.isMesh) c.geometry.dispose(); }); }
+    this.plates=[]; this.softs=[]; this.pads={};
+    for(const p of TRIPO.pieces){ const n=this.nodes[p.node]; if(!n) continue;
+      if(p.kind==='frame'){ const m=new THREE.Mesh(p.g.clone(),TRIPO.mat.frame); m.castShadow=m.receiveShadow=true; m.userData={kind:'frame', mk:tripoMK('frame',p.node)}; n.add(m); }
+      else if(p.kind==='plate'){ const pl=tripoPlate(p,TRIPO.mat.plate); pl.userData.mk=tripoMK('plate',p.node); this.addPlate(n,pl); } }
+    const e=TRIPO_EYE, eye=new THREE.Mesh(new RoundedBoxGeometry(e.w,e.h,0.002,2,0.0009),this.eyeMat);   // 눈: 바이저 가운데 세로 빛줄 (깜박·꺼짐은 eyeMat 그대로)
+    eye.position.set(e.x,e.y,e.z); eye.rotation.x=e.tilt; this.nodes.head.add(eye);
+  }
   reinforce(k){ // 스킬 1단계 '강철 보강': 그 부위 흰 장갑판을 더 촘촘하게 — 드러난 검은 곳에 판을 더 붙임 (무게는 안 셈, 부위마다 한 번만) · 붙인 판을 돌려줌
-    const R=this.reinf||(this.reinf={}); if(R[k]) return []; R[k]=true; const N=this.nodes, out=[], circle=(r,n=18)=>Array.from({length:n},(_,i)=>[Math.cos(i/n*Math.PI*2)*r, Math.sin(i/n*Math.PI*2)*r]);
+    const R=this.reinf||(this.reinf={}); if(R[k]) return []; R[k]=true;
+    if(this.tripo){ const out=[]; for(const p of TRIPO.pieces) if(p.kind==='reinforce:'+k&&this.nodes[p.node]){   // 90: 새 몸은 미리 만든 보강 판 (검은 곳을 덮는 흰 판)
+        const pl=tripoPlate(p,this.plateMat||TRIPO.mat.plate); pl.userData.name=(TRIPO_PART[p.node]||'몸')+' 보강판'; pl.userData.noMass=true; pl.userData.reinforce=k; this.addPlate(this.nodes[p.node],pl); out.push(pl); }
+      return out; }
+    const N=this.nodes, out=[], circle=(r,n=18)=>Array.from({length:n},(_,i)=>[Math.cos(i/n*Math.PI*2)*r, Math.sin(i/n*Math.PI*2)*r]);
     const add=(node,pl)=>{ pl.userData.noMass=true; pl.userData.reinforce=k; this.addPlate(node,pl); out.push(pl); };
     if(k==='head'&&HEAD==='B'){   // 75·78: 머리 — 뒤통수 판 · 얼굴 위·아래 판 · 목 고리 (잰 값: 뒤통수 골격 겉면 z=-0.13 (y 0.02~0.12, |x|<0.056) · 턱 앞 z=0.09~0.10 (y 0~0.03) · 목 주름관 반지름 0.036~0.04)
       const back=plate(loft([
@@ -1367,7 +1385,7 @@ class Robot{
     W.light=clamp((W.full-M)/Math.max(1e-6,W.full-W.core),0,1);   // 떨어질 수 있는 무게 중 잃은 비율
     W.spd=M<=W.full?1+WEIGHT.maxGain*W.light:Math.sqrt(W.full/M); }   // (나중에 부품을 더 달면 무거워져 느려짐)
   reactorMeshes(){ const out=[]; this.root.traverse(o=>{ if(o.isMesh && o.userData.kind==='reactor') out.push(o); }); return out; }
-  disposeMats(){ for(const m of [this.rx.coil,this.rx.floor,this.rx.core,this.rx.crack,this.eyeMat,this.katana.glow]) m.dispose(); if(this.armorMat) this.armorMat.dispose(); if(this.katana.fx){ scene.remove(this.katana.fx.g); this.katana.fx.dispose(); } if(!this.katana.dropped){ scene.remove(this.katana.g); disposeTree(this.katana.g); } }   // 떨어진 칼은 물리 몸통과 함께 정리됨
+  disposeMats(){ for(const m of [this.rx.coil,this.rx.floor,this.rx.core,this.rx.crack,this.eyeMat,this.katana.glow]) m.dispose(); if(this.armorMat) this.armorMat.dispose(); if(this.plateMat) this.plateMat.dispose(); if(this.katana.fx){ scene.remove(this.katana.fx.g); this.katana.fx.dispose(); } if(!this.katana.dropped){ scene.remove(this.katana.g); disposeTree(this.katana.g); } }   // 떨어진 칼은 물리 몸통과 함께 정리됨
   buildReactor(c){ // 앞·뒤 리액터를 재질별 메시 5개로 (uv를 써야 해서 프레임 합치기와 따로)
     const G=reactorGeo(), X=this.rx, mats={metal:MAT.metal, chrome:MAT.chrome, coil:X.coil, floor:X.floor, core:X.core};
     for(const k in mats){ const m=new THREE.Mesh(G[k],mats[k]); m.castShadow=k==='metal'; m.receiveShadow=k!=='core'; m.userData={kind:'reactor'}; c.add(m); }
@@ -1381,11 +1399,49 @@ class Robot{
    - 깨져도 죽지 않음: 빛이 꺼지고(스테미나가 안 보임) 회복이 느려짐
    ===================================================================== */
 const RXC={cy:0.118, zf:0.143, zb:-0.121, R0:0.05};   // 가슴 노드 기준: 중심 높이, 앞면·뒷면 자리
+/* =====================================================================
+   4-2. 트리포 몸 (90) — 싸우는 로봇 · AI · 연습 로봇 · 정비 화면 로봇이 쓰는 새 몸 (상점 로봇만 원래 몸 {old:true})
+   - models/tripo_robot.json + .bin: 관절(노드)마다 조각. 좌표는 그 노드 기준 (모든 관절 회전 0 자세)
+       frame = 검은 몸 (벨 수 있음, 흰 판 밑 6mm 안쪽 어두운 속살도 여기 들어 있어서 판이 떨어지면 구멍 대신 속살이 보임)
+       plate = 흰 장갑판 98장 (떨어짐) · reinforce:부위 = 강철 보강 스킬 판 (검은 곳을 4.5mm 바깥에서 덮음, 얼굴은 뺌)
+   - models/tripo_col.jpg (색) · tripo_nrm.jpg (울퉁불퉁)
+   - 만드는 법: tools/tripo_prep.py (트리포 GLB → 관절마다 잘라 팔·다리를 곧게 펴서 게임 관절 길이에 맞춤)
+   - 못 불러오면(파일을 바로 열었을 때 등) 원래 몸으로 그림
+   ===================================================================== */
+const TRIPO_EYE={x:-0.0085, y:0.0018, z:0.1251, w:0.0045, h:0.068, tilt:0.118};   // 머리 기준: 바이저 가운데 세로 빛줄 (잰 값)
+const TRIPO_ZB=-0.166;   // 코어 뒷면: 새 몸 등판 겉면(-0.159)보다 7mm 바깥 (앞면 0.143도 가슴판 겉면 0.134보다 9mm 바깥)
+const TRIPO_PART={hips:'골반', spine:'배', waist:'허리', chest:'가슴', neck:'목', neckCut:'목', head:'머리', upperArmL:'왼쪽 위팔', forearmL:'왼쪽 아래팔', elbowL:'왼쪽 아래팔', handL:'왼손', upperArmR:'오른쪽 위팔', forearmR:'오른쪽 아래팔', elbowR:'오른쪽 아래팔', handR:'오른손', thighL:'왼쪽 허벅지', shinL:'왼쪽 무릎', kneeL:'왼쪽 정강이', footL:'왼발', toeL:'왼발', thighR:'오른쪽 허벅지', shinR:'오른쪽 무릎', kneeR:'오른쪽 정강이', footR:'오른발', toeR:'오른발'};
+const RXC_ZB0=RXC.zb;
+const TRIPO_MK={frame:{arm:0.43, head:1.24, leg:0.38, torso:0.70}, plate:{arm:0.96, head:0.74, leg:0.39, torso:0.57}};   // 무게 맞춤: 새 몸은 상자가 커서(특히 다리) 부위별 무게가 원래 몸과 같아지게 곱함 (빨라지는 정도 그대로)
+function tripoMK(kind,node){ const g=/arm|hand|elbow|^f[LR]|^t[LR]/i.test(node)?'arm':/thigh|shin|knee|foot|toe/.test(node)?'leg':/head|neck/.test(node)?'head':'torso'; return TRIPO_MK[kind][g]; }
+let TRIPO=null;
+async function loadTripo(){
+  try{
+    const ok=r=>{ if(!r.ok) throw new Error(r.url+' '+r.status); return r; };
+    const [meta,bin]=await Promise.all([fetch('models/tripo_robot.json').then(r=>ok(r).json()), fetch('models/tripo_robot.bin').then(r=>ok(r).arrayBuffer())]);
+    const texOf=u=>window.__tripoTex?window.__tripoTex(u):new THREE.TextureLoader().loadAsync(u);   // __tripoTex: 시험 도구용
+    const [col,nrm]=await Promise.all([texOf('models/tripo_col.jpg'),texOf('models/tripo_nrm.jpg')]);
+    col.flipY=nrm.flipY=false; col.colorSpace=THREE.SRGBColorSpace; col.anisotropy=nrm.anisotropy=4; col.needsUpdate=nrm.needsUpdate=true;
+    const A=([o,n,t])=>t==='f32'?new Float32Array(bin,o,n):t==='u16'?new Uint16Array(bin,o,n):new Uint32Array(bin,o,n);
+    const pieces=meta.pieces.map(p=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(A(p.P),3)); g.setAttribute('normal',new THREE.BufferAttribute(A(p.N),3)); g.setAttribute('uv',new THREE.BufferAttribute(A(p.U),2)); g.setIndex(new THREE.BufferAttribute(A(p.I),1));
+      return {node:p.node, kind:p.kind, g}; });
+    const frame=new THREE.MeshStandardMaterial({map:col, normalMap:nrm, roughness:0.5, metalness:0.4, side:THREE.DoubleSide});
+    const plate=new THREE.MeshPhysicalMaterial({map:col, normalMap:nrm, roughness:0.4, metalness:0, clearcoat:0.3, clearcoatRoughness:0.35, side:THREE.DoubleSide});
+    plate.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  if(!gl_FrontFacing) diffuseColor.rgb*=0.3;'); };   // 떨어진 판의 안쪽은 어둡게
+    plate.customProgramCacheKey=()=>'tripoPlate';
+    RXC.zb=TRIPO_ZB;
+    return {pieces, mat:{frame, plate}};
+  }catch(e){ console.warn('새 몸(트리포)을 못 불러와서 원래 몸으로 그려요:', e); return null; }
+}
+function tripoPlate(p,mat){ // 트리포 흰 판 하나: 가운데를 원점으로 옮긴 판 (물리 껍질은 떼어낼 때 계산)
+  const g=p.g.clone(); g.computeBoundingBox(); const c=g.boundingBox.getCenter(V()); g.translate(-c.x,-c.y,-c.z);
+  const m=new THREE.Mesh(g,mat); m.position.copy(c); m.castShadow=m.receiveShadow=true;
+  m.userData={kind:'plate', name:(TRIPO_PART[p.node]||'몸')+' 장갑', hull:null, details:[]}; return m; }
 /* 무게: 붙어 있는 부품이 적을수록(가벼울수록) 빨라지고 걸음이 가벼워진다 (떨어질 수 있는 무게를 다 잃으면 +30%) */
 const MASS_K={plate:[1.0,0.45], frame:[1.6,0.35], soft:[0.6,0.3], reactor:[1.6,0.5]};   // [밀도, 상자 대비 채움]
 const WEIGHT={maxGain:0.3};
 function meshMass(m){ const g=m.geometry, ud=g.userData; if(ud.mass===undefined){ g.computeBoundingBox(); const b=g.boundingBox, k=MASS_K[m.userData.kind]||[1,0.35];
-  ud.mass=Math.max(0,(b.max.x-b.min.x)*(b.max.y-b.min.y)*(b.max.z-b.min.z))*k[0]*k[1]*1000; } return ud.mass; }
+  ud.mass=Math.max(0,(b.max.x-b.min.x)*(b.max.y-b.min.y)*(b.max.z-b.min.z))*k[0]*k[1]*1000*(m.userData.mk||1); } return ud.mass; }   // mk: 새 몸 무게 맞춤 (90, 잘린 조각도 물려받음)
 const STAM={max:100, run:16, jump:14, delay:0.5, regen:50, bDelay:1.2, bRegen:7, boot:30};   // 안 쓰고 0.5초 지나면 차기 시작해 2초에 가득
 function rxRing(z){ const o=[]; for(let i=0;i<12;i++){ const a=i*Math.PI/6; o.push(V(Math.sin(a)*0.062,RXC.cy+Math.cos(a)*0.062,z)); } return o; }   // 장갑판의 평평한 자리
 function socketDetail(pl,z,n){ // 장갑판의 리액터 자리: 검은 원 (판이 떨어지면 구멍처럼 보임)
@@ -4915,7 +4971,8 @@ function buildShop(){
   shopShelf(S);   // 71: 뒤 벽 선반 + 상자들 (로봇 오른쪽, 탁자 빈 쪽 뒤)
   shopSign(S);   // 72: 선반 위 빛나는 간판 (카트 그림 + '상점')
   // 상점 로봇 (싸우는 로봇과 같은 몸, 칼은 안 씀)
-  const bot=new Robot(0,{dummy:true, armor:0xdfe2e6}); scene.remove(bot.katana.g); scene.remove(bot.katana.fx.g);
+  const bot=new Robot(0,{dummy:true, armor:0xdfe2e6, old:true});   // 90: 상점 로봇은 원래 몸 (앞치마·머리가 원래 몸에 맞춰져 있음)
+  scene.remove(bot.katana.g); scene.remove(bot.katana.fx.g);
   dressShopBot(bot); bot.root.position.set(SHOP.x,0,-0.42); S.add(bot.root); bot.root.traverse(o=>{ if(o.isMesh) o.castShadow=o.receiveShadow=true; });
   SHOP.pose={}; for(const k in SHOP.pose0) SHOP.pose[k]=SHOP.pose0[k].slice();
   SHOP.scene=S; SHOP.bot=bot; SHOP.cam=new THREE.PerspectiveCamera(36,vwW()/vwH(),0.05,40); SHOP.cam.position.set(0,1.86,2.3); SHOP.cam.lookAt(0,1.56,0);
@@ -5418,6 +5475,7 @@ function resetAll(){
    10. 루프
    ===================================================================== */
 sparks.init(); smoke.init(); debris.init();
+TRIPO=await loadTripo();   // 90: 새 몸 파일을 다 받은 뒤 로봇을 만듦 ('불러오는 중…'이 그동안 보임)
 resetAll();
 BF.parts=bfBuild(robot);   // 몸 모양 칸 (모든 로봇 공용)
 { // 첫 절단 때 멈칫하지 않도록 자르기 계산을 미리 한 번 돌려 둔다
