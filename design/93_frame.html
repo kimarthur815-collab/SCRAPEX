@@ -1,11 +1,11 @@
 <!doctype html><html><head><meta charset="utf-8"><title>93 정비 화면 확인용</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/orbit@5.3.1/index.css">
-<style>html,body{margin:0;width:844px;height:390px;overflow:hidden;--sat:0px;--sar:0px;--sab:0px;--sal:0px}#bg{position:fixed;left:0;top:0;width:844px!important;height:390px!important;background:#06121f center/cover no-repeat}</style></head>
+<style>html,body{margin:0;width:var(--w);height:390px;overflow:hidden;--sat:0px;--sar:0px;--sab:0px;--sal:0px}#gearOv{position:absolute!important;inset:auto!important;left:0!important;top:0!important;width:var(--w);height:390px}#bg{position:fixed;left:0;top:0;width:var(--w)!important;height:390px!important;background:#06121f center/cover no-repeat}</style></head>
 <body class="gear"><canvas id="bg"></canvas><div id="host"></div>
 <script>
 // 확인용 페이지: index.html의 스타일 · 정비 화면 HTML · gearTab 코드를 그대로 가져와서 그림 (3D 장면 자리는 미리 그린 그림)
 window.onerror=(m)=>{document.title='ERR '+m;}; (async()=>{ try{
-  const q=new URLSearchParams(location.search), v=q.get('v')||'head';
+  const q=new URLSearchParams(location.search), v=q.get('v')||'head', w=+q.get('w')||844; document.documentElement.style.setProperty('--w',w+'px'); if(w<760) document.documentElement.classList.add('narrow');
   const src=await (await fetch('../index.html?'+Date.now())).text();
   for(const m of src.matchAll(/<style>([\s\S]*?)<\/style>/g)){ const st=document.createElement('style'); st.textContent=m[1]; document.head.appendChild(st); }
   const ov=src.match(/<div id="gearOv" hidden>[\s\S]*?<button id="gearGo">[\s\S]*?<\/button><\/div>/)[0];
