@@ -1,4 +1,4 @@
-# 로봇 칼싸움 (SCRAPEX) — 인수인계 (2026-12-18, 93까지)
+# 로봇 칼싸움 (SCRAPEX) — 인수인계 (2026-12-19, 94까지)
 
 ## 0. 새 대화에서 처음 보낼 말 (복사해서 붙여넣기)
 
@@ -128,12 +128,13 @@
 | 91 | **공격 방향 원래대로 (89 되돌림)** (사용자: "이동키 방향으로 공격하는 메커니즘 다시 원래대로 적용좀 지금 별로임"): 89의 연타 콤보를 빼고 88처럼 누른 방향키 쪽으로 벰 (`atkDir`, 없으면 기본베기). 90 새 몸은 그대로. **폰 앉기 버튼은 뗄 때 앉기** (사용자: "누르자마자 앉는게 아니라 누르고 때기까지 해야 앉게 아니면 너무 잘못 앉을 때가 많아", PC는 그대로): 가운데를 누르면 테두리만 빛나고(`.pr`), 가운데에서 떼면 앉기 ↔ 일어서기. 누른 채 밖으로 밀면(중심에서 버튼 폭 22% 넘게) 앉기 취소하고 그대로 이동 (`sitId`, `padMid`). |
 | 92 | **경기장 방** (사용자: "타일로 된 흰색 이랑 약간 지금 로봇처럼 파란색이나 그런 거 조금 섞인 미래에 방 만드는데 좀 심플하고 고퀄이게", 세부는 "알아서"): 회색 바닥 대신 **팔각형 방** (20m 네모에 모서리 3.2m 깎음, 천장 약 6.2m). 바닥 = 흰 1m 타일(틈 회색, 타일마다 밝기 살짝 다름, 노멀·거칠기 맵) + 가운데 파란 빛 원·눈금 + 벽 0.9m 안쪽 회색 선. 긴 벽 4개 = 어두운 굽도리 위 파란 빛 줄 · 흰 패널 · 가운데 어두운 띠 + 빛 줄 · 안으로 0.2rad 기운 윗벽. 모서리 4개 = 어두운 기둥 + 세로 빛 줄 3개. 앞벽(+z, 라운드 시작 때 보이는 쪽)에 문(흰 문짝 두 장 + 파란 테두리), 나머지 세 벽에 SCRAPEX 화면. 천장 가운데 팔각 조명 + 파란 고리. 빛 색 `ROOM_CY`(번짐 문턱 1.6 넘게). **벽이 막음**: 로봇(`ROOM.keep(this.p,0.55)`) · 떨어진 조각(stepBody, 튕김 ×1.35) · 카메라(벽 0.3m 안, 천장 아래) · 연습/AI 로봇 처음 자리. 방 메시는 재질별로 합쳐 24개. 배경색 0x9aa3ad, 안개 16~60. 확인: AI 대 AI 어려움 30초(KO 남, 프레임당 3.0ms) · 40초 싸움 동안 로봇이 늘 벽 안 · 카메라 벽 0.3m · 소프트웨어 그림 5장(`tests/room/`). **진짜 브라우저(WebGL)로는 못 봄** — 그림자·번짐은 실제 폰에서 확인할 것. |
 | 93 | **정비(스킬트리) 화면 디자인** (사용자가 정한 순서 6a, 세부는 "알아서"): 87 싸움 화면과 같은 A 설계도 판으로 바꿈 — 남색 유리 · 두 모서리 깎음 · 깎인 쪽이 밝은 테 · 켜진 것은 반응로 빛(`--lit`). `상점`(‹ 그림)·`전체 보기` 버튼, 지갑 칩(스킬 포인트 마름모 · 크레딧 동그라미), 옆 창(옅은 설계도 격자 · 머리 글 옆에 상태 `#gpSub` "1단계 열 수 있음/열림/준비 중" · 탭 밑줄 빛), **스킬 트리는 마름모 칸**(1단계 크게 · 2·3단계는 흐리게 · 칸 안 그림: 열림=빛나는 방패, 열 수 있음=빈 방패 + 바깥 마름모가 깜박임, 잠김=자물쇠 · 단계 줄 점선), 스킬 칸(`1단계` 꼬리표 · 열기 버튼은 빛나는 판 + 마름모, 열림은 하늘색 테, 못 열면 흐린 테), 부품 칸(깎인 판 + 빗금 + "+"), `N라운드 시작 ›` 빛나는 판, 안내 글 앞 마름모. Orbit 띄어쓰기 줄임(−.14em). **가로 폰(높이 440 이하)** 은 옆 창을 줄여 스크롤 없이 들어감. **작은 폰(.narrow)** 에서 옆 창이 열리면 지갑을 왼쪽 위 버튼 아래로 (전엔 '전체 보기'와 겹침). 확인: 웹 브라우저에서 `design/93_mock.html`로 844×390 · 667×390 상태 5가지씩(전체 보기 · 열 수 있음 · 열림 · 포인트 모자람 · 부품 탭) — 3D 장면 자리는 소프트웨어로 그린 그림(`design/93_bg_*.jpg`). 게임 흐름(`tests/room/gtab.mjs`) · AI 대 AI 30초(프레임당 2.9ms) 이상 없음. |
+| 94 | **로봇 원래 몸으로 되돌림** (사용자: "로봇 그냥 전 모델로 되돌리기 가능해?" → "올려줘"): `const USE_TRIPO=false` — 트리포 몸을 안 불러와서 `TRIPO`가 null, 모든 로봇이 90 전 원래 몸(장갑판·베기·보강 판·무게 다 90 전 그대로). **true로 바꾸면 90 트리포 몸으로 돌아감** (`models/`의 파일·`tripoDress` 코드는 그대로 둠). 92 경기장 · 93 스킬트리 화면 · 91 공격 방향 · 뗄 때 앉기는 그대로. 확인: AI 대 AI 어려움 30초(KO 남, 프레임당 2.0ms) · 정비 화면 흐름(`tests/room/gtab.mjs`) · 경기장 그림. |
 ---
 
 ## 4. 코드 지도 (index.html 안, 이름으로 찾기)
 
 - **경기장 방 (92)**: `ROOM`(H 10 · C 3.2 모서리 · HT · TOP 천장 높이 · N/D 벽 평면) · `ROOM.keep(p,m)`(점을 벽 m 안으로) · `ROOM.ray(a,p,m)`(a→p 선을 벽 안에서 자름, 카메라용) · `ROOM.out(p,m)`(>0이면 밖) · `ROOM_CY`(빛 색) · 텍스처 `makeFloorTexture` · `makeWallTexture(vents)` · `makeScreenTexture` (`tileTex`·`heightToNormal`·`canvasOf`) · `buildRoom()`(벽 8묶음: 짝수 i = 긴 벽 0:+x 2:+z(문) 4:−x 6:−z, 홀수 = 모서리 기둥; 끝에서 재질별 `mergeGeometries`) → `ROOMB.G`, `floor=ROOMB.floor`. 막는 자리: Motion.update의 `atkLunge` 뒤 · physics `stepBody` · 카메라 `pos.y<0.15` 다음 · `spawnDummy`.
-- **트리포 몸 (90)**: `4-2. 트리포 몸` 묶음 — `loadTripo()`(맨 끝 `resetAll()` 전에 `TRIPO=await loadTripo()`) · `tripoPlate` · `tripoMK`/`TRIPO_MK`(무게 맞춤, `meshMass`가 `userData.mk`를 곱함) · `Robot.tripoDress()`(원래 몸 그림·피스톤·눈 고리를 빼고 조각을 관절마다 붙임) · `reinforce`의 `this.tripo` 갈래 · `this.plateMat`(색 입힌 판 재질). 파일: `models/tripo_robot.json`+`.bin`(조각, 관절 기준 좌표) · `tripo_col.jpg` · `tripo_nrm.jpg`. 다시 만들기: `tools/tripo_prep.py`(+`glb.py`). **`fetch`라서 파일을 바로 열면(file://) 못 불러오고 원래 몸으로 그림** — 확인은 로컬 서버나 깃허브 페이지에서.
+- **트리포 몸 (90, 94부터 꺼짐)**: 켜는 곳 `USE_TRIPO` (맨 끝 `resetAll()` 전).  `4-2. 트리포 몸` 묶음 — `loadTripo()`(맨 끝 `resetAll()` 전에 `TRIPO=await loadTripo()`) · `tripoPlate` · `tripoMK`/`TRIPO_MK`(무게 맞춤, `meshMass`가 `userData.mk`를 곱함) · `Robot.tripoDress()`(원래 몸 그림·피스톤·눈 고리를 빼고 조각을 관절마다 붙임) · `reinforce`의 `this.tripo` 갈래 · `this.plateMat`(색 입힌 판 재질). 파일: `models/tripo_robot.json`+`.bin`(조각, 관절 기준 좌표) · `tripo_col.jpg` · `tripo_nrm.jpg`. 다시 만들기: `tools/tripo_prep.py`(+`glb.py`). **`fetch`라서 파일을 바로 열면(file://) 못 불러오고 원래 몸으로 그림** — 확인은 로컬 서버나 깃허브 페이지에서.
 - **Motion 클래스** (로봇 한 대의 움직임): `update(dt,t)` 순서 = 입력·조준 → 막기/앉기(`crW`)/강공격 모으기(`chgW`) → 공격 입력(`attackQueue`) · 기억해 둔 베기(`atkBuf`) · 공중 베기 예약(`airQ`) → 원하는 속도(`vDes`) → 몸 돌림 → 점프(`startJump`/`startArmJump`) → 다리 모드별 `walk()`/`limp()`/`crawl()` → `solveLeg` · `stumpIK` → `upper()` · `swordIK()`(칼·손: 안에서 `atkStep` → `swordAvoid`) · `armAvoid`.
 - **공격**: `attackQueue` → `atkTry`(스테미나) → `atkBegin`(동작 이름 고르기 — 다리 없을 땐 `cid` = 'CR'+세로(U/D)+가로(L/R), ←와 방향 없음은 'CR', 없는 이름이면 'CR' · 앉았을 땐(`crW`>0.5) ↑ 'U' · ↓ 'CLD' · 나머지 'CL') → `atkStep` · `movePose` → `atkDone`.
 - **강공격**: 모으기 `chg`/`chgC`(0~1) → 놓으면 `atkBeginStrong(c,t)`: 떠 있으면 `KMOVE.JD`에 `air·strong·pow`, 땅이면 `KMOVE.S`를 복사해서 첫 열쇠만 모은 만큼 `KSTR.deep` 쪽으로 섞음(`mv.path[0]`). 모으는 자세는 `holdTarget`(path[0] → deep을 `chgC`로 섞음, 칼날 방향 `z0` → `deep.z`). 몸 젖힘 `chgB`(놓은 뒤 `KSTR.rise` 동안 유지) · `chgD` — 엉덩이 낮추기는 **꼭 `fitHips(fl,h-dh)`의 입력으로** 넣어야 함(뒤에서 하면 fitHips가 덮어씀).
@@ -234,7 +235,7 @@
 
 ## 7. 저장소 안
 
-- `index.html` — 게임 최신판 (93)
+- `index.html` — 게임 최신판 (94)
 - `design/93_mock.html` — 정비 화면 모양 확인 페이지 (웹에서 열기)
 - `drafts/sound_engine_draft.js` — 소리 엔진 초안 (1월 4일용, 아직 안 붙임)
 - `models/` — 새 로봇 몸 (90): `tripo_robot.json`·`.bin`·`tripo_col.jpg`·`tripo_nrm.jpg`

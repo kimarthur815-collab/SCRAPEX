@@ -5668,7 +5668,8 @@ function resetAll(){
    10. 루프
    ===================================================================== */
 sparks.init(); smoke.init(); debris.init();
-TRIPO=await loadTripo();   // 90: 새 몸 파일을 다 받은 뒤 로봇을 만듦 ('불러오는 중…'이 그동안 보임)
+const USE_TRIPO=false;   // 94: 사용자 "로봇 그냥 전 모델로 되돌리기" — true로 바꾸면 90의 트리포 몸으로 돌아감 (파일은 models/에 그대로)
+if(USE_TRIPO) TRIPO=await loadTripo();   // 90: 새 몸 파일을 다 받은 뒤 로봇을 만듦 ('불러오는 중…'이 그동안 보임)
 resetAll();
 BF.parts=bfBuild(robot);   // 몸 모양 칸 (모든 로봇 공용)
 { // 첫 절단 때 멈칫하지 않도록 자르기 계산을 미리 한 번 돌려 둔다
