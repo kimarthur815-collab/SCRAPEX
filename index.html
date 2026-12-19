@@ -1750,6 +1750,7 @@ class Core{
     if(this.state==='dead') return false; this.breakAt(P,n,true); this.state='dead'; this.ts=CLOCK.now; this.st=0;
     const p=P||this.faceW(0,V()), d=n||V(0,0,1).transformDirection(this.r.nodes.chest.matrixWorld);
     sparks.emit(p,d,60,3.4,1.0,1.4,1.4); sparks.emit(p,d.clone().negate(),30,2.6,1.0,1.2,1.2); flash(p,9); debris.burst(p,d,10,'dark'); smoke.emit(()=>this.faceW(0,V()),6,6);
+    partOverload(this.r,p.clone());   // 96: 오버로드
     return true; }
   use(n,src){ if(this.state!=='on') return; this.st=Math.max(0,this.st-n); this.idle=0; this.src=src; }
   warn(){ this.warnT=CLOCK.now; }   // 스테미나가 모자라 못 벨 때: 링이 빨갛게 두 번 깜빡
@@ -4265,7 +4266,7 @@ function detachPlate(pl, hitW, dirW){
   const size=new THREE.Box3().setFromPoints(pl.userData.hull).getSize(V());
   const v=out.clone().multiplyScalar(R(0.9,1.5)).add(V(0,R(0.5,1.1),0)).addScaledVector(dirW||V(),R(0.4,0.9));
   physics.add(pl, pl.userData.hull, size, v, randUnit(V()).multiplyScalar(R(4,9)));
-  const at=hitW||cW;
+  const at=hitW||cW; partBlast(robot,pl,at);   // 95: 블래스트 아머
   sparks.emit(at, out, 16, 2.0, 1.0, 0.8, 0.9);
   debris.burst(at, out, 7, 'white'); debris.burst(at, out, 3, 'dark');
 }
@@ -5239,7 +5240,7 @@ const PARTS={   // n 이름 · c 값(크레딧) · d 설명 · slot 정비 화�
   rocket:  {n:'로켓 암', c:70, slot:['armL','armR'], d:'내 팔이 잘리면 그 팔이 상대에게 날아가 부딪혀요 (한 번)'},
   ghost:   {n:'고스트 디코이', c:50, slot:['head'], act:true, d:'부품 버튼: 2초 동안 가짜 내 모습이 생겨 AI가 그쪽을 쳐요'},
   overload:{n:'오버로드', c:90, slot:['body'], d:'두동강 나는 순간 터져서 가까운 상대 장갑판을 떨어뜨려요'}};
-const PART_READY=new Set(['recall','scrap']);   // 다 만든 부품만 탁자에 나옴 (하나씩 만들어 넣는 중)
+const PART_READY=new Set(['recall','scrap','blast','overload']);   // 다 만든 부품만 탁자에 나옴 (하나씩 만들어 넣는 중)
 const OWN={pl:new Set(), ai:new Set()};   // 이번 경기에 산 부품 (나 · AI)
 const PMAT={   // 부품 재질 (빛나는 것은 번짐 문턱 1.6을 넘게)
   cy:new THREE.MeshBasicMaterial({color:new THREE.Color(0.3,1.25,3.0)}),
@@ -5247,20 +5248,36 @@ const PMAT={   // 부품 재질 (빛나는 것은 번짐 문턱 1.6을 넘게)
   orange:new THREE.MeshBasicMaterial({color:new THREE.Color(3.0,1.15,0.25)}),
   housing:new THREE.MeshStandardMaterial({color:0x23262c, roughness:0.38, metalness:0.6}),
   white:new THREE.MeshPhysicalMaterial({color:0xeef1f4, roughness:0.32, metalness:0, clearcoat:0.4, clearcoatRoughness:0.3}),
-  dark:new THREE.MeshStandardMaterial({color:0x111216, roughness:0.6, metalness:0.3})};
+  dark:new THREE.MeshStandardMaterial({color:0x111216, roughness:0.6, metalness:0.3}),
+  brick:new THREE.MeshStandardMaterial({color:0x3a3d44, roughness:0.55, metalness:0.35}),
+  red:new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,0.35,0.25)})};
 const PART_MODEL={   // 부품 모양 (몸에 붙는 크기, 원점 = 몸에 닿는 면)
-  recall(){ // 등에 메는 자석 코일 팩: 어두운 몸통 + 구리 코일 둘 + 가운데 빛 심 + 아래 빛줄 (뒤 = -z 쪽으로 튀어나옴)
+  recall(){ // 날개뼈 자리 자석 코일 통 (양쪽에 하나씩, 등 가운데 코어 뒷면은 비워 둠): 어두운 통 + 구리 코일 + 쇠 심 + 빛 (뒤 = -z)
     const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
-    add(new RoundedBoxGeometry(0.17,0.115,0.04,3,0.012),PMAT.housing,0,0,-0.02);
-    add(new RoundedBoxGeometry(0.15,0.02,0.046,2,0.006),PMAT.white,0,0.052,-0.022);   // 위 흰 덮개
-    for(const x of [-0.042,0.042]){
-      add(new THREE.CylinderGeometry(0.03,0.033,0.022,28),PMAT.dark,x,-0.004,-0.05,Math.PI/2);   // 코일 받침
-      for(let i=0;i<3;i++) add(new THREE.TorusGeometry(0.027-i*0.0015,0.0042,10,36),MAT.copper,x,-0.004,-0.043-i*0.0075);   // 구리 감은 선
-      add(new THREE.CylinderGeometry(0.012,0.012,0.03,20),MAT.chrome,x,-0.004,-0.055,Math.PI/2);   // 쇠 심
-      add(new THREE.CircleGeometry(0.0085,20),PMAT.cy,x,-0.004,-0.0705,0,Math.PI);   // 심 끝 빛 (뒤를 봄)
-    }
-    add(new THREE.BoxGeometry(0.12,0.005,0.004),PMAT.cyS,0,-0.047,-0.041);   // 아래 빛줄
-    for(const x of [-0.072,0.072]) add(new THREE.CylinderGeometry(0.006,0.006,0.008,10),MAT.chrome,x,0.035,-0.042,Math.PI/2);   // 볼트
+    add(new RoundedBoxGeometry(0.066,0.104,0.034,3,0.011),PMAT.housing,0,0,-0.017);
+    add(new RoundedBoxGeometry(0.058,0.018,0.04,2,0.006),PMAT.white,0,0.046,-0.02);   // 위 흰 덮개
+    add(new THREE.CylinderGeometry(0.028,0.031,0.02,28),PMAT.dark,0,-0.006,-0.042,Math.PI/2);   // 코일 받침
+    for(let i=0;i<3;i++) add(new THREE.TorusGeometry(0.025-i*0.0016,0.004,10,36),MAT.copper,0,-0.006,-0.036-i*0.007);   // 구리 감은 선
+    add(new THREE.CylinderGeometry(0.011,0.011,0.03,20),MAT.chrome,0,-0.006,-0.047,Math.PI/2);   // 쇠 심
+    add(new THREE.CircleGeometry(0.0078,20),PMAT.cy,0,-0.006,-0.0625,0,Math.PI);   // 심 끝 빛
+    add(new THREE.BoxGeometry(0.004,0.07,0.004),PMAT.cyS,0.03,-0.004,-0.034);   // 옆 빛줄
+    for(const y of [0.03,-0.042]) add(new THREE.CylinderGeometry(0.005,0.005,0.007,10),MAT.chrome,-0.024,y,-0.035,Math.PI/2);   // 볼트
+    return g; },
+  blast(){ // 팔 바깥에 붙는 반응 장갑 벽돌 2×2: 어두운 받침 + 벽돌 + 주황 경고 빛줄 + 볼트 (바깥 = +z)
+    const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
+    add(new RoundedBoxGeometry(0.1,0.118,0.008,2,0.003),PMAT.dark,0,0,0.004);
+    for(const x of [-0.024,0.024]) for(const y of [-0.029,0.029]){
+      add(new RoundedBoxGeometry(0.044,0.052,0.02,2,0.005),PMAT.brick,x,y,0.017);
+      add(new THREE.BoxGeometry(0.036,0.006,0.003),PMAT.orange,x,y+0.014,0.0285);   // 경고 빛줄
+      add(new THREE.CylinderGeometry(0.0038,0.0038,0.004,8),MAT.chrome,x-0.014,y-0.016,0.028,Math.PI/2); add(new THREE.CylinderGeometry(0.0038,0.0038,0.004,8),MAT.chrome,x+0.014,y-0.016,0.028,Math.PI/2); }
+    return g; },
+  overload(){ // 앞 코어를 두른 과부하 고리: 어두운 고리 + 빨간 빛 마디 4개 + 대각선 축전기 4개 (앞 = +z)
+    const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
+    add(new THREE.TorusGeometry(0.079,0.0085,10,48),PMAT.housing,0,0,0.006);
+    for(let i=0;i<4;i++){ const a=i*Math.PI/2; add(new THREE.TorusGeometry(0.079,0.0062,8,10,0.55),PMAT.red,0,0,0.0095,0,0,a-0.275); }   // 빨간 빛 마디
+    for(let i=0;i<4;i++){ const a=Math.PI/4+i*Math.PI/2, x=Math.cos(a)*0.088, y=Math.sin(a)*0.088;
+      add(new THREE.CylinderGeometry(0.0105,0.0105,0.026,14),PMAT.white,x,y,0.012,Math.PI/2);   // 축전기 통
+      add(new THREE.CylinderGeometry(0.007,0.007,0.004,12),PMAT.red,x,y,0.026,Math.PI/2); }   // 끝 빛
     return g; },
   scrap(){ // 배에 다는 흡입구: 어두운 틀 + 쇠 이빨 + 뒤에서 주황빛 + 옆 볼트 (앞 = +z 쪽)
     const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
@@ -5270,13 +5287,14 @@ const PART_MODEL={   // 부품 모양 (몸에 붙는 크기, 원점 = 몸에 닿
     add(new RoundedBoxGeometry(0.17,0.012,0.016,2,0.004),PMAT.white,0,0.033,0.034); add(new RoundedBoxGeometry(0.17,0.012,0.016,2,0.004),PMAT.white,0,-0.033,0.034);   // 위아래 흰 턱
     for(const x of [-0.083,0.083]) add(new THREE.CylinderGeometry(0.008,0.008,0.01,12),MAT.chrome,x,0,0.033,Math.PI/2);
     return g; }};
-const PART_MOUNT={ recall:[['chest',0,0.12,-0.142]], scrap:[['hips',0,0.035,0.132]] };
-const PART_SHOW={ recall:Math.PI, scrap:0 };   // 탁자에서 보이는 쪽 (멋진 면이 손님 쪽)   // 붙는 자리: [노드, x, y, z] (노드 기준)
+const PART_MOUNT={ recall:[['chest',0.1,0.12,-0.122],['chest',-0.1,0.12,-0.122]], scrap:[['hips',0,0.035,0.132]],   // [노드, x, y, z, y축 돌림]
+  blast:[['upperArmL',0.112,-0.17,0,Math.PI/2],['upperArmR',-0.112,-0.17,0,-Math.PI/2]], overload:[['chest',0,0.118,0.147]] };
+const PART_SHOW={ recall:Math.PI, scrap:0, blast:0, overload:0 };   // 탁자에서 보이는 쪽 (멋진 면이 손님 쪽)   // 붙는 자리: [노드, x, y, z] (노드 기준)
 function partsDress(r,set){ // 로봇 몸에 산 부품 모양 붙이기 (전에 붙인 건 떼고)
   if(r.partVis) for(const o of r.partVis){ o.parent?.remove(o); }
   r.partVis=[]; r.parts=new Set(set||[]);
   for(const id of r.parts){ const mk=PART_MODEL[id], M=PART_MOUNT[id]; if(!mk||!M) continue;
-    for(const [nd,x,y,z] of M){ const n=r.nodes[nd]; if(!n) continue; const g=mk(); g.position.set(x,y,z); g.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; o.userData.partVis=id; } }); n.add(g); r.partVis.push(g); } }
+    for(const [nd,x,y,z,ry] of M){ const n=r.nodes[nd]; if(!n) continue; const g=mk(); g.position.set(x,y,z); g.rotation.y=ry||0; g.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; o.userData.partVis=id; } }); n.add(g); r.partVis.push(g); } }
 }
 // ── 떨어진 장갑판 다시 붙이기 (마그넷 리콜 · 스크랩 이터) ──
 // detachPlate가 판마다 원래 자리를 적어 둠: pl.userData.home={r, node, p, q} · 로봇마다 빈자리 r.lost=[{pl,node,p,q,filled}]
@@ -5313,6 +5331,22 @@ function partsStep(dt){
     const at=pl.getWorldPosition(V()); sparks.emit(at,V(0,1,0),18,1.6,0.6,1.0,1.4); flash(at,1.6);
   }
 }
+// ── 터지는 부품 (블래스트 아머 · 오버로드) ──
+function partBlast(r,pl,at){ // 블래스트 아머: 내 장갑판이 떨어지는 순간 그 자리에서 터져 1.4m 안의 상대를 밀쳐 냄 (0.5초에 한 번)
+  if(GAME.mode!=='ai'||!r||!r.parts||!r.parts.has('blast')) return; const t=CLOCK.now; if((r._blastT||0)>t) return; r._blastT=t+0.5;
+  const p=at.clone(); sparks.emit(p,V(0,1,0),40,3.2,1.0,1.2,1.4,'gold'); sparks.emit(p,V(0,-1,0),16,2.0,1.0,1.0,1.0); flash(p,6); debris.burst(p,V(0,1,0),6,'dark'); rig.shake=Math.max(rig.shake,0.5);
+  const b=physics.bodies[physics.bodies.length-1]; if(b&&b.obj===pl){ b.v.multiplyScalar(1.7); b.v.y+=1.2; }   // 판도 세게 튕겨 나감
+  const F=foeOf(r); if(!F||F.core.dead) return; const d=V(F.motion.p.x-p.x,0,F.motion.p.z-p.z), dist=d.length(); if(dist>1.4) return;
+  d.normalize(); const k=1-dist/1.4; F.motion.stagger(t,0.22+0.28*k,d,1.6); if(F.motion.push) F.motion.push.d=0.35+0.6*k; }
+function partOverload(r,p){ // 오버로드: 내 코어가 두동강 나는 순간 크게 터짐 — 1.7m 안 상대 장갑판이 날아가고, 1m 안이면 상대 코어도 깨져 비김
+  if(GAME.mode!=='ai'||!r||!r.parts||!r.parts.has('overload')) return; const t=CLOCK.now;
+  sparks.emit(p,V(0,1,0),90,4.4,1.1,1.5,1.6,'gold'); sparks.emit(p,V(0,0,1),40,3.6,1.0,1.3,1.4); flash(p,14); debris.burst(p,V(0,1,0),14,'dark'); rig.shake=Math.max(rig.shake,1.2);
+  const F=foeOf(r); if(!F||F.core.dead) return; const d=V(F.motion.p.x-p.x,0,F.motion.p.z-p.z), dist=d.length(); if(dist>1.7) return;
+  d.normalize(); const k=1-dist/1.7, n=3+Math.round(6*k);
+  const pls=F.plates.filter(q=>q.userData.kind==='plate'&&q.parent&&partAttached(F,q.parent)).map(q=>[q,q.getWorldPosition(V()).distanceToSquared(p)]).sort((a,b)=>a[1]-b[1]).slice(0,n).map(a=>a[0]);
+  hitOn(F,()=>{ for(const q of pls) detachPlate(q,null,d); });
+  F.motion.stagger(t,0.45+0.4*k,d,2.2); if(F.motion.push) F.motion.push.d=0.3+0.6*k;
+  if(dist<1.0){ const c=F.core.faceW(0,V()); hitOn(F,()=>F.core.split(c,d)); } }   // 아주 가까우면 같이 쓰러짐 → 무승부
 // ── 상점: 탁자 위 3개 · 눌러서 보고 사기 ──
 SHOP.offer=[]; SHOP.items=[]; SHOP.pick=-1;
 function shopOffer(){ const pool=[...PART_READY].filter(id=>!OWN.pl.has(id)); pool.sort(()=>Math.random()-0.5); SHOP.offer=pool.slice(0,3); SHOP.pick=-1; SHOP.dirty=true; }
@@ -5332,10 +5366,14 @@ function shopItems(){ // 탁자 위 진열: 육각 받침 + 빛 고리 + 떠서 
     const base=new THREE.Mesh(new THREE.CylinderGeometry(0.105,0.115,0.026,6),PMAT.housing); base.position.y=0.013; base.castShadow=base.receiveShadow=true; g.add(base);
     const top=new THREE.Mesh(new THREE.CylinderGeometry(0.092,0.092,0.004,6),PMAT.dark); top.position.y=0.028; g.add(top);
     const ring=new THREE.Mesh(new THREE.TorusGeometry(0.098,0.0035,6,6),PMAT.cyS); ring.rotation.x=Math.PI/2; ring.rotation.z=Math.PI/6; ring.position.y=0.027; g.add(ring);
-    const m=PART_MODEL[id]?PART_MODEL[id]():new THREE.Mesh(new RoundedBoxGeometry(0.08,0.08,0.08,3,0.01),PMAT.housing); const hold=new THREE.Group(); hold.add(m); m.rotation.y=PART_SHOW[id]||0; hold.scale.setScalar(1.4); hold.position.y=0.12; m.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); g.add(hold);
+    const m=partShowModel(id); const hold=new THREE.Group(); hold.add(m); m.rotation.y=PART_SHOW[id]||0; hold.scale.setScalar(1.4); hold.position.y=0.12; m.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); g.add(hold);
     const own=OWN.pl.has(id), tag=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.0625),new THREE.MeshBasicMaterial({map:shopTagTex(id,own?'own':''),transparent:true,toneMapped:false})); tag.position.set(0,0.035,0.15); tag.rotation.x=-1.0; g.add(tag);
     SHOP.items.push({id,g,hold,ring,base,tag,ph:i*2.1}); });
 }
+function partShowModel(id){ // 탁자에 놓을 모양: 같은 노드에 여럿 붙는 건 나란히 (몸에 붙는 배치 그대로, 앞뒤는 펴서)
+  const g=new THREE.Group(), M=PART_MOUNT[id]||[], mk=PART_MODEL[id]; if(!mk) return g;
+  const same=M.filter(e=>e[0]===M[0][0]); if(same.length<2){ g.add(mk()); return g; }
+  const cx=same.reduce((a,e)=>a+e[1],0)/same.length; for(const e of same){ const o=mk(); o.position.x=(e[1]-cx)*1.15; g.add(o); } return g; }
 function shopItemsStep(dt){ if(SHOP.dirty) shopItems(); const t=SHOP.t;
   SHOP.items.forEach((it,i)=>{ const sel=i===SHOP.pick, own=OWN.pl.has(it.id); it.hold.rotation.y=0.55*Math.sin(t*0.7+it.ph)-0.12; it.hold.position.y+=((sel?0.15:0.12)+0.008*Math.sin(t*1.8+it.ph)-it.hold.position.y)*Math.min(1,dt*8);
     it.ring.material=sel?PMAT.cy:PMAT.cyS; it.hold.visible=true; it.g.scale.setScalar(own?0.92:1); });
