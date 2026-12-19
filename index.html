@@ -266,6 +266,15 @@ body #banner small{width:max-content;margin:8px auto 0;padding:4px 12px 5px;font
   .gpGrid{gap:7px;margin-top:6px}
 }
 @media (prefers-reduced-motion:reduce){#gpBody svg .av{animation:none}}
+/* 98 부품 버튼: 공격 옆 작은 팔각 (막기 위) · 쿨타임이면 흐림 */
+#bPart{position:fixed;right:calc(124px + var(--sar));bottom:calc(166px + var(--sab));width:64px;height:64px;padding:0;touch-action:none;-webkit-touch-callout:none;user-select:none;background:none;border:0;border-radius:0;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:var(--uif);font-weight:400;font-size:11.5px;color:var(--ice)}
+#bPart[hidden]{display:none}
+#bPart::before{content:'';position:absolute;inset:0;z-index:-2;clip-path:var(--oct);background:conic-gradient(var(--cyh),var(--ln) 12%,var(--ln) 38%,var(--cyh) 50%,var(--ln) 62%,var(--ln) 88%,var(--cyh))}
+#bPart::after{content:'';position:absolute;inset:2px;z-index:-1;clip-path:var(--oct);background:radial-gradient(circle at 50% 42%,rgba(98,210,255,.22),rgba(98,210,255,0) 66%),var(--gl)}
+#bPart svg{pointer-events:none;width:20px;height:20px;fill:none;stroke:var(--cyh);stroke-width:1.8;stroke-linejoin:round}
+#bPart.on{color:#04121f;filter:drop-shadow(0 0 12px rgba(98,210,255,.8))} #bPart.on::after{background:var(--lit)} #bPart.on svg{stroke:#04121f}
+#bPart.cd{opacity:.42;filter:none}
+body:not(.play) #bPart, body:not(.touch) #bPart{display:none!important}
 /* ── 95 상점 부품: 누르는 판 · 부품 설명 카드(87 설계도 판) · 안내 ── */
 #shopTouch{position:absolute;inset:0;pointer-events:auto;touch-action:none}
 #shopHint{position:absolute;left:50%;bottom:calc(18px + var(--sab));transform:translateX(-50%);font-family:var(--uif);font-size:13px;color:#4a5563;word-spacing:-.12em;pointer-events:none;white-space:nowrap}
@@ -303,7 +312,7 @@ body #banner small{width:max-content;margin:8px auto 0;padding:4px 12px 5px;font
 <div id="pad"><b class="c">앉기</b><i class="u"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="d"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="l"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i><i class="r"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i></div>
 <button id="bJump"><svg viewBox="0 0 24 24"><path d="M6 12.5l6-6 6 6M6 18.5l6-6 6 6"/></svg>점프</button>
 <button id="bAtk"><svg viewBox="0 0 24 24"><path d="M19.5 4.5L8 16M5.5 13.5l5 5M4 20l2.6-2.6M19.5 4.5l-1 3.6"/></svg>공격</button>
-<button id="bBlk"><svg viewBox="0 0 24 24"><path d="M12 3.5l7 2.6v5.2c0 4.3-3 7.6-7 9.2-4-1.6-7-4.9-7-9.2V6.1z"/></svg>막기</button>
+<button id="bPart" hidden><svg viewBox="0 0 24 24"><path d="M12 3.5l2.2 1.3 2.5-.4.9 2.4 2.2 1.2-.4 2.5 1.3 2.2-1.3 2.2.4 2.5-2.2 1.2-.9 2.4-2.5-.4L12 20.5l-2.2-1.3-2.5.4-.9-2.4-2.2-1.2.4-2.5L3.3 12l1.3-2.2-.4-2.5 2.2-1.2.9-2.4 2.5.4z"/><circle cx="12" cy="12" r="3.2"/></svg>부품</button><button id="bBlk"><svg viewBox="0 0 24 24"><path d="M12 3.5l7 2.6v5.2c0 4.3-3 7.6-7 9.2-4-1.6-7-4.9-7-9.2V6.1z"/></svg>막기</button>
 <div id="keys"></div>
 <div id="toast"></div>
 <div id="hint"></div>
@@ -1744,12 +1753,10 @@ function makeReactorMats(){ // 로봇마다 따로 (배터리 양·불빛이 로
 class Core{
   constructor(r){ this.r=r; this.st=STAM.max; this.disp=1; this.idle=9; this.broken=false; this.brokeT=0; this.nextSpark=0;
     this.state='on'; this.ts=0; this.light=1; this.eye=1; this.slump=0; this.ph=Math.random()*6.28; }
-  get on(){ return this.state==='on'||this.state==='undead'; }   // 97: 언데드 코어 3초도 켜진 셈
+  get on(){ return this.state==='on'; }
   get dead(){ return this.state==='dead'; }
   split(P,n){ // 코어가 두동강: 불꽃·빛이 크게 터지고 영영 꺼짐 (라운드 패배)
-    if(this.state==='dead'||this.state==='undead') return false;
-    if(GAME.mode==='ai'&&this.r.parts&&this.r.parts.has('undead')&&!this.r._undeadUsed){ this.r._undeadUsed=true; this.breakAt(P,n,false); this.state='undead'; this.ts=CLOCK.now; this.st=STAM.max; partUndead(this.r,P||this.faceW(0,V())); return false; }   // 97: 언데드 코어 — 3초 더 싸움
-    this.breakAt(P,n,true); this.state='dead'; this.ts=CLOCK.now; this.st=0;
+    if(this.state==='dead') return false; this.breakAt(P,n,true); this.state='dead'; this.ts=CLOCK.now; this.st=0;
     const p=P||this.faceW(0,V()), d=n||V(0,0,1).transformDirection(this.r.nodes.chest.matrixWorld);
     sparks.emit(p,d,60,3.4,1.0,1.4,1.4); sparks.emit(p,d.clone().negate(),30,2.6,1.0,1.2,1.2); flash(p,9); debris.burst(p,d,10,'dark'); smoke.emit(()=>this.faceW(0,V()),6,6);
     partOverload(this.r,p.clone());   // 96: 오버로드
@@ -1763,7 +1770,6 @@ class Core{
       if(this.st<=0&&!M.jump&&this.src!=='atk'&&this.src!=='blk'){ this.state='die'; this.ts=t; u=0; }   // 점프 중이면 착지한 뒤에 꺼진다 (베기로 바닥난 건 못 벨 뿐 꺼지진 않음)
       else if(this.idle>=(this.broken?STAM.bDelay:STAM.delay)) this.st=Math.min(STAM.max,this.st+(this.broken?STAM.bRegen:STAM.regen)*dt);
     }
-    if(this.state==='undead'){ this.st=STAM.max; if(CLOCK.now-this.ts>3){ this.state='on'; this.split(null,null); u=0; } }   // 97: 3초 뒤 진짜 꺼짐 (스테미나 끝없음)
     if(this.state==='die'&&((u>0.3&&M.v.length()<0.12)||u>0.8)){ this.state='off'; this.ts=t; u=0; }   // 멈춰 서면 축 늘어짐
     if(this.state==='off'&&u>1.0){ this.state='boot'; this.ts=t; u=0; }
     if(this.state==='boot'){ this.st=STAM.boot*smooth(0.25,0.6,u); if(u>0.65){ this.state='on'; this.idle=0; } }   // 다시 켜지며 링이 30%까지 참
@@ -1785,7 +1791,6 @@ class Core{
     const wu=CLOCK.now-(this.warnT??-9); X.U.uWarn.value=wu<0.4?((wu%0.2)<0.12?1:0.12)*(1-0.4*wu/0.4)*this.light:0;
     X.core.color.setScalar(2.6*this.light*(0.9+0.1*Math.sin(t*2.4+this.ph)));
     this.r.eyeMat.color.copy(this.r.eyeBase).multiplyScalar(this.eye);
-    if(this.state==='undead'){ const f=0.55+0.45*Math.sin(CLOCK.now*31)*Math.sin(CLOCK.now*7.3); this.r.eyeMat.color.setRGB(0.5*f,3.2*f,0.9*f); X.core.color.setRGB(0.4*f,2.8*f,0.7*f); this.light=Math.max(this.light,0.5*f); X.U.uLight.value=this.light; }   // 97: 초록빛으로 지직거림
     if(this.r.katana){ const M=this.r.motion; this.r.katana.glow.color.copy(KAT.glowCol).multiplyScalar((0.1+0.9*this.eye)*(1+1.1*(this.r.katana.flash||0))*(1+2.4*(M.chgC||0)*(M.chgW||0))); }   // 칼 날선 빛도 시동에 따라, 내려벨 땐 살짝 밝아짐
   }
   faceW(i,out){ return this.r.nodes.chest.localToWorld(out.set(0,RXC.cy,i?RXC.zb-0.01:RXC.zf+0.01)); }
@@ -3269,6 +3274,7 @@ class Motion{
   airborne(){ const J=this.jump; return !!J&&J.ph==='air'; }   // 점프해서 떠 있음 (서서 점프·팔 점프)
   airLand(t){ this.airRec=t+KATK.air.rec; this.atkCD=Math.max(this.atkCD,this.airRec); this.airQ=null; this.atkBuf=null; this.jolt.kick(-1.2); if(this.mode!=='none') this.hY.kick(-1.4); }   // 공중 내려베기 하고 착지: 무릎을 깊게 굽혀 받고 잠깐 쉼
   atkTry(D,t){ // 실제로 벤다: 스테미나가 모자라면 못 벰 (코어 링이 빨갛게 깜빡)
+    if(this.r.grap||this.r.turb) return false;   // 98: 칼을 던졌거나 도는 중
     const C=this.r.core, P=KATK;
     const cost=this.airborne()?P.air.cost:P.cost;
     if(!C.on||C.st<cost){ C.warn(); return false; }
@@ -4627,7 +4633,7 @@ function sliceAt(hitObj, P, viewDir, nW){   // nW: 칼로 벨 때 칼이 지나�
     const v=push.clone().multiplyScalar(R(0.5,0.9)).addScaledVector(plane.normal,0.6).add(V(0,R(0.25,0.6),0)).multiplyScalar(big?0.35:1);
     // 큰 덩어리(다리 한 쌍 등)는 서 있지 않고 칼이 밀어낸 쪽으로 쓰러진다
     const w=big? V().crossVectors(YA,push).normalize().multiplyScalar(R(2.2,3.0)).addScaledVector(randUnit(V()),0.3) : randUnit(V()).multiplyScalar(R(1.5,4));
-    const pb=physics.add(body.holder, body.pts, body.size, v, w); partRocket(robot,G,pb);   // 97: 로켓 암
+    const pb=physics.add(body.holder, body.pts, body.size, v, w); partRocket(robot,G,pb); partUndeadPiece(robot,pb);   // 97: 로켓 암 · 98: 언데드 코어
   }
   scene.updateMatrixWorld(true);
   // 전선: 잘린 고무 슬리브의 단면에서 — 남은 쪽, 떨어진 쪽, 그리고 둘을 잇다 끊어지는 것
@@ -4753,6 +4759,7 @@ addEventListener('keydown',e=>{   // e.code를 써서 한글 입력 상태에서
   if(!e.repeat&&['KeyW','KeyA','KeyS','KeyD'].includes(e.code)) runTap(e.code);
   keys.add(e.code); if(e.code==='Space'&&!e.repeat) CTL.jumpQ=true;
   if(e.code==='KeyH'&&!e.repeat) atkDown();
+  if(e.code==='KeyE'&&!e.repeat) partUse(PL);   // 98: 부품
   if(e.code==='KeyR'&&!e.repeat&&GAME.mode==='practice') spawnDummy();   // 연습 로봇 새로
   if(e.code==='Escape'&&!e.repeat&&menuEl.hidden&&overEl.hidden&&poseOv.hidden) showMenu();
 });
@@ -4810,6 +4817,9 @@ for(const ev of ['pointerup','pointercancel','pointerleave']) bJump.addEventList
 const bBlk=document.getElementById('bBlk');   // 막기: 누르고 있는 동안
 bBlk.addEventListener('pointerdown',e=>{ e.preventDefault(); BLK_BTN=true; bBlk.classList.add('on'); try{ bBlk.setPointerCapture(e.pointerId); }catch(_){} });
 for(const ev of ['pointerup','pointercancel','lostpointercapture']) bBlk.addEventListener(ev,()=>{ BLK_BTN=false; bBlk.classList.remove('on'); });
+const bPart=document.getElementById('bPart');   // 98: 부품 버튼
+bPart.addEventListener('pointerdown',e=>{ e.preventDefault(); partUse(PL); bPart.classList.add('on'); });
+for(const ev of ['pointerup','pointercancel','pointerleave']) bPart.addEventListener(ev,()=>bPart.classList.remove('on'));
 const bAtk=document.getElementById('bAtk');
 bAtk.addEventListener('pointerdown',e=>{ e.preventDefault(); atkDown(); bAtk.classList.add('on'); try{ bAtk.setPointerCapture(e.pointerId); }catch(_){} });   // 짧게: 약한 공격 · 꾹: 강공격 모으기
 for(const ev of ['pointerup','pointercancel','lostpointercapture']) bAtk.addEventListener(ev,()=>{ atkUp(); bAtk.classList.remove('on'); });
@@ -4819,7 +4829,7 @@ function updateHint(){
   const touch=document.body.classList.contains('touch');
   if(view==='play'){
     subEl.textContent=touch?'방향 버튼: 이동 (두 번 꾹: 달리기) · 빈 곳 드래그: 시점 · 점프 · 공격: 누른 방향 쪽으로 벰 · 막기: 누르고 있기 · 방향 버튼 가운데: 앉기':'W A S D: 이동 (두 번 꾹: 달리기) · 마우스: 시점 · Space: 점프 · 좌클릭(H): 공격 (누른 방향 쪽으로 벰, 꾹: 강공격) · 우클릭(K): 막기 · Ctrl(C): 앉기 · R: 연습 로봇 새로';
-    const tail=GAME.mode==='ai'?' · <b>Esc</b> 메뉴':' · <b>R</b> 연습 로봇 새로';   // AI 대전에선 연습 로봇 대신 메뉴
+    const tail=(GAME.mode==='ai'?' · <b>Esc</b> 메뉴':' · <b>R</b> 연습 로봇 새로')+(partActs(PL).length?' · <b>E</b> 부품':'');   // AI 대전에선 연습 로봇 대신 메뉴
     keysEl.style.display=locked()?'none':''; keysEl.innerHTML=(lockFail?'드래그로 시점을 돌려요 · <b>W A S D</b> 이동 · <b>Space</b> 점프 · 끌지 않고 <b>좌클릭</b> 공격 · <b>우클릭</b> 막기 · <b>Ctrl</b> 앉기':'화면을 <b>클릭</b>하면 마우스로 시점을 돌려요 · <b>W A S D</b> 이동 (두 번 꾹 누르면 달리기) · <b>Space</b> 점프 · <b>좌클릭</b> 공격 (꾹: 강공격) · <b>우클릭</b> 막기 · <b>Ctrl</b>(또는 <b>C</b>) 앉기 (누르고 있기)')+tail;
   } else subEl.textContent='드래그: 돌려보기 · 휠/두 손가락: 확대·이동';
 }
@@ -5237,14 +5247,14 @@ const PARTS={   // n 이름 · c 값(크레딧) · d 설명 · slot 정비 화�
   recall:  {n:'마그넷 리콜', c:60, slot:['body'], d:'떨어진 내 장갑판 위를 지나가면 자석으로 끌어와 다시 붙여요'},
   blast:   {n:'블래스트 아머', c:70, slot:['body'], d:'장갑판이 떨어질 때 터져서 가까운 상대를 밀쳐 내요'},
   grapple: {n:'그래플 블레이드', c:110, slot:['armR'], act:true, d:'부품 버튼: 칼을 던지고 줄로 다시 당겨 와요'},
-  undead:  {n:'언데드 코어', c:120, slot:['body'], d:'두동강 나도 3초 동안 위아래가 따로 싸워요'},
+  undead:  {n:'언데드 코어', c:120, slot:['body'], d:'잘려 나간 큰 부품 하나가 살아나 같이 때려요 · 너무 작게 잘리거나 내 코어가 깨지면 멈춰요'},
   turbine: {n:'터빈 웨이스트', c:80, slot:['body'], act:true, d:'부품 버튼: 상체가 한 바퀴 돌며 등 뒤까지 베요'},
   crawler: {n:'월 크롤러', c:90, slot:['legL','legR'], d:'벽을 타고 올라가 위에서 내려벨 수 있어요'},
   scrap:   {n:'스크랩 이터', c:60, slot:['body'], d:'바닥의 흰 장갑판을 밟으면 누구 것이든 내 몸 빈자리에 붙여요'},
   rocket:  {n:'로켓 암', c:70, slot:['armL','armR'], d:'내 팔이 잘리면 그 팔이 상대에게 날아가 부딪혀요 (한 번)'},
   ghost:   {n:'고스트 디코이', c:50, slot:['head'], act:true, d:'부품 버튼: 2초 동안 가짜 내 모습이 생겨 AI가 그쪽을 쳐요'},
   overload:{n:'오버로드', c:90, slot:['body'], d:'두동강 나는 순간 터져서 가까운 상대 장갑판을 떨어뜨려요'}};
-const PART_READY=new Set(['recall','scrap','blast','overload','rocket','undead']);   // 다 만든 부품만 탁자에 나옴 (하나씩 만들어 넣는 중)
+const PART_READY=new Set(['recall','scrap','blast','overload','rocket','undead','grapple','turbine','ghost']);   // 다 만든 부품만 탁자에 나옴 (하나씩 만들어 넣는 중)
 const OWN={pl:new Set(), ai:new Set()};   // 이번 경기에 산 부품 (나 · AI)
 const PMAT={   // 부품 재질 (빛나는 것은 번짐 문턱 1.6을 넘게)
   cy:new THREE.MeshBasicMaterial({color:new THREE.Color(0.3,1.25,3.0)}),
@@ -5256,6 +5266,8 @@ const PMAT={   // 부품 재질 (빛나는 것은 번짐 문턱 1.6을 넘게)
   brick:new THREE.MeshStandardMaterial({color:0x3a3d44, roughness:0.55, metalness:0.35}),
   red:new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,0.35,0.25)}),
   green:new THREE.MeshBasicMaterial({color:new THREE.Color(0.45,2.8,0.75)}),
+  cable:new THREE.MeshStandardMaterial({color:0x2a2d33, roughness:0.4, metalness:0.8}),
+  holo:new THREE.MeshBasicMaterial({color:new THREE.Color(0.35,1.3,2.6), transparent:true, opacity:0.3, depthWrite:false, blending:THREE.AdditiveBlending}),
   glass:new THREE.MeshPhysicalMaterial({color:0xcfeee0, roughness:0.05, metalness:0, transmission:0, transparent:true, opacity:0.32, depthWrite:false})};
 const PART_MODEL={   // 부품 모양 (몸에 붙는 크기, 원점 = 몸에 닿는 면)
   recall(){ // 날개뼈 자리 자석 코일 통 (양쪽에 하나씩, 등 가운데 코어 뒷면은 비워 둠): 어두운 통 + 구리 코일 + 쇠 심 + 빛 (뒤 = -z)
@@ -5303,6 +5315,32 @@ const PART_MODEL={   // 부품 모양 (몸에 붙는 크기, 원점 = 몸에 닿
     for(const y of [0.043,-0.043]){ add(new THREE.CylinderGeometry(0.03,0.03,0.014,24),MAT.chrome,0,y,-0.03); add(new THREE.CylinderGeometry(0.022,0.022,0.006,20),PMAT.housing,0,y+Math.sign(y)*0.009,-0.03); }
     for(const y of [-0.014,0.014]) add(new THREE.TorusGeometry(0.0262,0.0024,8,28),PMAT.housing,0,y,-0.03,Math.PI/2);   // 띠
     return g; },
+  grapple(){ // 오른 팔뚝 위 윈치: 받침 + 흰 옆판 둘 + 감긴 줄 드럼 + 앞으로 나온 줄 구멍(파란빛) (바깥 = +z, 드럼 축 = x)
+    const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
+    add(new RoundedBoxGeometry(0.056,0.078,0.01,2,0.003),PMAT.dark,0,0,0.005);
+    add(new THREE.CylinderGeometry(0.021,0.021,0.036,22),PMAT.housing,0,0.004,0.03,0,0,Math.PI/2);   // 드럼
+    for(let i=0;i<5;i++) add(new THREE.TorusGeometry(0.0215,0.0026,6,22),PMAT.cable,-0.014+i*0.007,0.004,0.03,0,Math.PI/2);   // 감긴 줄
+    for(const x of [-0.022,0.022]) add(new RoundedBoxGeometry(0.006,0.062,0.05,2,0.002),PMAT.white,x,0.004,0.026);   // 옆판
+    add(new THREE.CylinderGeometry(0.0055,0.0055,0.012,10),MAT.chrome,0,-0.034,0.03);   // 줄 구멍
+    add(new THREE.CircleGeometry(0.0035,12),PMAT.cy,0,-0.0405,0.03,Math.PI/2);
+    add(new THREE.CylinderGeometry(0.006,0.006,0.044,10),MAT.chrome,0,0.004,0.03,0,0,Math.PI/2);   // 축
+    return g; },
+  turbine(){ // 허리를 두른 터빈 고리: 어두운 고리 + 날개 12장 + 파란 빛 틈 + 흰 덮개 둘 (가운데 = 허리)
+    const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
+    const ring=new THREE.Group(); ring.scale.set(1,1,0.82); g.add(ring); const ad=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); ring.add(o); return o; };
+    ad(new THREE.TorusGeometry(0.128,0.011,10,48),PMAT.housing,0,0.018,0,Math.PI/2); ad(new THREE.TorusGeometry(0.128,0.011,10,48),PMAT.housing,0,-0.018,0,Math.PI/2);
+    ad(new THREE.TorusGeometry(0.13,0.004,6,48),PMAT.cyS,0,0,0,Math.PI/2);   // 빛 틈
+    for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; const f=ad(new THREE.BoxGeometry(0.026,0.03,0.005),MAT.metal,Math.sin(a)*0.13,0,Math.cos(a)*0.13,0,a+0.55,0); }   // 날개
+    for(const s of [1,-1]) ad(new THREE.TorusGeometry(0.13,0.016,8,16,0.9),PMAT.white,0,0,0,Math.PI/2,0,s>0?-0.45:Math.PI-0.45);   // 흰 덮개 (옆)
+    return g; },
+  ghost(){ // 머리 옆 홀로그램 투사기: 받침 + 둥근 통 + 렌즈(파란빛) + 짧은 안테나 (바깥 = +z)
+    const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
+    add(new RoundedBoxGeometry(0.05,0.05,0.008,2,0.003),PMAT.dark,0,0,0.004);
+    add(new THREE.CylinderGeometry(0.02,0.023,0.024,24),PMAT.white,0,0,0.02,Math.PI/2);
+    add(new THREE.CylinderGeometry(0.015,0.015,0.006,24),PMAT.housing,0,0,0.034,Math.PI/2);
+    add(new THREE.CircleGeometry(0.011,24),PMAT.cy,0,0,0.0375);
+    add(new THREE.CylinderGeometry(0.0022,0.0022,0.05,8),MAT.chrome,0.014,0.036,0.012); add(new THREE.SphereGeometry(0.004,10,8),PMAT.cy,0.014,0.062,0.012);
+    return g; },
   scrap(){ // 배에 다는 흡입구: 어두운 틀 + 쇠 이빨 + 뒤에서 주황빛 + 옆 볼트 (앞 = +z 쪽)
     const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
     add(new RoundedBoxGeometry(0.18,0.075,0.03,3,0.01),PMAT.housing,0,0,0.015);
@@ -5313,8 +5351,9 @@ const PART_MODEL={   // 부품 모양 (몸에 붙는 크기, 원점 = 몸에 닿
     return g; }};
 const PART_MOUNT={ recall:[['chest',0.1,0.12,-0.122],['chest',-0.1,0.12,-0.122]], scrap:[['hips',0,0.035,0.132]],   // [노드, x, y, z, y축 돌림]
   blast:[['upperArmL',0.112,-0.17,0,Math.PI/2],['upperArmR',-0.112,-0.17,0,-Math.PI/2]], overload:[['chest',0,0.118,0.147]],
-  rocket:[['elbowL',0.07,-0.1,0,Math.PI/2],['elbowR',-0.07,-0.1,0,-Math.PI/2]], undead:[['hips',0,0.02,-0.12]] };
-const PART_SHOW={ recall:Math.PI, scrap:0, blast:0, overload:0, rocket:0, undead:Math.PI };   // 탁자에서 보이는 쪽 (멋진 면이 손님 쪽)   // 붙는 자리: [노드, x, y, z] (노드 기준)
+  rocket:[['elbowL',0.07,-0.1,0,Math.PI/2],['elbowR',-0.07,-0.1,0,-Math.PI/2]], undead:[['hips',0,0.02,-0.12]],
+  grapple:[['elbowR',0,-0.15,0.062]], turbine:[['spine',0,0.05,0]], ghost:[['head',-0.096,0.12,-0.02,-Math.PI/2]] };
+const PART_SHOW={ recall:Math.PI, scrap:0, blast:0, overload:0, rocket:0, undead:Math.PI, grapple:0, turbine:0.4, ghost:0 };   // 탁자에서 보이는 쪽 (멋진 면이 손님 쪽)   // 붙는 자리: [노드, x, y, z] (노드 기준)
 function partsDress(r,set){ // 로봇 몸에 산 부품 모양 붙이기 (전에 붙인 건 떼고)
   if(r.partVis) for(const o of r.partVis){ o.parent?.remove(o); }
   r.partVis=[]; r.parts=new Set(set||[]);
@@ -5326,7 +5365,7 @@ function partsDress(r,set){ // 로봇 몸에 산 부품 모양 붙이기 (전에
 const PFLY=[];   // 날아가는 중인 판들
 function partAttached(r,n){ for(let o=n;o;o=o.parent){ if(o===r.root) return true; if(o.userData&&o.userData.detached) return false; } return false; }
 function partsStep(dt){
-  for(const b of physics.bodies) if(b.rocket) partRocketStep(b,dt);   // 97: 날아가는 로켓 팔
+  for(const b of physics.bodies.slice()){ if(b.rocket) partRocketStep(b,dt); else if(b.undead) partUndeadStep(b,dt); }   // 97: 날아가는 로켓 팔 · 98: 언데드 덩어리
   const robs=dummy?[robot,dummy]:[robot];
   for(const r of robs){ if(!r.parts||!r.parts.size||!(r.parts.has('recall')||r.parts.has('scrap'))||GAME.state==='ko'||GAME.state==='over') continue;
     const foot=r.motion.p, rec=r.parts.has('recall'), scr=r.parts.has('scrap');
@@ -5387,9 +5426,107 @@ function partRocketStep(b,dt){ const R0=b.rocket, t=CLOCK.now-R0.t0; if(t<0) ret
     const pls=F.plates.filter(q=>q.userData.kind==='plate'&&q.parent&&partAttached(F,q.parent)).map(q=>[q,q.getWorldPosition(V()).distanceToSquared(p)]).sort((a,c)=>a[1]-c[1]).slice(0,3).map(a=>a[0]);
     hitOn(F,()=>{ for(const q of pls) detachPlate(q,p,d); }); F.motion.stagger(CLOCK.now,0.55,d,2.0); if(F.motion.push) F.motion.push.d=0.45;
     b.v.multiplyScalar(-0.25); b.v.y=1.5; b.rocket=null; b.keep=false; } }
-function partUndead(r,p){ // 언데드 코어가 깨어남: 초록 불꽃 + 3초 동안 연기
-  sparks.emit(p,V(0,1,0),50,3.0,1.0,1.3,1.4); flash(p,6); rig.shake=Math.max(rig.shake,0.6); smoke.emit(()=>r.core.faceW(0,V()),3,7);
-  if(r===PL) toast('언데드 코어 · 3초 더 싸워요!',1800); else toast('상대 언데드 코어 · 3초 남았어요',1800); }
+// 언데드 코어 (98, 사용자 설계): 잘려 나간 큰 덩어리 하나가 살아나 상대에게 몸을 날려 같이 때림 — 너무 작게 잘리거나 내 코어가 깨지면 멈춤
+const UNDEAD={big:0.4, small:0.32, cd:[1.3,2.0], T:0.5};   // 큰 덩어리: 가장 긴 쪽 40cm 이상 · 잘려서 32cm보다 작아지면 멈춤 · 덤비는 간격 · 날아가는 시간
+function bodyLen(b){ const bb=new THREE.Box3().setFromPoints(b.pts); const z=bb.getSize(V()); return Math.max(z.x,z.y,z.z); }
+function partUndeadPiece(r,b){ if(GAME.mode!=='ai'||!r||!r.parts||!r.parts.has('undead')||!b||b.rocket) return; if(r.undeadB&&physics.bodies.includes(r.undeadB)&&r.undeadB.undead) return;   // 한 번에 하나
+  if(bodyLen(b)<UNDEAD.big) return; b.undead={r, next:CLOCK.now+0.9, fly:0}; b.keep=true; r.undeadB=b;
+  const p=b.obj.position; sparks.emit(p,V(0,1,0),26,2.0,0.9,0.9,1.1); flash(p,3); if(r===PL) toast('언데드 코어 · 잘린 부품이 같이 싸워요',2000); }
+function partUndeadSplit(b,out){ const U=b.undead; if(!U||!out) return; b.undead=null; const big=out.filter(Boolean).sort((x,y)=>bodyLen(y)-bodyLen(x))[0];   // 잘리면 큰 쪽이 이어서 (작으면 멈춤)
+  if(big&&bodyLen(big)>=UNDEAD.small){ big.undead={r:U.r, next:CLOCK.now+0.8, fly:0}; big.keep=true; U.r.undeadB=big; } else undeadStop(null,U.r); }
+function undeadStop(b,r){ if(b){ const p=b.obj.position; sparks.emit(p,V(0,1,0),14,1.4,0.6,0.6,0.8); b.undead=null; b.keep=false; } if(r) r.undeadB=null; }
+function partUndeadStep(b,dt){ const U=b.undead, r=U.r, o=b.obj, F=foeOf(r);
+  if(r.core.dead||r!==robot&&r!==dummy||GAME.state==='ko'||GAME.state==='over'){ undeadStop(b,r); return; }   // 내 코어가 깨지면 멈춤
+  if(Math.random()<0.25){ const q=o.position.clone().add(randUnit(V()).multiplyScalar(0.06)); sparks.emit(q,V(0,1,0),1,0.5,0.4,0.3,0.4,'blue'); }   // 살아 있는 표시: 파란 불티
+  if(!F||F.core.dead) return; const c=F.nodes.chest.getWorldPosition(V()), hp=F.nodes.hips.getWorldPosition(V());
+  if(U.fly>0){ U.fly-=dt; b.asleep=false; const dc=Math.min(o.position.distanceTo(c),o.position.distanceTo(hp));
+    if(dc<0.5&&!U.hit){ U.hit=true; const d=V(F.motion.p.x-o.position.x,0,F.motion.p.z-o.position.z).normalize(), p=o.position.clone();
+      if(F.motion.blk.on&&Math.random()<0.5){ sparks.emit(p,d.clone().negate(),22,2.6,1.0,0.8,1.0,'blue'); F.motion.hitReact(d,0.5); }   // 막으면 튕겨 나감
+      else { sparks.emit(p,d.clone().negate(),30,2.8,1.0,1.0,1.2); flash(p,4); rig.shake=Math.max(rig.shake,0.4);
+        const q=F.plates.filter(x=>x.userData.kind==='plate'&&x.parent&&partAttached(F,x.parent)).map(x=>[x,x.getWorldPosition(V()).distanceToSquared(p)]).sort((a,e)=>a[1]-e[1])[0];
+        if(q) hitOn(F,()=>detachPlate(q[0],p,d)); F.motion.stagger(CLOCK.now,0.3,d,1.2); }
+      b.v.multiplyScalar(-0.3); b.v.y=1.2; }
+    if(U.fly<=0){ U.fly=0; U.next=CLOCK.now+R(...UNDEAD.cd); } return; }
+  if(CLOCK.now<U.next||o.position.y>0.6) return; const tg=c.clone().lerp(hp,0.5), d=tg.sub(o.position), L=Math.hypot(d.x,d.z); if(L>6) return;   // 6m 안이면 몸을 날림
+  const T=Math.max(0.35,Math.min(0.7,L/7)); b.v.set(d.x/T,(d.y+0.5*9.81*T*T)/T,d.z/T); b.w.copy(randUnit(V()).multiplyScalar(R(6,10))); b.asleep=false; b.rest=0; U.fly=T+0.25; U.hit=false;
+  sparks.emit(o.position,V(0,-1,0),12,1.6,0.7,0.6,0.8); }
+// ── 부품 버튼으로 쓰는 부품 (98): 그래플 블레이드 · 터빈 웨이스트 · 고스트 디코이 — 폰 '부품' 버튼 · PC E키 ──
+const PACT={grapple:{cd:4, cost:15}, turbine:{cd:5, cost:20}, ghost:{cd:8, cost:0}};   // 쿨타임(초) · 스테미나
+const partActs=r=>r&&r.parts?[...r.parts].filter(id=>PACT[id]):[];   // 산 순서대로
+function partReady(r,id){ return CLOCK.now>=((r.pcd||{})[id]||0); }
+function partUse(r){ // 부품 버튼: 산 순서대로 준비된 첫 부품을 씀
+  if(!r||GAME.mode!=='ai'||GAME.state!=='fight'||!r.core.on||r.grap||r.turb) return false;
+  for(const id of partActs(r)){ if(!partReady(r,id)) continue; const P=PACT[id]; if(r.core.st<P.cost){ r.core.warn(); continue; }
+    const ok=id==='grapple'?grapStart(r):id==='turbine'?turbStart(r):ghostStart(r); if(!ok) continue;
+    if(P.cost) r.core.use(P.cost,'atk'); (r.pcd||(r.pcd={}))[id]=CLOCK.now+P.cd; return true; }
+  return false; }
+// 그래플 블레이드: 칼을 상대 쪽으로 던짐 (4.5m까지) → 맞으면 판을 떼거나 팔다리를 자름 → 줄로 당겨 옴
+function grapStart(r){ const K=r.katana; if(!K||K.dropped||r.motion.draw.ph!=='hand') return false; const F=foeOf(r);
+  scene.updateMatrixWorld(true); const from=K.g.getWorldPosition(V()), tgt=F?F.nodes.chest.getWorldPosition(V()):from.clone().add(V(Math.sin(r.motion.yaw),0,Math.cos(r.motion.yaw)).multiplyScalar(4));
+  const dir=tgt.clone().sub(from), dist=Math.min(4.5,dir.length()); dir.normalize();
+  const blade=K.g.clone(true); scene.add(blade); K.g.visible=false;
+  const cable=new THREE.Mesh(new THREE.CylinderGeometry(0.0035,0.0035,1,6,1,true),PMAT.cable); cable.frustumCulled=false; scene.add(cable);
+  r.grap={t:0, ph:'out', from, dir, dist, s:0, blade, cable, hit:false}; return true; }
+function grapStep(r,dt){ const G=r.grap, K=r.katana; G.t+=dt; scene.updateMatrixWorld(true);
+  const hs=r.motion.mainHand, hand=(r.nodes['hand'+(hs==='L'||hs==='R'?hs:'R')]||r.nodes.handR).getWorldPosition(V()), pos=V();
+  if(G.ph==='out'){ G.s=Math.min(G.dist,G.s+dt*17); pos.copy(G.from).addScaledVector(G.dir,G.s);
+    if(!G.hit){ const F=foeOf(r); if(F&&!F.core.dead){ const c=F.nodes.chest.getWorldPosition(V()); if(pos.distanceTo(c)<0.55||G.s>=G.dist&&pos.distanceTo(c)<0.8){ G.hit=true; grapHit(r,F,pos); G.ph='back'; G.tb=0; G.p1=pos.clone(); } } }
+    if(G.s>=G.dist&&G.ph==='out'){ G.ph='back'; G.tb=0; G.p1=pos.clone(); } }
+  if(G.ph==='back'){ G.tb+=dt; const k=Math.min(1,G.tb/0.28); pos.lerpVectors(G.p1,hand,k*k); if(k>=1){ grapEnd(r); return; } }
+  const sp=G.t*40; G.blade.position.copy(pos); G.blade.quaternion.setFromUnitVectors(V(0,1,0),G.dir).multiply(_mq[0].setFromAxisAngle(V(0,1,0),sp));   // 칼끝 먼저, 빙글
+  const a=hand, d=pos.clone().sub(a), L=d.length(); G.cable.position.copy(a).addScaledVector(d,0.5); G.cable.scale.set(1,Math.max(0.001,L),1); G.cable.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());
+  if(G.ph==='out'&&Math.random()<0.5) sparks.emit(pos,G.dir.clone().negate(),1,0.6,0.4,0.3,0.5,'blue'); }
+function grapHit(r,F,p0){ // 맞은 자리에서 가장 가까운 것: 흰 판이면 떼고, 팔·다리면 자름 (몸통·코어는 안 자름)
+  const c=F.nodes.chest.getWorldPosition(V()), p=c.clone().addScaledVector(p0.clone().sub(c).normalize(),0.16);   // 칼끝이 닿는 몸 겉면 쪽
+  let best=null, bd=0.32*0.32;
+  for(const o of F.hittables()){ const k=o.userData.kind; if(k!=='plate'&&k!=='soft'&&k!=='frame') continue; const n=nodeOf(o); if(k!=='plate'&&(!n||/^(hips|spine|chest|neck|head)$/.test(n.name))) continue;
+    const dd=wsphere(o).center.distanceToSquared(p); if(dd<bd){ bd=dd; best=o; } }
+  const d=V(F.motion.p.x-r.motion.p.x,0,F.motion.p.z-r.motion.p.z).normalize();
+  sparks.emit(p,d.clone().negate(),36,3.0,1.0,1.0,1.2); flash(p,5); rig.shake=Math.max(rig.shake,0.6);
+  if(F.motion.blk.on&&Math.random()<0.6){ sparks.emit(p,d.clone().negate(),20,2.6,1.0,0.8,1.0,'blue'); F.motion.hitReact(d,0.6); return; }   // 막으면 튕겨 나감
+  if(best){ const P=wsphere(best).center.clone(); if(best.userData.kind==='plate') hitOn(F,()=>detachPlate(best,P,d)); else hitOn(F,()=>sliceAt(best,P,d.clone())); }
+  F.motion.stagger(CLOCK.now,0.35,d,1.4); }
+function grapEnd(r){ const G=r.grap; if(!G) return; scene.remove(G.blade); scene.remove(G.cable); G.cable.geometry.dispose(); if(r.katana) r.katana.g.visible=true; r.grap=null; }   // 칼은 쥔 손으로 돌아옴 (복제본은 모양만 같이 씀 — 지우지 않음)
+// 터빈 웨이스트: 상체가 0.5초에 한 바퀴 — 칼이 지나간 쪽 1.75m 안 상대를 침
+function turbStart(r){ const K=r.katana; if(!K||K.dropped) return false; r.turb={t:0, a0:0, hit:false}; return true; }
+function turbPose(r,dt){ const T=r.turb; T.t+=dt; const D=0.5, k=Math.min(1,T.t/D), a=Math.PI*2*(k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2);
+  const sp=r.nodes.spine; if(sp&&r.live(sp)) sp.rotateY(a);
+  const F=foeOf(r); if(F&&!T.hit&&!F.core.dead){ const dx=F.motion.p.x-r.motion.p.x, dz=F.motion.p.z-r.motion.p.z, dist=Math.hypot(dx,dz);
+    let rel=Math.atan2(dx,dz)-r.motion.yaw; rel=((rel%(Math.PI*2))+Math.PI*2)%(Math.PI*2);   // 상대가 내 앞에서 몇 도 (도는 쪽)
+    const sw=Math.PI*0.35;   // 칼은 몸 앞 조금 오른쪽
+    if(dist<1.75&&a>=Math.min(Math.PI*2,rel+sw)&&T.a0<rel+sw){ T.hit=true; turbHit(r,F); } }
+  T.a0=a; if(T.t>=D){ r.turb=null; }
+  if(Math.random()<0.6){ const K=r.katana; if(K&&!K.dropped){ const p=K.g.localToWorld(V(0,0.5,0)); sparks.emit(p,V(0,1,0),1,0.8,0.4,0.3,0.5,'blue'); } } }
+function turbHit(r,F){ scene.updateMatrixWorld(true); const K=r.katana, tip=K.g.localToWorld(V(0,0.55,0)), d=V(F.motion.p.x-r.motion.p.x,0,F.motion.p.z-r.motion.p.z).normalize();
+  if(F.motion.blk.on){ sparks.emit(tip,d.clone().negate(),30,3.0,1.0,0.9,1.1,'blue'); flash(tip,4); F.motion.hitReact(d,0.9); if(F.motion.push) F.motion.push.d=0.35; F.core.use(12,'blk'); return; }   // 막으면 밀리기만
+  const pls=F.plates.filter(q=>q.userData.kind==='plate'&&q.parent&&partAttached(F,q.parent)).map(q=>[q,q.getWorldPosition(V()).distanceToSquared(tip)]).sort((a,c)=>a[1]-c[1]).slice(0,2).map(a=>a[0]);
+  hitOn(F,()=>{ for(const q of pls) detachPlate(q,tip,d); }); impact(tip,d,d.clone().negate(),'armor',r,F); F.motion.stagger(CLOCK.now,0.45,d,1.5); }
+// 고스트 디코이: 지금 자리에 내 모습 홀로그램 (2초) — AI는 그쪽을 쫓아가 벰
+const DECOY={on:false, until:0, g:null, kg:null, owner:null, proxy:null};
+function ghostStart(r){ ghostEnd(); scene.updateMatrixWorld(true);
+  const g=r.root.clone(true); g.traverse(o=>{ if(o.isMesh){ o.material=PMAT.holo; o.castShadow=false; o.receiveShadow=false; } }); scene.add(g);
+  let kg=null; if(r.katana&&!r.katana.dropped){ kg=r.katana.g.clone(true); kg.traverse(o=>{ if(o.isMesh) o.material=PMAT.holo; }); scene.add(kg); }
+  const chest=new THREE.Object3D(); r.nodes.chest.getWorldPosition(chest.position); scene.add(chest);
+  DECOY.on=true; DECOY.until=CLOCK.now+2; DECOY.g=g; DECOY.kg=kg; DECOY.owner=r; DECOY.chest=chest;
+  DECOY.proxy={motion:{p:r.motion.p.clone(), atk:null, mode:r.motion.mode, stun:0, blk:{on:false}, crW:r.motion.crW||0}, core:{dead:false}, nodes:{chest}};
+  const F=foeOf(r); if(F&&F.ai){ DECOY.ai=F.ai; DECOY.f0=F.ai.foe; F.ai.foe=()=>DECOY.on?DECOY.proxy:DECOY.f0(); }   // AI의 눈을 속임
+  sparks.emit(chest.position,V(0,1,0),24,1.8,0.8,0.8,1.0,'blue'); flash(chest.position,3);
+  if(r!==PL){ const s=V(Math.cos(r.motion.yaw),0,-Math.sin(r.motion.yaw)).multiplyScalar(Math.random()<0.5?1:-1); r.motion.hitReact(s,1.2); if(r.motion.push) r.motion.push.d=0.9; }   // AI가 쓰면 옆으로 미끄러지듯 빠짐
+  return true; }
+function ghostStep(){ if(!DECOY.on) return; const left=DECOY.until-CLOCK.now; PMAT.holo.opacity=(left<0.4?left/0.4:1)*(0.26+0.08*Math.sin(CLOCK.now*40)); if(left<=0) ghostEnd(); }
+function ghostEnd(){ if(!DECOY.on&&!DECOY.g) return; if(DECOY.g) scene.remove(DECOY.g); if(DECOY.kg) scene.remove(DECOY.kg); if(DECOY.chest) scene.remove(DECOY.chest);   // 홀로그램은 모양을 같이 써서 지우지 않음
+  if(DECOY.ai){ DECOY.ai.foe=DECOY.f0; DECOY.ai=null; } DECOY.on=false; DECOY.g=DECOY.kg=DECOY.chest=null; }
+function partsActStep(dt){ // frame: 로봇 update 다음 (터빈은 몸을 돌린 뒤 칼 맞히기 전에)
+  for(const r of dummy?[robot,dummy]:[robot]){ if(r.turb) turbPose(r,dt); if(r.grap) grapStep(r,dt); }
+  ghostStep();
+  const d=dummy; if(d&&d.ai&&partActs(d).length&&GAME.state==='fight'){ const F=robot, dist=Math.hypot(F.motion.p.x-d.motion.p.x,F.motion.p.z-d.motion.p.z);   // AI도 씀
+    d._pt=(d._pt||0)-dt; if(d._pt<=0){ d._pt=R(0.4,0.9);
+      for(const id of partActs(d)){ if(!partReady(d,id)) continue;
+        const want=id==='grapple'?dist>2.0&&dist<4.4&&Math.random()<0.35:id==='turbine'?dist<1.5&&Math.random()<0.25:F.motion.atk&&dist<2&&Math.random()<0.4;
+        if(want){ const keep=partActs(d); d.parts=new Set([...d.parts].filter(x=>!PACT[x]||x===id)); partUse(d); d.parts=new Set([...d.parts,...keep]); break; } } } }
+  const b=document.getElementById('bPart'); if(b&&PL){ const has=partActs(PL).length>0; b.hidden=!has; if(has){ const rd=partActs(PL).some(id=>partReady(PL,id)); b.classList.toggle('cd',!rd); } }
+}
+function partsClear(){ for(const r of [robot,dummy]) if(r){ if(r.grap) grapEnd(r); r.turb=null; r.pcd={}; } ghostEnd(); }
 // ── 상점: 탁자 위 3개 · 눌러서 보고 사기 ──
 SHOP.offer=[]; SHOP.items=[]; SHOP.pick=-1;
 function shopOffer(){ const pool=[...PART_READY].filter(id=>!OWN.pl.has(id)); pool.sort(()=>Math.random()-0.5); SHOP.offer=pool.slice(0,3); SHOP.pick=-1; SHOP.dirty=true; }
@@ -5689,6 +5826,7 @@ function cutDebris(b,P,n,mv){ // 떨어진 조각 b를 칼이 지나간 면(점 
     for(let k=0;k<3;k++){ wires.add({a:root(r.near,r.ctrN,1), len:R(0.04,0.1), r:R(0.003,0.005), color:pick(WIRE_COLS), tip:'fray', stiff:true}); wires.add({a:root(r.far,r.ctrF,-1), len:R(0.04,0.1), r:R(0.003,0.005), color:pick(WIRE_COLS), tip:'fray', stiff:true}); } }
   const st=Math.max(1,Math.floor(effPts.length/14)); for(let k=0;k<effPts.length;k+=st){ const p=effPts[k], d=p.clone().sub(P); d.addScaledVector(n,-d.dot(n)); if(d.lengthSq()<1e-8) perp(n,d); d.normalize(); sparks.emit(p,d,3,2.4,0.6,1,1); }   // 불꽃 · 빛 · 파편
   flash(P,3); debris.burst(P,n,5,'dark');
+  partUndeadSplit(b,out);   // 98: 언데드 덩어리가 잘리면
   return out;
 }
 function strongImpact(Ra,p,out){ // 강공격이 맞은 순간: 아주 잠깐 멈칫 + 화면이 크게 흔들림 + 맞은 자리에 파란 번개
@@ -5900,7 +6038,7 @@ function resetAll(){
   physics.clear(); wires.clear(); sparks.clear(); debris.clear(); smoke.clear(); heat.clear(); queue.length=0;
   if(robot){ scene.remove(robot.root); disposeTree(robot.root); robot.disposeMats(); }
   robot=new Robot(view==='play'?CTL.yaw:0); applySkills(robot); scene.add(robot.root); PL=robot;   // 연 스킬(강철 보강) 붙이기
-  PFLY.length=0; partsDress(robot,GAME.mode==='ai'?OWN.pl:null);   // 95: 산 부품
+  partsClear(); PFLY.length=0; partsDress(robot,GAME.mode==='ai'?OWN.pl:null); updateHint();   // 95: 산 부품 · 98: 부품 버튼 안내
   spawnDummy();
   if(PLAI_D) PLAI=new Brain(robot,PLAI_D,()=>dummy);   // 시험: 내 로봇도 AI가 조종
 }
@@ -5934,6 +6072,7 @@ function frame(dt){
   if(PLAI) PLAI.update(dt);
   robot.update(CLOCK.now);
   if(dummy) dummy.update(CLOCK.now);
+  if(GAME.mode==='ai'){ scene.updateMatrixWorld(true); partsActStep(dt); }   // 98: 부품 버튼 부품 (터빈은 칼 맞히기 전에 몸을 돌림)
   swordHits(robot,dummy); if(dummy&&dummy.foe) swordHits(dummy,robot); debrisHits(robot); if(dummy&&dummy.foe) debrisHits(dummy); cutStep(); debStep(); nickStep(); if(GAME.mode==='ai') gameTick(rdt); else dummyTick();
   for(let i=queue.length-1;i>=0;i--) if(queue[i].t<=CLOCK.now){ const q=queue.splice(i,1)[0]; q.fn(); }
   scene.updateMatrixWorld(true);
@@ -5955,7 +6094,7 @@ document.getElementById('loading').remove();
 if(!TEST) showMenu();
 const clock=new THREE.Clock();
 if(!TEST){ renderer.setAnimationLoop(()=>frame(clock.getDelta())); }
-window.__T={ ready:true, THREE, frame, OWN, PARTS, PFLY, partsDress, partsStep, shopOffer, shopSelect, shopBuy, BF, bfBuild, bfLive, bfDeep, bodyContact, contactStep, Raycaster:THREE.Raycaster, V:THREE.Vector3, get robot(){return robot;}, camera, controls, sliceAt, tear,
+window.__T={ ready:true, THREE, frame, OWN, PARTS, PFLY, cutDebris, partUse, DECOY, partsDress, partsStep, shopOffer, shopSelect, shopBuy, BF, bfBuild, bfLive, bfDeep, bodyContact, contactStep, Raycaster:THREE.Raycaster, V:THREE.Vector3, get robot(){return robot;}, camera, controls, sliceAt, tear,
   slashNode(name,ly,d){ const n=robot.nodes[name]; robot.root.updateMatrixWorld(true); const p=n.localToWorld(new THREE.Vector3(0,ly,0)); const dir=new THREE.Vector3(...d).normalize(); return this.slashRay(p.clone().addScaledVector(dir,-0.7).toArray(), d); },
   slashRay(o,d){ const rc=new THREE.Raycaster(new THREE.Vector3(...o), new THREE.Vector3(...d).normalize()); const h=rc.intersectObjects(robot.hittables(),false)[0]; if(!h) return 'miss'; sliceAt(h.object,h.point,rc.ray.direction.clone()); return window.__lastSliceMs; }, detachPlate, stripAll, resetAll, tapAt, physics, wires, scene,
   setCam(p,t){ camera.position.set(...p); controls.target.set(...t); controls.update(); },

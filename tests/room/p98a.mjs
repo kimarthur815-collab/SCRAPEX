@@ -1,0 +1,17 @@
+import './stub.mjs'; import './tstub.mjs'; await import('./game.mjs');
+const T=globalThis.__T, THREE=T.THREE; T.setRender(false); const dt=1/60, run=s=>{ for(let i=0;i<Math.round(s/dt);i++) T.frame(dt); };
+run(0.2); T.GAME.prepAuto=true; T.startMatch('normal'); run(3.0);
+let r=T.robot, d=T.dummy; const ai=d.ai; d.ai=null; d.motion.ctl.mx=d.motion.ctl.my=0;
+const place=(dist)=>{ const yaw=r.motion.yaw; d.motion.p.set(r.motion.p.x+Math.sin(yaw)*dist,0,r.motion.p.z+Math.cos(yaw)*dist); run(0.3); };
+const plates=()=>d.plates.filter(p=>p.userData.kind==='plate'&&p.parent&&p.parent!==T.scene).length;
+console.log('state',T.GAME.state);
+T.partsDress(r,['grapple','turbine','ghost']);
+place(3.2); let n0=plates(); const st0=r.core.st;
+console.log('grapple use', T.partUse(r), 'grap', !!r.grap, 'sword hidden', r.katana.g.visible===false);
+run(1.0); console.log('grapple: foe plates',n0,'->',plates(),'grap done',!r.grap,'sword back',r.katana.g.visible,'stam',st0.toFixed(0),'->',r.core.st.toFixed(0));
+run(0.5); place(1.2); n0=plates();
+console.log('next button uses turbine?', T.partUse(r), 'turb', !!r.turb);
+run(0.8); console.log('turbine: foe plates',n0,'->',plates());
+d.ai=ai; console.log('ghost', T.partUse(r), 'decoy', T.DECOY.on); const tgt0=d.ai.foe(); console.log('ai target is decoy', tgt0===T.DECOY.proxy);
+run(2.3); console.log('after 2.3s decoy', T.DECOY.on, 'ai target real', d.ai.foe()===r);
+console.log('cooldown: use again', T.partUse(r));
