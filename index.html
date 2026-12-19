@@ -5253,7 +5253,7 @@ const PARTS={   // n 이름 · c 값(크레딧) · d 설명 · slot 정비 화�
   scrap:   {n:'스크랩 이터', c:60, slot:['body'], d:'바닥의 흰 장갑판을 밟으면 누구 것이든 내 몸 빈자리에 붙여요'},
   rocket:  {n:'로켓 암', c:70, slot:['armL','armR'], d:'내 팔이 잘리면 그 팔이 상대에게 날아가 부딪혀요 (한 번)'},
   ghost:   {n:'고스트 디코이', c:50, slot:['head'], act:true, d:'부품 버튼: 2초 동안 가짜 내 모습이 생겨 AI가 그쪽을 쳐요'},
-  overload:{n:'오버로드', c:90, slot:['body'], d:'두동강 나는 순간 터져서 가까운 상대 장갑판을 떨어뜨려요'}};
+  overload:{n:'오버로드', c:90, slot:['body'], d:'두동강 나는 순간 터져서 가까운 상대 장갑판을 떨어뜨려요 · 가슴이 맞닿을 만큼 붙어 있으면 상대 코어도 깨져요'}};
 const PART_READY=new Set(Object.keys(PARTS));   // 99: 10개 다 만듦   // 다 만든 부품만 탁자에 나옴 (하나씩 만들어 넣는 중)
 const OWN={pl:new Set(), ai:new Set()};   // 이번 경기에 산 부품 (나 · AI)
 const PMAT={   // 부품 재질 (빛나는 것은 번짐 문턱 1.6을 넘게)
@@ -5354,7 +5354,7 @@ const PART_MODEL={   // 부품 모양 (몸에 붙는 크기, 원점 = 몸에 닿
   scrap(){ // 배에 다는 흡입구: 어두운 틀 + 쇠 이빨 + 뒤에서 주황빛 + 옆 볼트 (앞 = +z 쪽)
     const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
     add(new RoundedBoxGeometry(0.18,0.075,0.03,3,0.01),PMAT.housing,0,0,0.015);
-    add(new THREE.BoxGeometry(0.15,0.044,0.004),PMAT.orange,0,0,0.028);   // 안쪽 주황빛
+    add(new THREE.BoxGeometry(0.15,0.044,0.002),PMAT.orange,0,0,0.0325);   // 안쪽 주황빛 (100: 통 앞면과 같은 면에 있어 깜박이던 것 — 2.5mm 앞으로)
     for(let i=0;i<7;i++){ const x=-0.063+i*0.021; add(new THREE.BoxGeometry(0.008,0.05,0.012),MAT.chrome,x,0,0.034); }   // 이빨 (세로 쇠살)
     add(new RoundedBoxGeometry(0.17,0.012,0.016,2,0.004),PMAT.white,0,0.033,0.034); add(new RoundedBoxGeometry(0.17,0.012,0.016,2,0.004),PMAT.white,0,-0.033,0.034);   // 위아래 흰 턱
     for(const x of [-0.083,0.083]) add(new THREE.CylinderGeometry(0.008,0.008,0.01,12),MAT.chrome,x,0,0.033,Math.PI/2);
@@ -5414,6 +5414,7 @@ function partBlast(r,pl,at){ // 블래스트 아머: 내 장갑판이 떨어지�
   const b=physics.bodies[physics.bodies.length-1]; if(b&&b.obj===pl){ b.v.multiplyScalar(1.7); b.v.y+=1.2; }   // 판도 세게 튕겨 나감
   const F=foeOf(r); if(!F||F.core.dead) return; const d=V(F.motion.p.x-p.x,0,F.motion.p.z-p.z), dist=d.length(); if(dist>1.4) return;
   d.normalize(); const k=1-dist/1.4; F.motion.stagger(t,0.22+0.28*k,d,1.6); if(F.motion.push) F.motion.push.d=0.35+0.6*k; }
+const OVERLOAD_CORE=0.45;   // 100: 상대 코어도 깨지는 거리 (두 코어 사이 45cm — AI 싸움에서 이만큼 붙는 건 싸우는 시간의 약 16%, 전 규칙(내 코어~상대 발 1m)은 97%)
 function partOverload(r,p){ // 오버로드: 내 코어가 두동강 나는 순간 크게 터짐 — 1.7m 안 상대 장갑판이 날아가고, 1m 안이면 상대 코어도 깨져 비김
   if(GAME.mode!=='ai'||!r||!r.parts||!r.parts.has('overload')) return; const t=CLOCK.now;
   sparks.emit(p,V(0,1,0),90,4.4,1.1,1.5,1.6,'gold'); sparks.emit(p,V(0,0,1),40,3.6,1.0,1.3,1.4); flash(p,14); debris.burst(p,V(0,1,0),14,'dark'); rig.shake=Math.max(rig.shake,1.2);
@@ -5422,7 +5423,7 @@ function partOverload(r,p){ // 오버로드: 내 코어가 두동강 나는 순�
   const pls=F.plates.filter(q=>q.userData.kind==='plate'&&q.parent&&partAttached(F,q.parent)).map(q=>[q,q.getWorldPosition(V()).distanceToSquared(p)]).sort((a,b)=>a[1]-b[1]).slice(0,n).map(a=>a[0]);
   hitOn(F,()=>{ for(const q of pls) detachPlate(q,null,d); });
   F.motion.stagger(t,0.45+0.4*k,d,2.2); if(F.motion.push) F.motion.push.d=0.3+0.6*k;
-  if(dist<1.0){ const c=F.core.faceW(0,V()); hitOn(F,()=>F.core.split(c,d)); } }   // 아주 가까우면 같이 쓰러짐 → 무승부
+  const fc=F.core.faceW(0,V()); if(fc.distanceTo(p)<OVERLOAD_CORE) hitOn(F,()=>F.core.split(fc,d)); }   // 100: 두 코어가 45cm 안(거의 가슴이 맞닿음)일 때만 같이 쓰러짐 → 무승부
 // ── 로켓 암 · 언데드 코어 (97) ──
 function partRocket(r,G,b){ // 내 팔이 잘려 떨어지면 (경기마다 한 번) 0.2초 뒤 그 팔이 상대 가슴으로 날아감
   if(GAME.mode!=='ai'||!r||!r.parts||!r.parts.has('rocket')||r._rocketUsed||!b) return; let arm=false; G.traverse(o=>{ if(/^(upperArm|elbow|forearm|wrist|hand)[LR]$/.test(o.name)) arm=true; }); if(!arm) return;
