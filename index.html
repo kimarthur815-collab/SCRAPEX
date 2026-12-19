@@ -1744,10 +1744,12 @@ function makeReactorMats(){ // 로봇마다 따로 (배터리 양·불빛이 로
 class Core{
   constructor(r){ this.r=r; this.st=STAM.max; this.disp=1; this.idle=9; this.broken=false; this.brokeT=0; this.nextSpark=0;
     this.state='on'; this.ts=0; this.light=1; this.eye=1; this.slump=0; this.ph=Math.random()*6.28; }
-  get on(){ return this.state==='on'; }
+  get on(){ return this.state==='on'||this.state==='undead'; }   // 97: 언데드 코어 3초도 켜진 셈
   get dead(){ return this.state==='dead'; }
   split(P,n){ // 코어가 두동강: 불꽃·빛이 크게 터지고 영영 꺼짐 (라운드 패배)
-    if(this.state==='dead') return false; this.breakAt(P,n,true); this.state='dead'; this.ts=CLOCK.now; this.st=0;
+    if(this.state==='dead'||this.state==='undead') return false;
+    if(GAME.mode==='ai'&&this.r.parts&&this.r.parts.has('undead')&&!this.r._undeadUsed){ this.r._undeadUsed=true; this.breakAt(P,n,false); this.state='undead'; this.ts=CLOCK.now; this.st=STAM.max; partUndead(this.r,P||this.faceW(0,V())); return false; }   // 97: 언데드 코어 — 3초 더 싸움
+    this.breakAt(P,n,true); this.state='dead'; this.ts=CLOCK.now; this.st=0;
     const p=P||this.faceW(0,V()), d=n||V(0,0,1).transformDirection(this.r.nodes.chest.matrixWorld);
     sparks.emit(p,d,60,3.4,1.0,1.4,1.4); sparks.emit(p,d.clone().negate(),30,2.6,1.0,1.2,1.2); flash(p,9); debris.burst(p,d,10,'dark'); smoke.emit(()=>this.faceW(0,V()),6,6);
     partOverload(this.r,p.clone());   // 96: 오버로드
@@ -1761,6 +1763,7 @@ class Core{
       if(this.st<=0&&!M.jump&&this.src!=='atk'&&this.src!=='blk'){ this.state='die'; this.ts=t; u=0; }   // 점프 중이면 착지한 뒤에 꺼진다 (베기로 바닥난 건 못 벨 뿐 꺼지진 않음)
       else if(this.idle>=(this.broken?STAM.bDelay:STAM.delay)) this.st=Math.min(STAM.max,this.st+(this.broken?STAM.bRegen:STAM.regen)*dt);
     }
+    if(this.state==='undead'){ this.st=STAM.max; if(CLOCK.now-this.ts>3){ this.state='on'; this.split(null,null); u=0; } }   // 97: 3초 뒤 진짜 꺼짐 (스테미나 끝없음)
     if(this.state==='die'&&((u>0.3&&M.v.length()<0.12)||u>0.8)){ this.state='off'; this.ts=t; u=0; }   // 멈춰 서면 축 늘어짐
     if(this.state==='off'&&u>1.0){ this.state='boot'; this.ts=t; u=0; }
     if(this.state==='boot'){ this.st=STAM.boot*smooth(0.25,0.6,u); if(u>0.65){ this.state='on'; this.idle=0; } }   // 다시 켜지며 링이 30%까지 참
@@ -1782,6 +1785,7 @@ class Core{
     const wu=CLOCK.now-(this.warnT??-9); X.U.uWarn.value=wu<0.4?((wu%0.2)<0.12?1:0.12)*(1-0.4*wu/0.4)*this.light:0;
     X.core.color.setScalar(2.6*this.light*(0.9+0.1*Math.sin(t*2.4+this.ph)));
     this.r.eyeMat.color.copy(this.r.eyeBase).multiplyScalar(this.eye);
+    if(this.state==='undead'){ const f=0.55+0.45*Math.sin(CLOCK.now*31)*Math.sin(CLOCK.now*7.3); this.r.eyeMat.color.setRGB(0.5*f,3.2*f,0.9*f); X.core.color.setRGB(0.4*f,2.8*f,0.7*f); this.light=Math.max(this.light,0.5*f); X.U.uLight.value=this.light; }   // 97: 초록빛으로 지직거림
     if(this.r.katana){ const M=this.r.motion; this.r.katana.glow.color.copy(KAT.glowCol).multiplyScalar((0.1+0.9*this.eye)*(1+1.1*(this.r.katana.flash||0))*(1+2.4*(M.chgC||0)*(M.chgW||0))); }   // 칼 날선 빛도 시동에 따라, 내려벨 땐 살짝 밝아짐
   }
   faceW(i,out){ return this.r.nodes.chest.localToWorld(out.set(0,RXC.cy,i?RXC.zb-0.01:RXC.zf+0.01)); }
@@ -4623,7 +4627,7 @@ function sliceAt(hitObj, P, viewDir, nW){   // nW: 칼로 벨 때 칼이 지나�
     const v=push.clone().multiplyScalar(R(0.5,0.9)).addScaledVector(plane.normal,0.6).add(V(0,R(0.25,0.6),0)).multiplyScalar(big?0.35:1);
     // 큰 덩어리(다리 한 쌍 등)는 서 있지 않고 칼이 밀어낸 쪽으로 쓰러진다
     const w=big? V().crossVectors(YA,push).normalize().multiplyScalar(R(2.2,3.0)).addScaledVector(randUnit(V()),0.3) : randUnit(V()).multiplyScalar(R(1.5,4));
-    physics.add(body.holder, body.pts, body.size, v, w);
+    const pb=physics.add(body.holder, body.pts, body.size, v, w); partRocket(robot,G,pb);   // 97: 로켓 암
   }
   scene.updateMatrixWorld(true);
   // 전선: 잘린 고무 슬리브의 단면에서 — 남은 쪽, 떨어진 쪽, 그리고 둘을 잇다 끊어지는 것
@@ -5240,7 +5244,7 @@ const PARTS={   // n 이름 · c 값(크레딧) · d 설명 · slot 정비 화�
   rocket:  {n:'로켓 암', c:70, slot:['armL','armR'], d:'내 팔이 잘리면 그 팔이 상대에게 날아가 부딪혀요 (한 번)'},
   ghost:   {n:'고스트 디코이', c:50, slot:['head'], act:true, d:'부품 버튼: 2초 동안 가짜 내 모습이 생겨 AI가 그쪽을 쳐요'},
   overload:{n:'오버로드', c:90, slot:['body'], d:'두동강 나는 순간 터져서 가까운 상대 장갑판을 떨어뜨려요'}};
-const PART_READY=new Set(['recall','scrap','blast','overload']);   // 다 만든 부품만 탁자에 나옴 (하나씩 만들어 넣는 중)
+const PART_READY=new Set(['recall','scrap','blast','overload','rocket','undead']);   // 다 만든 부품만 탁자에 나옴 (하나씩 만들어 넣는 중)
 const OWN={pl:new Set(), ai:new Set()};   // 이번 경기에 산 부품 (나 · AI)
 const PMAT={   // 부품 재질 (빛나는 것은 번짐 문턱 1.6을 넘게)
   cy:new THREE.MeshBasicMaterial({color:new THREE.Color(0.3,1.25,3.0)}),
@@ -5250,7 +5254,9 @@ const PMAT={   // 부품 재질 (빛나는 것은 번짐 문턱 1.6을 넘게)
   white:new THREE.MeshPhysicalMaterial({color:0xeef1f4, roughness:0.32, metalness:0, clearcoat:0.4, clearcoatRoughness:0.3}),
   dark:new THREE.MeshStandardMaterial({color:0x111216, roughness:0.6, metalness:0.3}),
   brick:new THREE.MeshStandardMaterial({color:0x3a3d44, roughness:0.55, metalness:0.35}),
-  red:new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,0.35,0.25)})};
+  red:new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,0.35,0.25)}),
+  green:new THREE.MeshBasicMaterial({color:new THREE.Color(0.45,2.8,0.75)}),
+  glass:new THREE.MeshPhysicalMaterial({color:0xcfeee0, roughness:0.05, metalness:0, transmission:0, transparent:true, opacity:0.32, depthWrite:false})};
 const PART_MODEL={   // 부품 모양 (몸에 붙는 크기, 원점 = 몸에 닿는 면)
   recall(){ // 날개뼈 자리 자석 코일 통 (양쪽에 하나씩, 등 가운데 코어 뒷면은 비워 둠): 어두운 통 + 구리 코일 + 쇠 심 + 빛 (뒤 = -z)
     const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
@@ -5279,6 +5285,24 @@ const PART_MODEL={   // 부품 모양 (몸에 붙는 크기, 원점 = 몸에 닿
       add(new THREE.CylinderGeometry(0.0105,0.0105,0.026,14),PMAT.white,x,y,0.012,Math.PI/2);   // 축전기 통
       add(new THREE.CylinderGeometry(0.007,0.007,0.004,12),PMAT.red,x,y,0.026,Math.PI/2); }   // 끝 빛
     return g; },
+  rocket(){ // 팔뚝 바깥 로켓 추진기: 흰 덮개 + 어두운 통 + 아래로 향한 노즐(주황빛) + 빛줄 (바깥 = +z, 노즐은 손 쪽 -y)
+    const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
+    add(new RoundedBoxGeometry(0.05,0.1,0.012,2,0.004),PMAT.dark,0,0,0.006);   // 받침
+    add(new THREE.CylinderGeometry(0.019,0.019,0.088,20),PMAT.housing,0,0.004,0.03);   // 통
+    add(new THREE.CylinderGeometry(0.0205,0.0205,0.05,20,1,false,-Math.PI/2,Math.PI),PMAT.white,0,0.02,0.031);   // 흰 덮개 (바깥 반쪽)
+    add(new THREE.CylinderGeometry(0.016,0.024,0.026,20,1,true),MAT.metal,0,-0.051,0.03);   // 노즐
+    add(new THREE.CircleGeometry(0.014,20),PMAT.orange,0,-0.056,0.03,Math.PI/2);   // 노즐 안 빛
+    add(new THREE.BoxGeometry(0.003,0.04,0.003),PMAT.cyS,0,0.02,0.052);   // 빛줄
+    add(new THREE.ConeGeometry(0.0195,0.026,20),PMAT.white,0,0.061,0.03);   // 앞 끝
+    return g; },
+  undead(){ // 허리 뒤 예비 코어 통: 쇠 뚜껑 둘 + 유리 + 초록빛 심 + 띠 (뒤 = -z)
+    const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
+    add(new RoundedBoxGeometry(0.06,0.11,0.012,2,0.004),PMAT.dark,0,0,-0.006);   // 받침
+    add(new THREE.CylinderGeometry(0.02,0.02,0.07,20),PMAT.green,0,0,-0.03);   // 초록 심
+    add(new THREE.CylinderGeometry(0.026,0.026,0.074,24,1,true),PMAT.glass,0,0,-0.03);   // 유리
+    for(const y of [0.043,-0.043]){ add(new THREE.CylinderGeometry(0.03,0.03,0.014,24),MAT.chrome,0,y,-0.03); add(new THREE.CylinderGeometry(0.022,0.022,0.006,20),PMAT.housing,0,y+Math.sign(y)*0.009,-0.03); }
+    for(const y of [-0.014,0.014]) add(new THREE.TorusGeometry(0.0262,0.0024,8,28),PMAT.housing,0,y,-0.03,Math.PI/2);   // 띠
+    return g; },
   scrap(){ // 배에 다는 흡입구: 어두운 틀 + 쇠 이빨 + 뒤에서 주황빛 + 옆 볼트 (앞 = +z 쪽)
     const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
     add(new RoundedBoxGeometry(0.18,0.075,0.03,3,0.01),PMAT.housing,0,0,0.015);
@@ -5288,8 +5312,9 @@ const PART_MODEL={   // 부품 모양 (몸에 붙는 크기, 원점 = 몸에 닿
     for(const x of [-0.083,0.083]) add(new THREE.CylinderGeometry(0.008,0.008,0.01,12),MAT.chrome,x,0,0.033,Math.PI/2);
     return g; }};
 const PART_MOUNT={ recall:[['chest',0.1,0.12,-0.122],['chest',-0.1,0.12,-0.122]], scrap:[['hips',0,0.035,0.132]],   // [노드, x, y, z, y축 돌림]
-  blast:[['upperArmL',0.112,-0.17,0,Math.PI/2],['upperArmR',-0.112,-0.17,0,-Math.PI/2]], overload:[['chest',0,0.118,0.147]] };
-const PART_SHOW={ recall:Math.PI, scrap:0, blast:0, overload:0 };   // 탁자에서 보이는 쪽 (멋진 면이 손님 쪽)   // 붙는 자리: [노드, x, y, z] (노드 기준)
+  blast:[['upperArmL',0.112,-0.17,0,Math.PI/2],['upperArmR',-0.112,-0.17,0,-Math.PI/2]], overload:[['chest',0,0.118,0.147]],
+  rocket:[['elbowL',0.07,-0.1,0,Math.PI/2],['elbowR',-0.07,-0.1,0,-Math.PI/2]], undead:[['hips',0,0.02,-0.12]] };
+const PART_SHOW={ recall:Math.PI, scrap:0, blast:0, overload:0, rocket:0, undead:Math.PI };   // 탁자에서 보이는 쪽 (멋진 면이 손님 쪽)   // 붙는 자리: [노드, x, y, z] (노드 기준)
 function partsDress(r,set){ // 로봇 몸에 산 부품 모양 붙이기 (전에 붙인 건 떼고)
   if(r.partVis) for(const o of r.partVis){ o.parent?.remove(o); }
   r.partVis=[]; r.parts=new Set(set||[]);
@@ -5301,6 +5326,7 @@ function partsDress(r,set){ // 로봇 몸에 산 부품 모양 붙이기 (전에
 const PFLY=[];   // 날아가는 중인 판들
 function partAttached(r,n){ for(let o=n;o;o=o.parent){ if(o===r.root) return true; if(o.userData&&o.userData.detached) return false; } return false; }
 function partsStep(dt){
+  for(const b of physics.bodies) if(b.rocket) partRocketStep(b,dt);   // 97: 날아가는 로켓 팔
   const robs=dummy?[robot,dummy]:[robot];
   for(const r of robs){ if(!r.parts||!r.parts.size||!(r.parts.has('recall')||r.parts.has('scrap'))||GAME.state==='ko'||GAME.state==='over') continue;
     const foot=r.motion.p, rec=r.parts.has('recall'), scr=r.parts.has('scrap');
@@ -5347,6 +5373,23 @@ function partOverload(r,p){ // 오버로드: 내 코어가 두동강 나는 순�
   hitOn(F,()=>{ for(const q of pls) detachPlate(q,null,d); });
   F.motion.stagger(t,0.45+0.4*k,d,2.2); if(F.motion.push) F.motion.push.d=0.3+0.6*k;
   if(dist<1.0){ const c=F.core.faceW(0,V()); hitOn(F,()=>F.core.split(c,d)); } }   // 아주 가까우면 같이 쓰러짐 → 무승부
+// ── 로켓 암 · 언데드 코어 (97) ──
+function partRocket(r,G,b){ // 내 팔이 잘려 떨어지면 (경기마다 한 번) 0.2초 뒤 그 팔이 상대 가슴으로 날아감
+  if(GAME.mode!=='ai'||!r||!r.parts||!r.parts.has('rocket')||r._rocketUsed||!b) return; let arm=false; G.traverse(o=>{ if(/^(upperArm|elbow|forearm|wrist|hand)[LR]$/.test(o.name)) arm=true; }); if(!arm) return;
+  r._rocketUsed=true; b.rocket={r, t0:CLOCK.now+0.2, hit:false}; b.keep=true; }
+function partRocketStep(b,dt){ const R0=b.rocket, t=CLOCK.now-R0.t0; if(t<0) return; const F=foeOf(R0.r); const o=b.obj;
+  if(!F||R0.hit||t>1.3){ b.rocket=null; b.keep=false; return; }
+  b.asleep=false; const tg=F.nodes.chest.getWorldPosition(V()); const dir=tg.clone().sub(o.position); const dist=dir.length(); dir.normalize();
+  const sp=Math.min(11,4+t*22); b.v.lerp(dir.multiplyScalar(sp),Math.min(1,dt*9)); b.v.y+=9.81*dt; b.w.set(0,0,0).addScaledVector(V(1,0.3,0),18);   // 곧장 날아가며 빙글
+  if(Math.random()<0.9) sparks.emit(o.position.clone().addScaledVector(b.v,-0.012),b.v.clone().negate().normalize(),3,1.6,0.5,0.4,0.6,'gold');   // 불꽃 꼬리
+  if(dist<0.42){ R0.hit=true; const p=o.position.clone(), d=V(b.v.x,0,b.v.z).normalize();
+    sparks.emit(p,d.clone().negate(),44,3.4,1.0,1.2,1.3,'gold'); flash(p,7); debris.burst(p,d,8,'dark'); rig.shake=Math.max(rig.shake,0.8);
+    const pls=F.plates.filter(q=>q.userData.kind==='plate'&&q.parent&&partAttached(F,q.parent)).map(q=>[q,q.getWorldPosition(V()).distanceToSquared(p)]).sort((a,c)=>a[1]-c[1]).slice(0,3).map(a=>a[0]);
+    hitOn(F,()=>{ for(const q of pls) detachPlate(q,p,d); }); F.motion.stagger(CLOCK.now,0.55,d,2.0); if(F.motion.push) F.motion.push.d=0.45;
+    b.v.multiplyScalar(-0.25); b.v.y=1.5; b.rocket=null; b.keep=false; } }
+function partUndead(r,p){ // 언데드 코어가 깨어남: 초록 불꽃 + 3초 동안 연기
+  sparks.emit(p,V(0,1,0),50,3.0,1.0,1.3,1.4); flash(p,6); rig.shake=Math.max(rig.shake,0.6); smoke.emit(()=>r.core.faceW(0,V()),3,7);
+  if(r===PL) toast('언데드 코어 · 3초 더 싸워요!',1800); else toast('상대 언데드 코어 · 3초 남았어요',1800); }
 // ── 상점: 탁자 위 3개 · 눌러서 보고 사기 ──
 SHOP.offer=[]; SHOP.items=[]; SHOP.pick=-1;
 function shopOffer(){ const pool=[...PART_READY].filter(id=>!OWN.pl.has(id)); pool.sort(()=>Math.random()-0.5); SHOP.offer=pool.slice(0,3); SHOP.pick=-1; SHOP.dirty=true; }
