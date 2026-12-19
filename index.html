@@ -266,6 +266,30 @@ body #banner small{width:max-content;margin:8px auto 0;padding:4px 12px 5px;font
   .gpGrid{gap:7px;margin-top:6px}
 }
 @media (prefers-reduced-motion:reduce){#gpBody svg .av{animation:none}}
+/* ── 95 상점 부품: 누르는 판 · 부품 설명 카드(87 설계도 판) · 안내 ── */
+#shopTouch{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+#shopHint{position:absolute;left:50%;bottom:calc(18px + var(--sab));transform:translateX(-50%);font-family:var(--uif);font-size:13px;color:#4a5563;word-spacing:-.12em;pointer-events:none;white-space:nowrap}
+#shopHint i{display:inline-block;width:6px;height:6px;margin:0 7px 1px 0;transform:rotate(45deg);background:#1f8fd0}
+#shopHint[hidden]{display:none}
+#shopCard{position:absolute;right:calc(14px + var(--sar));bottom:calc(66px + var(--sab));width:min(300px,42vw);box-sizing:border-box;padding:13px 15px 12px;display:flex;flex-direction:column;gap:6px;pointer-events:auto;isolation:isolate;--c:14px;clip-path:var(--ch);font-family:var(--uif);color:var(--ice);word-spacing:-.12em}
+#shopCard[hidden]{display:none}
+#shopCard::before{content:'';position:absolute;inset:0;z-index:-2;background:var(--rim)}
+#shopCard::after{content:'';position:absolute;inset:1px;z-index:-1;clip-path:var(--ch);background:linear-gradient(180deg,rgba(98,210,255,.12),rgba(98,210,255,0) 45%),var(--gl)}
+#scName{font-weight:400;font-size:17px;letter-spacing:.03em}
+#scDesc{font-size:12.5px;line-height:1.5;color:var(--dimc)}
+#shopCard small{font-size:11px;color:var(--mute)}
+.scRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+#shopCard .cred{position:relative;top:auto;left:auto;transform:none;padding:5px 10px 5px 8px;font-size:13.5px;font-weight:400;color:#ffe7b0;background:none;border:0}
+#scBuy{position:relative;isolation:isolate;appearance:none;border:0;background:none;--c:8px;clip-path:var(--ch);display:flex;align-items:center;gap:7px;padding:7px 16px 7px 13px;font-family:var(--uif);font-size:14px;color:#04121f;cursor:pointer;filter:drop-shadow(0 0 8px rgba(98,210,255,.55))}
+#scBuy::before{content:'';position:absolute;inset:0;z-index:-2;background:var(--rim)}
+#scBuy::after{content:'';position:absolute;inset:1px;z-index:-1;clip-path:var(--ch);background:var(--lit)}
+#scBuy i{width:9px;height:9px;transform:rotate(45deg);box-shadow:inset 0 0 0 2px #04121f}
+#scBuy:disabled{color:var(--dimc);filter:none;cursor:default} #scBuy:disabled::before{background:var(--ln)} #scBuy:disabled::after{background:var(--gl)} #scBuy:disabled i{box-shadow:inset 0 0 0 2px var(--mute)}
+#scBuy.got{color:var(--cy)} #scBuy.got i{background:var(--cy);box-shadow:0 0 6px var(--cy)}
+.narrow #shopCard{bottom:calc(60px + var(--sab));width:min(270px,46vw)}
+.gpGrid div.own::before{background:var(--rim)} .gpGrid div.own::after{background:linear-gradient(180deg,rgba(98,210,255,.18),rgba(98,210,255,.02)),var(--gl)}
+.gpGrid div.own b{font-weight:400;font-size:11.5px;line-height:1.3;color:var(--ice);text-align:center;padding:0 6px;word-spacing:-.1em}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -291,7 +315,7 @@ body #banner small{width:max-content;margin:8px auto 0;padding:4px 12px 5px;font
  <div id="mDiff" hidden style="display:flex;flex-direction:column;gap:10px"><div class="lab">AI 난이도 · 5판 3선승 · 코어가 두동강 나면 짐</div>
   <button data-d="easy"><i style="background:#3fbf5f"></i>쉬움</button><button data-d="normal"><i style="background:#ff8a2a"></i>보통</button><button data-d="hard"><i style="background:#e0342e"></i>어려움</button><button class="back">뒤로</button></div>
 </div></div>
-<div id="shopOv" hidden><button id="shopX">← 돌아가기</button><div class="cred" id="shopCred"></div><button id="shopNext">다음 →</button></div>
+<div id="shopOv" hidden><div id="shopTouch"></div><button id="shopX">← 돌아가기</button><div id="shopHint"><i></i>탁자 위 부품을 눌러 보세요</div><div id="shopCard" hidden><b id="scName"></b><span id="scDesc"></span><div class="scRow"><div class="cred" id="scPrice"></div><button id="scBuy"><i></i><span>사기</span></button></div><small>산 부품은 이번 경기 동안만 달려요</small></div><div class="cred" id="shopCred"></div><button id="shopNext">다음 →</button></div>
 <div id="gearOv" hidden><div id="gearTouch"></div><button id="gearX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>상점</button><button id="gearAll" hidden>전체 보기</button><div id="gearHint"><i></i>부위를 눌러 보세요 · 끌면 돌아가요</div><div id="gearPanel" hidden><div class="gpHead"><div id="gpName"></div><div id="gpSub"></div></div><div class="gpTabs"><button data-t="skill" class="on">스킬</button><button data-t="part">부품</button></div><div id="gpBody"></div></div><div class="wal"><div class="sp" id="gearSP"></div><div class="cred" id="gearCred"></div></div><button id="gearGo"><span>1라운드 시작</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
 <div id="poseOv" hidden><iframe id="poseFr" title="자세 만들기"></iframe><button id="poseX">← 게임으로</button></div>
 <div id="over" hidden><div class="mbox"><div class="ttl" id="oT"></div><div class="lab" id="oS"></div><button id="oAgain">다시 하기</button><button id="oMenu">메뉴로</button></div></div>
@@ -4235,6 +4259,7 @@ function detachPlate(pl, hitW, dirW){
   const cW=pl.getWorldPosition(V()), nW=node.getWorldPosition(V());
   const out=cW.clone().sub(nW); out.y*=0.4; out.normalize();
   pl.userData.k0='plate'; pl.userData.kind='loose';
+  { const H={r:robot, node, p:pl.position.clone(), q:pl.quaternion.clone()}; pl.userData.home=H; (robot.lost||(robot.lost=[])).push({pl, node, p:H.p, q:H.q, filled:false}); }   // 95: 원래 자리 (마그넷 리콜 · 스크랩 이터가 다시 붙임)
   scene.attach(pl);
   if(!pl.userData.hull) pl.userData.hull=hullOf(pl.geometry);
   const size=new THREE.Box3().setFromPoints(pl.userData.hull).getSize(V());
@@ -4913,7 +4938,7 @@ function hud(){ const on=GAME.mode==='ai'; hudEl.hidden=!on; document.body.class
   document.getElementById('hMe').innerHTML=pip(GAME.wins[0],'#62d2ff'); const hA=document.getElementById('hAi'); hA.innerHTML=pip(GAME.wins[1],col); hA.style.color=col; }   // 87: 왼쪽 하늘색 = 나 · 오른쪽 난이도 색 = AI
 function showMenu(){ menuEl.hidden=false; mMain.hidden=false; mDiff.hidden=true; overEl.hidden=true; PAUSED=true; if(locked()) document.exitPointerLock(); keys.clear(); padSet(0,0); }
 function startPractice(){ menuEl.hidden=true; overEl.hidden=true; PAUSED=false; GAME.mode='practice'; GAME.state='idle'; GAME.slow=1; CTL.yaw=0; CTL.pitch=CAM_P0; resetAll(); setView('play'); hud(); }
-function startMatch(diff){ menuEl.hidden=true; overEl.hidden=true; PAUSED=false; GAME.mode='ai'; GAME.diff=diff; GAME.round=0; GAME.wins=[0,0]; CREDIT.n=0; skillReset(); preRound(true); }   // 85: 크레딧도 새 경기면 0부터
+function startMatch(diff){ menuEl.hidden=true; overEl.hidden=true; PAUSED=false; GAME.mode='ai'; GAME.diff=diff; GAME.round=0; GAME.wins=[0,0]; CREDIT.n=0; skillReset(); OWN.pl.clear(); OWN.ai.clear(); preRound(true); }   // 85: 크레딧도 새 경기면 0부터
 function startRound(){ CREDIT.cuts=CREDIT.hurts=0; GAME.paid=false; GAME.dn=[0,0]; GAME.round++; GAME.state='intro'; GAME.t=0; GAME.slow=1; GAME.res=null; CTL.yaw=0; CTL.pitch=CAM_P0; resetAll(); setView('play'); hud(); banner(`${GAME.round}라운드`,'',1.5); }
 function downOf(Rb){ // 재기불능인가 (이유를 돌려줌): 칼을 놓침 · 칼을 쥘 팔이 없음 (팔다리가 다 없으면 이것도)
   if(!Rb) return '로봇 없음'; if(!Rb.motion.armsLive().length) return Rb.motion.legMode()==='none'?'팔다리가 다 없어요':'칼을 쥘 팔이 없어요';
@@ -5172,6 +5197,7 @@ function shopStep(dt){ // 숨쉬기 · 가끔 고개 갸웃 · 가끔 눈 깜박
   const b=t%4.3, bl=b>3.9&&b<4.04?0.12:1; for(const e of SHOP.eyes) e.scale.y=bl;
   bot.root.updateMatrixWorld(true); const H=SHOP.hands;
   for(const S of ['L','R']) shopHandIK(bot,S,SHOP.hp.set(SHOP.x+H[S][0],SHOP.top,H[S][1]));   // 손바닥을 탁자 윗면에 짚음
+  shopItemsStep(dt);   // 95: 진열한 부품
 }
 function shopHandIK(bot,S,P){ // 손바닥을 탁자 점 P에 짚게 — 팔꿈치는 뒤·조금 바깥으로 (바닥 짚기 handIK와 같은 방식, 팔꿈치 방향만 다름)
   const N=bot.nodes, s=S==='L'?1:-1, ua=N['upperArm'+S], fa=N['forearm'+S], hand=N['hand'+S];
@@ -5182,7 +5208,10 @@ function shopHandIK(bot,S,P){ // 손바닥을 탁자 점 P에 짚게 — 팔꿈�
 }
 function renderShop(){ const rp=composer.passes[0], a=vwW()/vwH(), bs=bloom.strength; if(Math.abs(SHOP.cam.aspect-a)>1e-4){ SHOP.cam.aspect=a; SHOP.cam.updateProjectionMatrix(); }   // 화면 크기가 바뀌면 맞춤
   rp.scene=SHOP.scene; rp.camera=SHOP.cam; bloom.strength=0.3; composer.render(); rp.scene=scene; rp.camera=camera; bloom.strength=bs; }   // 흰 방이라 번짐은 약하게
-function openShop(){ creditUI(); if(!SHOP.scene) buildShop(); menuEl.hidden=true; PAUSED=true; SHOP.on=true; shopOv.hidden=false; document.body.classList.add('shop'); }
+function openShop(){ creditUI(); if(!SHOP.scene) buildShop(); menuEl.hidden=true; PAUSED=true; SHOP.on=true; shopOv.hidden=false; document.body.classList.add('shop');
+  if(!shopOv.classList.contains('prep')&&SHOP.offer.length){ SHOP.offer=[]; SHOP.dirty=true; }   // 95: 메뉴에서 온 상점엔 진열 없음
+  shopSelect(-1); document.getElementById('shopHint').hidden=!SHOP.offer.length;
+  if(GAME.aiNew&&shopOv.classList.contains('prep')){ toast(`상대 AI 새 부품 · ${PARTS[GAME.aiNew].n}`,2600); GAME.aiNew=null; } }
 const shopOv=document.getElementById('shopOv');
 document.getElementById('shopX').onclick=()=>{ SHOP.on=false; shopOv.hidden=true; document.body.classList.remove('shop'); showMenu(); };
 // ── 스킬 (75~): 부위마다 연 단계 — 1단계는 '강철 보강'(흰 장갑판이 더 촘촘하게 덮임), 칼은 '칼날 강철 보강'. 여는 방법(점수·돈)은 나중에 — 지금은 정비 화면에서 누르면 열림
@@ -5198,6 +5227,130 @@ function skillReset(){ for(const k in SKILL) SKILL[k]=0; SP.n=0; const b=GEAR.bo
   if(b.katana&&b.katana.rf){ const gone=new Set(katUnreinforce(b.katana)); GEAR.parts.sword=GEAR.parts.sword.filter(o=>!gone.has(o)); }   // 칼등 강철 덧대도 뗌
   b.reinf={}; }
 function applySkills(r){ for(const k in SKILL) if(SKILL[k]>=1&&SKILL_T1.ready[k]&&k!=='sword') r.reinforce(k); if(SKILL.sword>=1) katReinforce(r.katana); }   // 내 로봇이 새로 만들어질 때마다
+// ── 95 상점 부품: 탁자에 라운드마다 3개 · 산 부품은 그 경기 동안만 · AI도 라운드마다 1개 · 몸에 3D로 붙음 ──
+const PARTS={   // n 이름 · c 값(크레딧) · d 설명 · slot 정비 화면에서 보이는 부위 · act 부품 버튼으로 씀
+  recall:  {n:'마그넷 리콜', c:60, slot:['body'], d:'떨어진 내 장갑판 위를 지나가면 자석으로 끌어와 다시 붙여요'},
+  blast:   {n:'블래스트 아머', c:70, slot:['body'], d:'장갑판이 떨어질 때 터져서 가까운 상대를 밀쳐 내요'},
+  grapple: {n:'그래플 블레이드', c:110, slot:['armR'], act:true, d:'부품 버튼: 칼을 던지고 줄로 다시 당겨 와요'},
+  undead:  {n:'언데드 코어', c:120, slot:['body'], d:'두동강 나도 3초 동안 위아래가 따로 싸워요'},
+  turbine: {n:'터빈 웨이스트', c:80, slot:['body'], act:true, d:'부품 버튼: 상체가 한 바퀴 돌며 등 뒤까지 베요'},
+  crawler: {n:'월 크롤러', c:90, slot:['legL','legR'], d:'벽을 타고 올라가 위에서 내려벨 수 있어요'},
+  scrap:   {n:'스크랩 이터', c:60, slot:['body'], d:'바닥의 흰 장갑판을 밟으면 누구 것이든 내 몸 빈자리에 붙여요'},
+  rocket:  {n:'로켓 암', c:70, slot:['armL','armR'], d:'내 팔이 잘리면 그 팔이 상대에게 날아가 부딪혀요 (한 번)'},
+  ghost:   {n:'고스트 디코이', c:50, slot:['head'], act:true, d:'부품 버튼: 2초 동안 가짜 내 모습이 생겨 AI가 그쪽을 쳐요'},
+  overload:{n:'오버로드', c:90, slot:['body'], d:'두동강 나는 순간 터져서 가까운 상대 장갑판을 떨어뜨려요'}};
+const PART_READY=new Set(['recall','scrap']);   // 다 만든 부품만 탁자에 나옴 (하나씩 만들어 넣는 중)
+const OWN={pl:new Set(), ai:new Set()};   // 이번 경기에 산 부품 (나 · AI)
+const PMAT={   // 부품 재질 (빛나는 것은 번짐 문턱 1.6을 넘게)
+  cy:new THREE.MeshBasicMaterial({color:new THREE.Color(0.3,1.25,3.0)}),
+  cyS:new THREE.MeshBasicMaterial({color:new THREE.Color(0.25,0.85,1.9)}),
+  orange:new THREE.MeshBasicMaterial({color:new THREE.Color(3.0,1.15,0.25)}),
+  housing:new THREE.MeshStandardMaterial({color:0x23262c, roughness:0.38, metalness:0.6}),
+  white:new THREE.MeshPhysicalMaterial({color:0xeef1f4, roughness:0.32, metalness:0, clearcoat:0.4, clearcoatRoughness:0.3}),
+  dark:new THREE.MeshStandardMaterial({color:0x111216, roughness:0.6, metalness:0.3})};
+const PART_MODEL={   // 부품 모양 (몸에 붙는 크기, 원점 = 몸에 닿는 면)
+  recall(){ // 등에 메는 자석 코일 팩: 어두운 몸통 + 구리 코일 둘 + 가운데 빛 심 + 아래 빛줄 (뒤 = -z 쪽으로 튀어나옴)
+    const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
+    add(new RoundedBoxGeometry(0.17,0.115,0.04,3,0.012),PMAT.housing,0,0,-0.02);
+    add(new RoundedBoxGeometry(0.15,0.02,0.046,2,0.006),PMAT.white,0,0.052,-0.022);   // 위 흰 덮개
+    for(const x of [-0.042,0.042]){
+      add(new THREE.CylinderGeometry(0.03,0.033,0.022,28),PMAT.dark,x,-0.004,-0.05,Math.PI/2);   // 코일 받침
+      for(let i=0;i<3;i++) add(new THREE.TorusGeometry(0.027-i*0.0015,0.0042,10,36),MAT.copper,x,-0.004,-0.043-i*0.0075);   // 구리 감은 선
+      add(new THREE.CylinderGeometry(0.012,0.012,0.03,20),MAT.chrome,x,-0.004,-0.055,Math.PI/2);   // 쇠 심
+      add(new THREE.CircleGeometry(0.0085,20),PMAT.cy,x,-0.004,-0.0705,0,Math.PI);   // 심 끝 빛 (뒤를 봄)
+    }
+    add(new THREE.BoxGeometry(0.12,0.005,0.004),PMAT.cyS,0,-0.047,-0.041);   // 아래 빛줄
+    for(const x of [-0.072,0.072]) add(new THREE.CylinderGeometry(0.006,0.006,0.008,10),MAT.chrome,x,0.035,-0.042,Math.PI/2);   // 볼트
+    return g; },
+  scrap(){ // 배에 다는 흡입구: 어두운 틀 + 쇠 이빨 + 뒤에서 주황빛 + 옆 볼트 (앞 = +z 쪽)
+    const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
+    add(new RoundedBoxGeometry(0.18,0.075,0.03,3,0.01),PMAT.housing,0,0,0.015);
+    add(new THREE.BoxGeometry(0.15,0.044,0.004),PMAT.orange,0,0,0.028);   // 안쪽 주황빛
+    for(let i=0;i<7;i++){ const x=-0.063+i*0.021; add(new THREE.BoxGeometry(0.008,0.05,0.012),MAT.chrome,x,0,0.034); }   // 이빨 (세로 쇠살)
+    add(new RoundedBoxGeometry(0.17,0.012,0.016,2,0.004),PMAT.white,0,0.033,0.034); add(new RoundedBoxGeometry(0.17,0.012,0.016,2,0.004),PMAT.white,0,-0.033,0.034);   // 위아래 흰 턱
+    for(const x of [-0.083,0.083]) add(new THREE.CylinderGeometry(0.008,0.008,0.01,12),MAT.chrome,x,0,0.033,Math.PI/2);
+    return g; }};
+const PART_MOUNT={ recall:[['chest',0,0.12,-0.142]], scrap:[['hips',0,0.035,0.132]] };
+const PART_SHOW={ recall:Math.PI, scrap:0 };   // 탁자에서 보이는 쪽 (멋진 면이 손님 쪽)   // 붙는 자리: [노드, x, y, z] (노드 기준)
+function partsDress(r,set){ // 로봇 몸에 산 부품 모양 붙이기 (전에 붙인 건 떼고)
+  if(r.partVis) for(const o of r.partVis){ o.parent?.remove(o); }
+  r.partVis=[]; r.parts=new Set(set||[]);
+  for(const id of r.parts){ const mk=PART_MODEL[id], M=PART_MOUNT[id]; if(!mk||!M) continue;
+    for(const [nd,x,y,z] of M){ const n=r.nodes[nd]; if(!n) continue; const g=mk(); g.position.set(x,y,z); g.traverse(o=>{ if(o.isMesh){ o.castShadow=o.receiveShadow=true; o.userData.partVis=id; } }); n.add(g); r.partVis.push(g); } }
+}
+// ── 떨어진 장갑판 다시 붙이기 (마그넷 리콜 · 스크랩 이터) ──
+// detachPlate가 판마다 원래 자리를 적어 둠: pl.userData.home={r, node, p, q} · 로봇마다 빈자리 r.lost=[{pl,node,p,q,filled}]
+const PFLY=[];   // 날아가는 중인 판들
+function partAttached(r,n){ for(let o=n;o;o=o.parent){ if(o===r.root) return true; if(o.userData&&o.userData.detached) return false; } return false; }
+function partsStep(dt){
+  const robs=dummy?[robot,dummy]:[robot];
+  for(const r of robs){ if(!r.parts||!r.parts.size||!(r.parts.has('recall')||r.parts.has('scrap'))||GAME.state==='ko'||GAME.state==='over') continue;
+    const foot=r.motion.p, rec=r.parts.has('recall'), scr=r.parts.has('scrap');
+    for(let i=physics.bodies.length-1;i>=0;i--){ const b=physics.bodies[i], o=b.obj, u=o.userData;
+      if(u.kind!=='loose'||u.k0!=='plate'||b.age<0.7||o.position.y>0.45) continue;
+      const dx=o.position.x-foot.x, dz=o.position.z-foot.z; if(dx*dx+dz*dz>0.6*0.6) continue;   // 발 근처 60cm 안에 떨어진 판
+      const h=u.home; let slot=null, own=false;
+      if(h&&h.r===r){ const e=r.lost&&r.lost.find(e=>e.pl===o&&!e.filled); if(e&&partAttached(r,e.node)&&(rec||scr)){ slot=e; own=true; } }
+      if(!slot&&scr&&r.lost) slot=r.lost.find(e=>!e.filled&&partAttached(r,e.node))||null;   // 스크랩 이터: 누구 판이든 내 빈자리 하나에
+      if(!slot) continue;
+      slot.filled=true; physics.bodies.splice(i,1);
+      PFLY.push({r, o, e:slot, own, t:0, dur:own?0.32:0.4, p0:o.position.clone(), q0:o.quaternion.clone()});
+      sparks.emit(o.position,V(0,1,0),8,1.2,0.6,0.8,1.2);
+    }
+  }
+  for(let i=PFLY.length-1;i>=0;i--){ const f=PFLY[i], e=f.e; f.t+=dt; const k=Math.min(1,f.t/f.dur), s=k*k*(3-2*k);
+    if(!partAttached(f.r,e.node)){ PFLY.splice(i,1); scene.remove(f.o); disposeTree(f.o); continue; }   // 가는 사이 그 부위가 잘림
+    e.node.updateMatrixWorld(true); const tw=_mv[0].copy(e.p).applyMatrix4(e.node.matrixWorld), tq=e.node.getWorldQuaternion(_mq[0]).multiply(e.q);
+    f.o.position.lerpVectors(f.p0,tw,s); f.o.position.y+=Math.sin(Math.PI*k)*0.25; f.o.quaternion.slerpQuaternions(f.q0,tq,s);
+    if(!f.own) f.o.scale.setScalar(1-0.6*s);   // 남의 판은 빨려 들며 작아짐
+    if(k<1) continue;
+    PFLY.splice(i,1); let pl=f.o;
+    if(!f.own){ scene.remove(f.o); const src=e.pl; pl=new THREE.Mesh(src.geometry,f.o.material.clone()); pl.castShadow=pl.receiveShadow=true; pl.userData={...src.userData}; disposeTree(f.o);   // 내 빈자리 모양으로 다시 만듦 (색은 먹은 판 색 그대로 — 고철 느낌)
+      if(src.parent===scene||src.userData.kind==='loose'){ src.userData.home=null; } f.r.plates.push(pl); }
+    pl.scale.setScalar(1); e.node.add(pl); pl.position.copy(e.p); pl.quaternion.copy(e.q);
+    pl.userData.kind='plate'; delete pl.userData.k0; pl.userData.home=null; pl.userData.detached=false;
+    e.pl=pl; e.filled=false; f.r.lost.splice(f.r.lost.indexOf(e),1);
+    const at=pl.getWorldPosition(V()); sparks.emit(at,V(0,1,0),18,1.6,0.6,1.0,1.4); flash(at,1.6);
+  }
+}
+// ── 상점: 탁자 위 3개 · 눌러서 보고 사기 ──
+SHOP.offer=[]; SHOP.items=[]; SHOP.pick=-1;
+function shopOffer(){ const pool=[...PART_READY].filter(id=>!OWN.pl.has(id)); pool.sort(()=>Math.random()-0.5); SHOP.offer=pool.slice(0,3); SHOP.pick=-1; SHOP.dirty=true; }
+function aiBuy(){ const pool=[...PART_READY].filter(id=>!OWN.ai.has(id)); if(!pool.length) return null; const id=pool[Math.floor(Math.random()*pool.length)]; OWN.ai.add(id); return id; }
+function shopTagTex(id,state){ // 값표: 이름 + 값 (산 것은 '보유')
+  const c=document.createElement('canvas'); c.width=512; c.height=160; const g=c.getContext('2d'), P=PARTS[id];
+  g.fillStyle='#0b1a2a'; g.beginPath(); g.moveTo(24,0); g.lineTo(512,0); g.lineTo(512,136); g.lineTo(488,160); g.lineTo(0,160); g.lineTo(0,24); g.closePath(); g.fill();
+  g.strokeStyle='rgba(98,210,255,.8)'; g.lineWidth=4; g.stroke();
+  g.fillStyle='#eaf7ff'; g.font='500 46px "Orbit",system-ui,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(P.n,256,54);
+  if(state==='own'){ g.fillStyle='#62d2ff'; g.font='500 40px "Orbit",system-ui,sans-serif'; g.fillText('보유',256,116); }
+  else { g.strokeStyle='#f0b232'; g.lineWidth=7; g.beginPath(); g.arc(206,116,15,0,Math.PI*2); g.stroke(); g.fillStyle='#ffe7b0'; g.font='500 44px "Orbit",system-ui,sans-serif'; g.textAlign='left'; g.fillText(String(P.c),232,118); }
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; }
+function shopItems(){ // 탁자 위 진열: 육각 받침 + 빛 고리 + 떠서 도는 부품 + 앞에 기운 값표
+  for(const it of SHOP.items){ SHOP.scene.remove(it.g); disposeTree(it.g); } SHOP.items=[]; SHOP.dirty=false;
+  const X=[0.12,0.5,0.88], T=SHOP.top;
+  SHOP.offer.forEach((id,i)=>{ const g=new THREE.Group(); g.position.set(X[i],T,0.16); SHOP.scene.add(g);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(0.105,0.115,0.026,6),PMAT.housing); base.position.y=0.013; base.castShadow=base.receiveShadow=true; g.add(base);
+    const top=new THREE.Mesh(new THREE.CylinderGeometry(0.092,0.092,0.004,6),PMAT.dark); top.position.y=0.028; g.add(top);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(0.098,0.0035,6,6),PMAT.cyS); ring.rotation.x=Math.PI/2; ring.rotation.z=Math.PI/6; ring.position.y=0.027; g.add(ring);
+    const m=PART_MODEL[id]?PART_MODEL[id]():new THREE.Mesh(new RoundedBoxGeometry(0.08,0.08,0.08,3,0.01),PMAT.housing); const hold=new THREE.Group(); hold.add(m); m.rotation.y=PART_SHOW[id]||0; hold.scale.setScalar(1.4); hold.position.y=0.12; m.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); g.add(hold);
+    const own=OWN.pl.has(id), tag=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.0625),new THREE.MeshBasicMaterial({map:shopTagTex(id,own?'own':''),transparent:true,toneMapped:false})); tag.position.set(0,0.035,0.15); tag.rotation.x=-1.0; g.add(tag);
+    SHOP.items.push({id,g,hold,ring,base,tag,ph:i*2.1}); });
+}
+function shopItemsStep(dt){ if(SHOP.dirty) shopItems(); const t=SHOP.t;
+  SHOP.items.forEach((it,i)=>{ const sel=i===SHOP.pick, own=OWN.pl.has(it.id); it.hold.rotation.y=0.55*Math.sin(t*0.7+it.ph)-0.12; it.hold.position.y+=((sel?0.15:0.12)+0.008*Math.sin(t*1.8+it.ph)-it.hold.position.y)*Math.min(1,dt*8);
+    it.ring.material=sel?PMAT.cy:PMAT.cyS; it.hold.visible=true; it.g.scale.setScalar(own?0.92:1); });
+}
+function shopPick(x,y){ const rc=new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x/vwW()*2-1,-(y/vwH()*2-1)),SHOP.cam);
+  const h=rc.intersectObjects(SHOP.items.map(it=>it.g),true)[0]; let k=-1; if(h) k=SHOP.items.findIndex(it=>{ for(let o=h.object;o;o=o.parent) if(o===it.g) return true; return false; });
+  shopSelect(k); }
+function shopSelect(k){ SHOP.pick=k; const C=document.getElementById('shopCard'); if(k<0){ C.hidden=true; return; }
+  const id=SHOP.items[k].id, P=PARTS[id], own=OWN.pl.has(id), rich=CREDIT.n>=P.c;
+  document.getElementById('scName').textContent=P.n; document.getElementById('scDesc').textContent=P.d; document.getElementById('scPrice').textContent=P.c+' 크레딧';
+  const B=document.getElementById('scBuy'); B.disabled=own||!rich; B.classList.toggle('got',own); B.lastChild.textContent=own?'보유':rich?'사기':'크레딧이 모자라요'; C.hidden=false; }
+function shopBuy(){ const it=SHOP.items[SHOP.pick]; if(!it) return; const id=it.id, P=PARTS[id]; if(OWN.pl.has(id)||CREDIT.n<P.c) return;
+  CREDIT.n-=P.c; OWN.pl.add(id); creditUI(); toast(`${P.n} · 이번 경기 동안 몸에 달려요`,2200);
+  it.tag.material.map.dispose(); it.tag.material.map=shopTagTex(id,'own'); it.tag.material.needsUpdate=true; flashShop(it); shopSelect(SHOP.pick); }
+function flashShop(it){ it.ring.material=PMAT.cy; it.hold.position.y=0.2; }
 function skillUnlock(k,lv=1){ if(SKILL[k]>=lv||!SKILL_T1.ready[k]) return false; const cost=SKILL_COST[lv]||0; if(SP.n<cost) return false; SP.n-=cost; SKILL[k]=lv; creditUI();   // 83: 스킬 포인트로 엶
   if(k!=='sword'){ if(GEAR.bot) gearAddMeshes(k,GEAR.bot.reinforce(k)); if(robot) robot.reinforce(k); }   // 정비 화면 로봇 · 지금 내 로봇에 바로
   else { if(GEAR.bot) gearAddMeshes('sword',katReinforce(GEAR.bot.katana)); if(robot) katReinforce(robot.katana); }   // 84: 칼은 칼등 강철 덧대
@@ -5273,7 +5426,8 @@ function gearTab(t){ // 옆 창 내용: 스킬(자리만 있는 트리, 다 잠�
     const sn=SKILL_T1.name[k]||'강철 보강', sd=SKILL_T1.desc[k]||'흰 장갑판이 더 촘촘하게 덮여요';
     B.innerHTML=v+`</svg><div class="gpSkill"><b><em>1단계</em>${sn}</b><span>${sd}</span><button id="gpOpen"${got?' class="got"':''}${!av?' disabled':''}><i></i>${got?'열림':!can?'곧 만들어요':!prep?'AI 대전 라운드 전에 열어요':rich?`열기 · 스킬 포인트 ${cost}`:'스킬 포인트가 모자라요'}</button></div><div class="gpNote">2·3단계는 나중에 정해요</div>`;
     const ob=document.getElementById('gpOpen'); if(ob&&av) ob.onclick=()=>{ if(skillUnlock(k,1)) gearTab('skill'); }; }
-  else B.innerHTML=`<div class="gpGrid">${'<div><i></i></div>'.repeat(6)}</div><div class="gpNote">상점에서 산 ${nm} 부품이 여기에 나와요</div>`;
+  else { const mine=[...OWN.pl].filter(id=>PARTS[id].slot.includes(GEAR.sel)), cells=mine.map(id=>`<div class="own"><b>${PARTS[id].n}</b></div>`).concat(Array(Math.max(0,6-mine.length)).fill('<div><i></i></div>')).slice(0,6);   // 95: 산 부품
+    B.innerHTML=`<div class="gpGrid">${cells.join('')}</div><div class="gpNote">${mine.length?'산 부품은 이번 경기 동안만 달려요':`상점에서 산 ${nm} 부품이 여기에 나와요`}</div>`; }
 }
 function gearStep(dt){ // 돌림판 · 카메라 따라가기(고른 부위 가운데로) · 고른 부위 숨쉬듯 빛남 · 가볍게 숨쉬기
   const G=GEAR, t=(G.t+=dt), k=Math.min(1,dt*6); G.turn.rotation.y=G.yaw; G.bot.katana.g.rotation.y=Math.PI/2+G.swYaw;   // 84: 칼은 거치대에서 따로 돎 (칼을 골랐을 때 끌면)
@@ -5289,7 +5443,8 @@ function renderGear(){ const rp=composer.passes[0], c=GEAR.cam, W=vwW(), H=vwH()
   c.setViewOffset(W,H,W*GEAR.off,0,W,H);   // 옆 창이 열리면 화면을 왼쪽으로 밀어 부위가 창에 안 가리게
   rp.scene=GEAR.scene; rp.camera=c; bloom.strength=0.55; composer.render(); rp.scene=scene; rp.camera=camera; bloom.strength=bs; }
 const gearOv=document.getElementById('gearOv'), gearTouch=document.getElementById('gearTouch'), gearAll=document.getElementById('gearAll'), gearHint=document.getElementById('gearHint');
-function openGear(){ if(!GEAR.scene) buildGear(); SHOP.on=false; shopOv.hidden=true; document.body.classList.remove('shop'); GEAR.on=true; gearOv.hidden=false; document.body.classList.add('gear'); creditUI(); gearSelect(null); }
+function openGear(){ if(!GEAR.scene) buildGear(); partsDress(GEAR.bot,GAME.mode==='ai'?OWN.pl:null);   // 95: 산 부품도 보임
+  SHOP.on=false; shopOv.hidden=true; document.body.classList.remove('shop'); GEAR.on=true; gearOv.hidden=false; document.body.classList.add('gear'); creditUI(); gearSelect(null); }
 function closeGear(){ GEAR.on=false; gearOv.hidden=true; document.body.classList.remove('gear'); openShop(); }
 let GDRAG=null;   // 끌면 돌림판이 돌고, 거의 안 움직이고 떼면 그 자리 부위를 고름
 gearTouch.addEventListener('pointerdown',e=>{ const p=pt(e); GDRAG={id:e.pointerId, x:p.x, y:p.y, x0:p.x, y0:p.y, mv:0}; try{ gearTouch.setPointerCapture(e.pointerId); }catch(_){} });
@@ -5299,8 +5454,12 @@ gearTouch.addEventListener('pointercancel',()=>{ GDRAG=null; });
 function gearPick(x,y){ const rc=new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x/vwW()*2-1,-(y/vwH()*2-1)),GEAR.cam);
   const all=[]; for(const k in GEAR.parts) all.push(...GEAR.parts[k]); const h=rc.intersectObjects(all,false)[0]; gearSelect(h?gearPartOf(h.object):null); }
 document.getElementById('shopNext').onclick=()=>prepGear();
+{ const st=document.getElementById('shopTouch'); let sd=null;   // 95: 탁자 위 부품 누르기
+  st.addEventListener('pointerdown',e=>{ const p=pt(e); sd={id:e.pointerId,x:p.x,y:p.y}; });
+  st.addEventListener('pointerup',e=>{ if(!sd||e.pointerId!==sd.id) return; const p=pt(e), d=sd; sd=null; if(Math.hypot(p.x-d.x,p.y-d.y)<10) shopPick(p.x,p.y); });
+  document.getElementById('scBuy').onclick=shopBuy; }
 document.getElementById('gearX').onclick=closeGear;
-function preRound(first=false){ SP.n+=SP.per; GAME.state='prep'; GAME.t=0; GAME.spNew=true; if(locked()) document.exitPointerLock();   // 83: 라운드 전마다 스킬 포인트 3개 · 86: 라운드가 끝나면 상점 → 스킬트리 (첫 라운드 전엔 스킬트리만)
+function preRound(first=false){ SP.n+=SP.per; GAME.state='prep'; GAME.t=0; GAME.spNew=true; if(!first){ shopOffer(); GAME.aiNew=aiBuy(); }   // 95: 탁자에 3개 · AI도 1개 삼 if(locked()) document.exitPointerLock();   // 83: 라운드 전마다 스킬 포인트 3개 · 86: 라운드가 끝나면 상점 → 스킬트리 (첫 라운드 전엔 스킬트리만)
   if(GAME.prepAuto){ startRound(); return; }
   gearOv.classList.add('prep'); gearOv.classList.toggle('first',first); shopOv.classList.add('prep'); document.querySelector('#gearGo span').textContent=`${GAME.round+1}라운드 시작`; GEAR.tab='skill';
   if(first) prepGear(); else openShop(); }
@@ -5336,7 +5495,7 @@ function spawnDummy(){
   removeDummy(); if(!robot) return;
   if(GAME.mode==='ai'){ // AI 대전: 3.2m 앞에서 나를 보고, 라운드 시작하면 칼을 뽑아 싸운다 (난이도마다 장갑 색)
     const M=robot.motion, P=V(Math.sin(M.yaw),0,Math.cos(M.yaw)).multiplyScalar(3.2).add(V(M.p.x,0,M.p.z)); ROOM.keep(P,0.8);
-    dummy=new Robot(M.yaw+Math.PI,{foe:true, pos:P, armor:AI_DIFF[GAME.diff].col}); scene.add(dummy.root); dummy.ai=new Brain(dummy,GAME.diff,()=>robot); dummyDown=0; return; }
+    dummy=new Robot(M.yaw+Math.PI,{foe:true, pos:P, armor:AI_DIFF[GAME.diff].col}); scene.add(dummy.root); dummy.ai=new Brain(dummy,GAME.diff,()=>robot); partsDress(dummy,OWN.ai); dummyDown=0; return; }
   if(!DUMMY_ON) return;
   const M=robot.motion, P=V(Math.sin(M.yaw),0,Math.cos(M.yaw)).multiplyScalar(2.2).add(V(M.p.x,0,M.p.z)); ROOM.keep(P,0.8);
   dummy=new Robot(M.yaw+Math.PI,{dummy:true, pos:P, armor:0xff8a2a}); scene.add(dummy.root); dummyDown=0;
@@ -5660,6 +5819,7 @@ function resetAll(){
   physics.clear(); wires.clear(); sparks.clear(); debris.clear(); smoke.clear(); heat.clear(); queue.length=0;
   if(robot){ scene.remove(robot.root); disposeTree(robot.root); robot.disposeMats(); }
   robot=new Robot(view==='play'?CTL.yaw:0); applySkills(robot); scene.add(robot.root); PL=robot;   // 연 스킬(강철 보강) 붙이기
+  PFLY.length=0; partsDress(robot,GAME.mode==='ai'?OWN.pl:null);   // 95: 산 부품
   spawnDummy();
   if(PLAI_D) PLAI=new Brain(robot,PLAI_D,()=>dummy);   // 시험: 내 로봇도 AI가 조종
 }
@@ -5699,6 +5859,7 @@ function frame(dt){
   capW.length=0;
   for(const Rb of dummy?[robot,dummy]:[robot]) for(const c of Rb.capsules){ const A=c.a.clone().applyMatrix4(c.obj.matrixWorld), B=c.b.clone().applyMatrix4(c.obj.matrixWorld); capW.push({A,B,r:c.r,ll:A.distanceToSquared(B),det:!!c.obj.userData.detached}); }   // 떨어진 조각·전선이 두 로봇 몸에 부딪힘
   physics.step(dt);
+  if(GAME.mode==='ai') partsStep(dt);   // 95: 떨어진 판 다시 붙이기
   scene.updateMatrixWorld(true);
   wires.update(dt); sparks.update(dt); debris.update(dt); smoke.update(dt); heat.update(dt);
   sparkLight.intensity*=Math.exp(-dt*16);
@@ -5713,7 +5874,7 @@ document.getElementById('loading').remove();
 if(!TEST) showMenu();
 const clock=new THREE.Clock();
 if(!TEST){ renderer.setAnimationLoop(()=>frame(clock.getDelta())); }
-window.__T={ ready:true, THREE, frame, BF, bfBuild, bfLive, bfDeep, bodyContact, contactStep, Raycaster:THREE.Raycaster, V:THREE.Vector3, get robot(){return robot;}, camera, controls, sliceAt, tear,
+window.__T={ ready:true, THREE, frame, OWN, PARTS, PFLY, partsDress, partsStep, shopOffer, shopSelect, shopBuy, BF, bfBuild, bfLive, bfDeep, bodyContact, contactStep, Raycaster:THREE.Raycaster, V:THREE.Vector3, get robot(){return robot;}, camera, controls, sliceAt, tear,
   slashNode(name,ly,d){ const n=robot.nodes[name]; robot.root.updateMatrixWorld(true); const p=n.localToWorld(new THREE.Vector3(0,ly,0)); const dir=new THREE.Vector3(...d).normalize(); return this.slashRay(p.clone().addScaledVector(dir,-0.7).toArray(), d); },
   slashRay(o,d){ const rc=new THREE.Raycaster(new THREE.Vector3(...o), new THREE.Vector3(...d).normalize()); const h=rc.intersectObjects(robot.hittables(),false)[0]; if(!h) return 'miss'; sliceAt(h.object,h.point,rc.ray.direction.clone()); return window.__lastSliceMs; }, detachPlate, stripAll, resetAll, tapAt, physics, wires, scene,
   setCam(p,t){ camera.position.set(...p); controls.target.set(...t); controls.update(); },
