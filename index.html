@@ -2717,7 +2717,7 @@ class Motion{
     ROOM.keep(this.p,0.55);   // 92: 벽을 못 넘음
     if(air&&!(J&&J.arm)){ this.y+=this.vy*dt; this.vy-=GAIT.grav*dt; }   // (팔 점프는 몸통 높이를 crawl에서 따로 계산)
     r.root.position.set(this.p.x,this.y,this.p.z); r.root.rotation.set(0,this.yaw,0);
-    if(CTL.jumpQ&&this.hs.ph!=='fly'){ CTL.jumpQ=false; if(!this.jump&&live&&t>=this.airRec){ if(mode!=='none'){ this.startJump(t); C.use(STAM.jump); } else if(this.handsOK().length){ this.startArmJump(t); C.use(STAM.jump); } } }
+    if(CTL.jumpQ&&this.hs.ph!=='fly'){ CTL.jumpQ=false; if(!this.jump&&live&&t>=this.airRec){ if(mode!=='none'){ if(!partWall(this,t)) this.startJump(t); C.use(STAM.jump); }   /* 99: 월 크롤러 — 벽 옆에서 점프하면 벽을 탐 */ else if(this.handsOK().length){ this.startArmJump(t); C.use(STAM.jump); } } }
     // ---- 자세 ----
     this.atkLayer(t,dt);   // 공격 중 온몸 덧붙임 (골반·허리·가슴·고개·반대팔)
     if(mode==='two') this.walk(dt,t); else if(mode==='one') this.limp(dt,t); else this.crawl(dt,t);
@@ -5249,12 +5249,12 @@ const PARTS={   // n 이름 · c 값(크레딧) · d 설명 · slot 정비 화�
   grapple: {n:'그래플 블레이드', c:110, slot:['armR'], act:true, d:'부품 버튼: 칼을 던지고 줄로 다시 당겨 와요'},
   undead:  {n:'언데드 코어', c:120, slot:['body'], d:'잘려 나간 큰 부품 하나가 살아나 같이 때려요 · 너무 작게 잘리거나 내 코어가 깨지면 멈춰요'},
   turbine: {n:'터빈 웨이스트', c:80, slot:['body'], act:true, d:'부품 버튼: 상체가 한 바퀴 돌며 등 뒤까지 베요'},
-  crawler: {n:'월 크롤러', c:90, slot:['legL','legR'], d:'벽을 타고 올라가 위에서 내려벨 수 있어요'},
+  crawler: {n:'월 크롤러', c:90, slot:['legL','legR'], d:'벽 가까이에서 점프하면 벽을 타고 올라가, 벽을 차고 상대에게 날아가며 내려베요'},
   scrap:   {n:'스크랩 이터', c:60, slot:['body'], d:'바닥의 흰 장갑판을 밟으면 누구 것이든 내 몸 빈자리에 붙여요'},
   rocket:  {n:'로켓 암', c:70, slot:['armL','armR'], d:'내 팔이 잘리면 그 팔이 상대에게 날아가 부딪혀요 (한 번)'},
   ghost:   {n:'고스트 디코이', c:50, slot:['head'], act:true, d:'부품 버튼: 2초 동안 가짜 내 모습이 생겨 AI가 그쪽을 쳐요'},
   overload:{n:'오버로드', c:90, slot:['body'], d:'두동강 나는 순간 터져서 가까운 상대 장갑판을 떨어뜨려요'}};
-const PART_READY=new Set(['recall','scrap','blast','overload','rocket','undead','grapple','turbine','ghost']);   // 다 만든 부품만 탁자에 나옴 (하나씩 만들어 넣는 중)
+const PART_READY=new Set(Object.keys(PARTS));   // 99: 10개 다 만듦   // 다 만든 부품만 탁자에 나옴 (하나씩 만들어 넣는 중)
 const OWN={pl:new Set(), ai:new Set()};   // 이번 경기에 산 부품 (나 · AI)
 const PMAT={   // 부품 재질 (빛나는 것은 번짐 문턱 1.6을 넘게)
   cy:new THREE.MeshBasicMaterial({color:new THREE.Color(0.3,1.25,3.0)}),
@@ -5341,6 +5341,16 @@ const PART_MODEL={   // 부품 모양 (몸에 붙는 크기, 원점 = 몸에 닿
     add(new THREE.CircleGeometry(0.011,24),PMAT.cy,0,0,0.0375);
     add(new THREE.CylinderGeometry(0.0022,0.0022,0.05,8),MAT.chrome,0.014,0.036,0.012); add(new THREE.SphereGeometry(0.004,10,8),PMAT.cy,0.014,0.062,0.012);
     return g; },
+  crawler(){ // 정강이 앞 등반 발톱: 받침 + 피스톤 + 굽은 발톱 3개(쇠) + 파란 빛 마디 (앞 = +z, 발톱은 아래로)
+    const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
+    add(new RoundedBoxGeometry(0.07,0.13,0.012,2,0.004),PMAT.dark,0,0,0.006);
+    add(new RoundedBoxGeometry(0.058,0.05,0.02,2,0.006),PMAT.white,0,0.035,0.02);   // 위 흰 덮개
+    add(new THREE.CylinderGeometry(0.006,0.006,0.06,10),MAT.chrome,0,-0.005,0.02);   // 피스톤
+    add(new THREE.BoxGeometry(0.04,0.006,0.004),PMAT.cyS,0,0.012,0.031);   // 빛 마디
+    for(const x of [-0.022,0,0.022]){ const c=new THREE.Group(); c.position.set(x,-0.045,0.022); g.add(c);
+      const seg=(y,z,rx,h,r0,r1)=>{ const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,h,8),MAT.metal); o.position.set(0,y,z); o.rotation.x=rx; c.add(o); };
+      seg(-0.012,0.004,0.35,0.026,0.006,0.0045); seg(-0.032,0.014,0.9,0.022,0.0045,0.003); const tip=new THREE.Mesh(new THREE.ConeGeometry(0.003,0.016,8),MAT.chrome); tip.position.set(0,-0.044,0.026); tip.rotation.x=Math.PI-1.3; c.add(tip); }
+    return g; },
   scrap(){ // 배에 다는 흡입구: 어두운 틀 + 쇠 이빨 + 뒤에서 주황빛 + 옆 볼트 (앞 = +z 쪽)
     const g=new THREE.Group(), add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
     add(new RoundedBoxGeometry(0.18,0.075,0.03,3,0.01),PMAT.housing,0,0,0.015);
@@ -5352,8 +5362,9 @@ const PART_MODEL={   // 부품 모양 (몸에 붙는 크기, 원점 = 몸에 닿
 const PART_MOUNT={ recall:[['chest',0.1,0.12,-0.122],['chest',-0.1,0.12,-0.122]], scrap:[['hips',0,0.035,0.132]],   // [노드, x, y, z, y축 돌림]
   blast:[['upperArmL',0.112,-0.17,0,Math.PI/2],['upperArmR',-0.112,-0.17,0,-Math.PI/2]], overload:[['chest',0,0.118,0.147]],
   rocket:[['elbowL',0.07,-0.1,0,Math.PI/2],['elbowR',-0.07,-0.1,0,-Math.PI/2]], undead:[['hips',0,0.02,-0.12]],
-  grapple:[['elbowR',0,-0.15,0.062]], turbine:[['spine',0,0.05,0]], ghost:[['head',-0.096,0.12,-0.02,-Math.PI/2]] };
-const PART_SHOW={ recall:Math.PI, scrap:0, blast:0, overload:0, rocket:0, undead:Math.PI, grapple:0, turbine:0.4, ghost:0 };   // 탁자에서 보이는 쪽 (멋진 면이 손님 쪽)   // 붙는 자리: [노드, x, y, z] (노드 기준)
+  grapple:[['elbowR',0,-0.15,0.062]], turbine:[['spine',0,0.05,0]], ghost:[['head',-0.096,0.12,-0.02,-Math.PI/2]],
+  crawler:[['kneeL',0,-0.3,0.072],['kneeR',0,-0.3,0.072]] };
+const PART_SHOW={ recall:Math.PI, scrap:0, blast:0, overload:0, rocket:0, undead:Math.PI, grapple:0, turbine:0.4, ghost:0, crawler:0 };   // 탁자에서 보이는 쪽 (멋진 면이 손님 쪽)   // 붙는 자리: [노드, x, y, z] (노드 기준)
 function partsDress(r,set){ // 로봇 몸에 산 부품 모양 붙이기 (전에 붙인 건 떼고)
   if(r.partVis) for(const o of r.partVis){ o.parent?.remove(o); }
   r.partVis=[]; r.parts=new Set(set||[]);
@@ -5517,8 +5528,9 @@ function ghostStep(){ if(!DECOY.on) return; const left=DECOY.until-CLOCK.now; PM
 function ghostEnd(){ if(!DECOY.on&&!DECOY.g) return; if(DECOY.g) scene.remove(DECOY.g); if(DECOY.kg) scene.remove(DECOY.kg); if(DECOY.chest) scene.remove(DECOY.chest);   // 홀로그램은 모양을 같이 써서 지우지 않음
   if(DECOY.ai){ DECOY.ai.foe=DECOY.f0; DECOY.ai=null; } DECOY.on=false; DECOY.g=DECOY.kg=DECOY.chest=null; }
 function partsActStep(dt){ // frame: 로봇 update 다음 (터빈은 몸을 돌린 뒤 칼 맞히기 전에)
-  for(const r of dummy?[robot,dummy]:[robot]){ if(r.turb) turbPose(r,dt); if(r.grap) grapStep(r,dt); }
+  for(const r of dummy?[robot,dummy]:[robot]){ if(r.turb) turbPose(r,dt); if(r.grap) grapStep(r,dt); if(r.wallRun) wallStep(r,dt); }
   ghostStep();
+  { const d=dummy; if(d&&d.ai&&d.parts&&d.parts.has('crawler')&&GAME.state==='fight'&&!d.motion.jump&&!d.wallRun){ d._wt=(d._wt||0)-dt; if(d._wt<=0){ d._wt=R(0.5,1.0); const F=robot, L=Math.hypot(F.motion.p.x-d.motion.p.x,F.motion.p.z-d.motion.p.z); if(wallNear(d.motion.p).gap<WALL.near&&L>1.8&&L<5.5&&Math.random()<0.45) d.motion.ctl.jumpQ=true; } } }   // 99: AI도 벽 옆이면 가끔 벽을 탐
   const d=dummy; if(d&&d.ai&&partActs(d).length&&GAME.state==='fight'){ const F=robot, dist=Math.hypot(F.motion.p.x-d.motion.p.x,F.motion.p.z-d.motion.p.z);   // AI도 씀
     d._pt=(d._pt||0)-dt; if(d._pt<=0){ d._pt=R(0.4,0.9);
       for(const id of partActs(d)){ if(!partReady(d,id)) continue;
@@ -5526,7 +5538,26 @@ function partsActStep(dt){ // frame: 로봇 update 다음 (터빈은 몸을 돌�
         if(want){ const keep=partActs(d); d.parts=new Set([...d.parts].filter(x=>!PACT[x]||x===id)); partUse(d); d.parts=new Set([...d.parts,...keep]); break; } } } }
   const b=document.getElementById('bPart'); if(b&&PL){ const has=partActs(PL).length>0; b.hidden=!has; if(has){ const rd=partActs(PL).some(id=>partReady(PL,id)); b.classList.toggle('cd',!rd); } }
 }
-function partsClear(){ for(const r of [robot,dummy]) if(r){ if(r.grap) grapEnd(r); r.turb=null; r.pcd={}; } ghostEnd(); }
+function partsClear(){ for(const r of [robot,dummy]) if(r){ if(r.grap) grapEnd(r); r.turb=null; r.wallRun=null; r.pcd={}; } ghostEnd(); }
+// ── 월 크롤러 (99): 벽 0.85m 안에서 점프 → 벽을 타고 1.35m 올라감 → 벽을 차고 상대 쪽으로 날아가며 공중 내려베기 ──
+const WALL={near:0.95, gap:0.56, up:1.35, climb:0.42, vy:3.4};
+function wallNear(p){ let best=-1e9, k0=-1; for(let k=0;k<8;k++){ const n=ROOM.N[k], w=p.x*n[0]+p.z*n[1]-ROOM.D[k]; if(w>best){ best=w; k0=k; } } return {gap:-best, n:ROOM.N[k0]}; }   // 가장 가까운 벽까지 거리 · 벽 바깥 방향
+function partWall(M,t){ const r=M.r; if(GAME.mode!=='ai'||!r.parts||!r.parts.has('crawler')||M.mode!=='two'||GAME.state!=='fight') return false;
+  const W=wallNear(M.p); if(W.gap>WALL.near) return false;
+  M.jump={ph:'air', t0:t, crouch:0, lean:0, wall:true}; M.vy=0; M.y=0.0001; for(const f of Object.values(M.feet)){ if(f.dead) continue; f.sw=null; f.air=M.toLocalP(f.pos,V()); }
+  r.wallRun={ph:'climb', t0:t, n:W.n, p0:M.p.clone(), gap0:W.gap, sp:0}; return true; }
+function wallStep(r,dt){ const M=r.motion, W=r.wallRun, t=CLOCK.now, u=t-W.t0; if(!M.jump||!M.jump.wall){ r.wallRun=null; return; }
+  if(W.ph==='climb'){ const k=Math.min(1,u/WALL.climb), s=k*k*(3-2*k), mv=Math.max(0,W.gap0-WALL.gap)*s;
+    M.p.set(W.p0.x+W.n[0]*mv,0,W.p0.z+W.n[1]*mv); M.y=Math.max(0.0001,WALL.up*s); M.vy=0; M.jump.lean=-0.22*s; r.root.position.set(M.p.x,M.y,M.p.z);   // 벽 쪽으로 붙으며 위로
+    if(t>(W.sp||0)){ W.sp=t+0.07; const f=Object.values(M.feet).filter(f=>!f.dead)[Math.floor(Math.random()*2)]; if(f){ const q=r.root.localToWorld(f.air?f.air.clone():V()); q.x+=W.n[0]*0.12; q.z+=W.n[1]*0.12; sparks.emit(q,V(-W.n[0],0.3,-W.n[1]),5,1.4,0.5,0.5,0.7); } }   // 발톱이 벽을 긁음
+    if(k>=1){ const F=foeOf(r); let dir, spd; if(F&&!F.core.dead){ dir=V(F.motion.p.x-M.p.x,0,F.motion.p.z-M.p.z); const L=dir.length(); dir.normalize(); const T=(WALL.vy+Math.sqrt(WALL.vy*WALL.vy+2*GAIT.grav*WALL.up))/GAIT.grav; spd=clamp((L-0.85)/T,1.2,5.5); }
+      else { dir=V(-W.n[0],0,-W.n[1]); spd=2.5; }
+      W.ph='fly'; W.dir=dir; W.spd=spd; M.vy=WALL.vy; M.jump.lean=0; W.atk=false;
+      sparks.emit(r.root.position.clone().add(V(W.n[0]*0.3,0.1,W.n[1]*0.3)),V(-W.n[0],0.2,-W.n[1]),18,2.2,0.7,0.7,0.9); rig.shake=Math.max(rig.shake,0.25); }
+    return; }
+  if(W.ph==='fly'){ M.p.x+=W.dir.x*W.spd*dt; M.p.z+=W.dir.z*W.spd*dt; ROOM.keep(M.p,0.55);
+    if(!W.atk&&M.vy<0&&M.y<1.05){ W.atk=true; const K=r.katana; if(K&&!K.dropped&&M.draw.ph==='hand'&&!M.atk) M.airQ={x:0,y:0}; } }   // 꼭대기쯤에서 내려베기
+}
 // ── 상점: 탁자 위 3개 · 눌러서 보고 사기 ──
 SHOP.offer=[]; SHOP.items=[]; SHOP.pick=-1;
 function shopOffer(){ const pool=[...PART_READY].filter(id=>!OWN.pl.has(id)); pool.sort(()=>Math.random()-0.5); SHOP.offer=pool.slice(0,3); SHOP.pick=-1; SHOP.dirty=true; }

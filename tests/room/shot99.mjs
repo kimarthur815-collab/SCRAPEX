@@ -1,0 +1,10 @@
+import './stub.mjs'; import {patch} from './canvas2d.mjs'; patch(document.createElement('canvas').constructor);
+import './tstub.mjs'; const {renderScene}=await import('./raster2.mjs'); await import('./game.mjs');
+const T=globalThis.__T, THREE=T.THREE; T.setRender(false); const dt=1/60, run=s=>{ for(let i=0;i<Math.round(s/dt);i++) T.frame(dt); };
+run(0.2); T.GAME.prepAuto=true; T.startMatch('normal'); run(3.0);
+const W=960,H=540, r=T.robot, d=T.dummy; d.ai=null; d.motion.ctl.mx=d.motion.ctl.my=0; T.partsDress(r,['crawler']);
+const shot=(name,pos,look,fov=40)=>{ T.scene.updateMatrixWorld(true); const c=new THREE.PerspectiveCamera(fov,W/H,0.02,40); c.position.copy(pos); c.lookAt(look); renderScene(THREE,T.scene,c,W,H,'/tmp/'+name,{bg:[0.33,0.37,0.41],light:[-0.45,0.8,0.55]}); };
+r.motion.p.set(9.3,0,0); d.motion.p.set(6.6,0,0); r.motion.ctl.yaw=-Math.PI/2; r.motion.yaw=-Math.PI/2; run(0.6);
+shot('c99s', new THREE.Vector3(8.2,0.8,0.9), new THREE.Vector3(9.3,0.45,0),35);
+r.motion.ctl.jumpQ=true; run(0.36); shot('c99a', new THREE.Vector3(6.2,1.6,3.2), new THREE.Vector3(8.8,1.4,0));
+run(0.55); shot('c99b', new THREE.Vector3(6.0,1.5,3.4), new THREE.Vector3(7.6,1.2,0));
